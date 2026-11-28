@@ -1,0 +1,22 @@
+economics:
+  id: jet-diesel-spread
+  title:
+    ja: 製品間の価格差イメージ（ジェット vs 軽油）
+    en: Conceptual Margin Spread (Jet vs Diesel)
+  disclaimer:
+    ja: 教育用のイメージ値です。実際の価格・相場・投資判断とは異なります。
+    en: Conceptual illustration only; not actual market prices or financial advice.
+  slider:
+    min: -10
+    max: 10
+    default: 2
+    step: 1
+    unit:
+      ja: ポイント差（仮想）
+      en: pts (conceptual)
+  thresholds:
+    jet_bias_above: 2
+    diesel_bias_below: -2
+  tier: 3
+  source: ref-textbook
+  checked: "2026-11-28"

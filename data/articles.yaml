@@ -1,0 +1,78 @@
+articles:
+  - id: a-overview
+    title: 現役エンジニアが解説｜原油はどうやってガソリンとペットボトルになるのか
+    url: https://note.com/oil_kun_eng/n/n66c96b748d07
+    status: published
+    nodes: [down-refinery, cdu, desalter]
+
+  - id: a-benchmarks
+    title: 【WTI・ブレント・ドバイ】原油価格の3大指標を、製油所のエンジニアが「中身」から解説
+    url: https://note.com/oil_kun_eng/n/nf69660671f8d
+    status: published
+    nodes: [crude-tank, mid-tanker]
+
+  - id: a-day4
+    title: 減圧蒸留装置（VDU）
+    status: planned
+    planned_day: 4
+    nodes: [vdu]
+
+  - id: a-day5
+    title: 水素化精製
+    status: planned
+    planned_day: 5
+    nodes: [naphtha-hdt, kero-hdt, diesel-hdt]
+
+  - id: a-day6
+    title: 重油・アスファルト・コークス
+    status: planned
+    planned_day: 6
+    nodes: [asphalt-unit, residue-conv]
+
+  - id: a-day7
+    title: 潤滑油（Group 1〜4）
+    status: planned
+    planned_day: 7
+    nodes: [lube-base]
+
+  - id: a-day8
+    title: 軽油の種類と硫黄基準
+    status: planned
+    planned_day: 8
+    nodes: [diesel-hdt]
+
+  - id: a-day9
+    title: 分解・改質
+    status: planned
+    planned_day: 9
+    nodes: [fcc, hydrocracker, reformer]
+
+  - id: a-day10
+    title: タンクと温度・静電気・安全
+    status: planned
+    planned_day: 10
+    nodes: [product-tank, crude-tank]
+
+  - id: a-day11
+    title: バース・出荷と誤混入防止
+    status: planned
+    planned_day: 11
+    nodes: [loading]
+
+  - id: a-day12
+    title: Process Monitoring
+    status: planned
+    planned_day: 12
+    nodes: []
+
+  - id: a-day13
+    title: Turnaround
+    status: planned
+    planned_day: 13
+    nodes: []
+
+  - id: a-day14
+    title: SAF
+    status: planned
+    planned_day: 14
+    nodes: []

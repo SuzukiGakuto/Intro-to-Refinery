@@ -1,0 +1,74 @@
+site:
+  title: Oil Refinery & Petroleum Learning Explorer
+  subtitle: Educational Conceptual Model
+  footer_disclaimer: This is an educational conceptual model and must not be used for design or operational decisions.
+  typical_badge: Typical (Configurations vary by refinery)
+  updated_label: Last Updated
+  sources_link: Articles & Sources
+
+nav:
+  home: Home
+  map: Refinery Map
+  chain: Value Chain
+  crude: Crude Compare
+  articles: Articles & Sources
+  glossary: Glossary
+  settings: Display Settings
+
+breadcrumbs:
+  l0: Overview
+  product: Product
+  unit: Unit
+  inside: Inside
+  concept: Principle
+
+layout:
+  product_selector_heading: Explore by Product
+  nav_heading: Learning Menu
+  panel_heading: Guide Panel
+  canvas_heading: Process Diagram
+  skip_to_content: Skip to main content
+  sheet_stages:
+    peek: Peek
+    half: Half
+    full: Full
+
+tiers:
+  tier1: Public Assay Estimate
+  tier2: Conceptual Model
+  tier3: Simplified Educational Model
+
+states:
+  loading: Loading...
+  missing_data: Data in preparation
+  limit_warning: Model boundary reached (clamped to endpoint)
+  offline: Offline mode — showing cached dataset
+
+roles:
+  separate: Separate (wash & fractionate)
+  treat: Treat (remove impurities)
+  convert: Convert (transform molecules)
+  blend: Blend (finish to spec)
+  logistics: Logistics (storage & loading)
+  utility: Utility (steam, power, H2)
+
+spec_status:
+  ok: Margin OK
+  warn: Watch
+  fail: Exceeds
+
+hdt_load:
+  low: Low Duty
+  medium: Medium Duty
+  high: High Duty
+
+article_badges:
+  published: Published
+  planned: Planned
+
+reference_types:
+  data: Data
+  course: Open Course
+  gov: Gov / Regulatory
+  standard: Standard
+  book: Book

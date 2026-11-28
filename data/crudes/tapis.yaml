@@ -1,0 +1,21 @@
+crudes:
+  - id: tapis
+    name: Tapis
+    name_ja: タピス（マレーシア・アジア軽質）
+    category:
+      ja: アジア軽質
+      en: Asian Extra-Light Sweet
+    api: 45.9
+    sulfur_wt: 0.03
+    tier: 2
+    source: ref-assay-tapis
+    checked: "2026-11-28"
+    notes:
+      ja: アジア地域の軽質指標原油。極めて低硫黄で中間留分・ナフサの収率が高く、残油が少ない。
+      en: Asia-Pacific extra-light sweet benchmark with ultra-low sulfur and minimal residue.
+    cuts:
+      - { end_c: 20, cum_wt: 2.5 }
+      - { end_c: 175, cum_wt: 38.0 }
+      - { end_c: 240, cum_wt: 55.5 }
+      - { end_c: 280, cum_wt: 64.0 }
+      - { end_c: 370, cum_wt: 77.5 }

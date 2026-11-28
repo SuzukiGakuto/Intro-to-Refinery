@@ -1,0 +1,156 @@
+specs:
+  - id: jet-freeze
+    product: jet
+    property: freeze_point
+    label:
+      ja: 析出点（氷点）
+      en: Freeze Point
+    limit:
+      type: max
+      value: -47
+      unit: C
+    source: ref-jet-a1-spec
+    checked: "2026-11-28"
+
+  - id: jet-flash
+    product: jet
+    property: flash_point
+    label:
+      ja: 引火点
+      en: Flash Point
+    limit:
+      type: min
+      value: 38
+      unit: C
+    source: ref-jet-a1-spec
+    checked: "2026-11-28"
+
+  - id: jet-sulfur
+    product: jet
+    property: total_sulfur
+    label:
+      ja: 全硫黄分
+      en: Total Sulfur
+    limit:
+      type: max
+      value: 0.30
+      unit: mass%
+    source: ref-jet-a1-spec
+    checked: "2026-11-28"
+
+  - id: jet-water
+    product: jet
+    property: water_content
+    label:
+      ja: 水分・分離特性（視覚確認・清澄）
+      en: Appearance & Water Separation
+    limit:
+      type: max
+      value: TODO
+      unit: MSEP / 視覚確認
+    source: ref-jet-a1-spec
+    checked: "2026-11-28"
+
+  - id: jet-conductivity
+    product: jet
+    property: electrical_conductivity
+    label:
+      ja: 電気伝導率（SDA添加時）
+      en: Electrical Conductivity (with SDA)
+    limit:
+      type: range
+      value: "50-600"
+      unit: pS/m
+    source: ref-jet-a1-spec
+    checked: "2026-11-28"
+
+  - id: kero-flash
+    product: kero
+    property: flash_point
+    label:
+      ja: 引火点（JIS 1号灯油）
+      en: Flash Point (JIS K 2203 No.1)
+    limit:
+      type: min
+      value: 40
+      unit: C
+    source: ref-jis-fuel
+    checked: "2026-11-28"
+
+  - id: kero-sulfur
+    product: kero
+    property: total_sulfur
+    label:
+      ja: 硫黄分（JIS 1号灯油）
+      en: Sulfur Content (JIS K 2203 No.1)
+    limit:
+      type: max
+      value: 0.008
+      unit: mass%
+    source: ref-jis-fuel
+    checked: "2026-11-28"
+
+  - id: gasoline-octane
+    product: gasoline
+    property: octane_ron
+    label:
+      ja: リサーチ法オクタン価（レギュラー/ハイオク指標）
+      en: Research Octane Number (RON)
+    limit:
+      type: min
+      value: 89
+      unit: RON
+    source: ref-jis-fuel
+    checked: "2026-11-28"
+
+  - id: diesel-sulfur
+    product: diesel
+    property: total_sulfur
+    label:
+      ja: 硫黄分（低硫黄軽油）
+      en: Sulfur Content (Ultra-Low Sulfur Diesel)
+    limit:
+      type: max
+      value: 0.001
+      unit: mass%
+    source: ref-jis-fuel
+    checked: "2026-11-28"
+
+  - id: asphalt-penetration
+    product: asphalt
+    property: penetration
+    label:
+      ja: 針入度（舗装用規格区分）
+      en: Penetration Grade
+    limit:
+      type: range
+      value: TODO
+      unit: 1/10 mm
+    source: ref-textbook
+    checked: "2026-11-28"
+
+  - id: lube-vi
+    product: lube
+    property: viscosity_index
+    label:
+      ja: 粘度指数・基油グループ区分
+      en: Viscosity Index / Base Oil Group
+    limit:
+      type: min
+      value: TODO
+      unit: VI
+    source: ref-textbook
+    checked: "2026-11-28"
+
+  - id: naphtha-distillation
+    product: naphtha-petchem
+    property: end_point
+    label:
+      ja: ナフサ終点・芳香族/硫黄管理
+      en: Naphtha End Point & Impurity Control
+    limit:
+      type: max
+      value: TODO
+      unit: C
+    source: ref-textbook
+    checked: "2026-11-28"

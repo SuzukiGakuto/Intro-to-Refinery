@@ -1,0 +1,51 @@
+rules:
+  - id: rule-freeze-endpoint
+    when:
+      knob: kero_end_point
+      direction: up
+    effect:
+      output: freeze_point
+      direction: up
+    thresholds:
+      warn_above_c: 250
+      fail_above_c: 265
+    message:
+      ja: 重い成分（ワックス分）が増え、氷点（析出点）が上がり規格上限（-47℃）に近づきます。
+      en: Heavier hydrocarbon tails increase freeze point toward the -47°C maximum limit.
+    tier: 2
+    source: ref-textbook
+    checked: "2026-11-28"
+
+  - id: rule-flash-endpoint
+    when:
+      knob: kero_end_point
+      direction: down
+    effect:
+      output: flash_point
+      direction: down
+    thresholds:
+      warn_below_c: 220
+      fail_below_c: 210
+    message:
+      ja: 軽い成分が混ざりやすくなり、引火点が下がって安全規格（38℃以上）に余裕がなくなります。
+      en: Lower cut temperature shifts lighter ends in, reducing flash point margin near 38°C.
+    tier: 2
+    source: ref-textbook
+    checked: "2026-11-28"
+
+  - id: rule-hdt-sulfur-load
+    when:
+      knob: crude_sulfur
+      direction: up
+    effect:
+      output: hydrotreating_load
+      direction: up
+    sulfur_bands_wt:
+      low_max: 0.5
+      medium_max: 1.8
+    message:
+      ja: 原油の硫黄分が高いほど水素化精製の負荷（水素消費・触媒への負担）が相対的に増えます。
+      en: Higher crude sulfur increases hydrotreating severity, hydrogen demand, and catalyst duty relatively.
+    tier: 2
+    source: ref-textbook
+    checked: "2026-11-28"

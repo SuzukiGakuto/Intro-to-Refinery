@@ -1,0 +1,6 @@
+{
+  "name": "製油所・石油産業 インタラクティブ学習サイト",
+  "description": "石油産業（上流〜下流、特に製油所）の仕組みを、クリックと操作で段階的に学べる教育目的の概念モデルサイトです。",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

@@ -1,0 +1,74 @@
+site:
+  title: 製油所・石油産業 インタラクティブ学習サイト
+  subtitle: 教育目的の概念モデル
+  footer_disclaimer: 教育目的の概念モデルです。設計・運転の判断には使用できません。
+  typical_badge: 典型（製油所により構成は異なります）
+  updated_label: 最終更新日
+  sources_link: 記事・出典一覧
+
+nav:
+  home: トップ
+  map: 製油所全体図
+  chain: バリューチェン
+  crude: 原油比較
+  articles: 記事・出典
+  glossary: 用語集
+  settings: 表示設定
+
+breadcrumbs:
+  l0: 全体
+  product: 製品
+  unit: 装置
+  inside: 内部
+  concept: 原理
+
+layout:
+  product_selector_heading: 製品から辿る
+  nav_heading: 学習メニュー
+  panel_heading: 解説パネル
+  canvas_heading: プロセス全体図
+  skip_to_content: メインコンテンツへスキップ
+  sheet_stages:
+    peek: 最小
+    half: 半分
+    full: 全画面
+
+tiers:
+  tier1: 公開アッセイに基づく概算
+  tier2: 概念モデル
+  tier3: 教育用の簡易計算
+
+states:
+  loading: 読み込み中です
+  missing_data: データ準備中
+  limit_warning: モデルの範囲端です（範囲外の値は端の値を使用しています）
+  offline: オフラインのため直前に読み込んだデータを表示しています
+
+roles:
+  separate: 洗って分ける（separate）
+  treat: きれいにする（treat）
+  convert: 作り替える（convert）
+  blend: 合わせて仕上げる（blend）
+  logistics: 貯蔵・出荷（logistics）
+  utility: 用役（utility）
+
+spec_status:
+  ok: 余裕あり
+  warn: 要注意
+  fail: 超過
+
+hdt_load:
+  low: 低負荷
+  medium: 中負荷
+  high: 高負荷
+
+article_badges:
+  published: 公開済み
+  planned: 準備中
+
+reference_types:
+  data: データ
+  course: オープンコース
+  gov: 行政資料
+  standard: 規格
+  book: 書籍

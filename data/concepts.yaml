@@ -1,0 +1,54 @@
+concepts:
+  - id: flashing
+    layer: L3
+    name:
+      ja: フラッシュ（気液平衡）
+      en: Flashing (Vapor-Liquid Equilibrium)
+    summary:
+      ja: 加熱された原油が圧力の下がった塔内に入り、一部が一気に気化して気体と液体に分かれる現象です。
+      en: Heated crude enters a lower-pressure flash zone and instantaneously separates into vapor and liquid phases.
+    mechanism:
+      ja: 加熱炉で温められた原油は、配管内では圧力がかかっているため液体（または気液混合）のまま保たれます。蒸留塔のフラッシュゾーンに入ると圧力が下がり、その温度・圧力で気化できる成分（軽質〜中間留分）が一気に蒸気となって上へ向かい、気化できない重い成分（残油）が液体として下へ落ちます。
+      en: Pressurized hot crude from the furnace enters the tower flash zone where lower pressure causes volatile fractions to vaporize upward while heavy non-volatile liquid falls downward.
+    key_point:
+      ja: フラッシュだけでは成分がざっくり混ざったままなので、塔内のトレイと還流（蒸留）で細かく分け直します。
+      en: Flashing gives only a rough initial split; trays and reflux above refine the separation cleanly.
+    related_nodes: [cdu, vdu]
+    articles: [a-day4]
+    updated: "2026-11-28"
+
+  - id: distillation
+    layer: L3
+    name:
+      ja: 蒸留（トレイと還流）
+      en: Distillation (Trays & Reflux)
+    summary:
+      ja: 沸点（物質が沸騰して気体になる温度）の差を使い、蒸発と凝縮を繰り返して各留分をシャープに分ける仕組みです。
+      en: Repeated vaporization and condensation across tower trays with reflux separates crude into distinct boiling cuts.
+    mechanism:
+      ja: 塔内には何十段ものトレイ（棚段）があり、上へ行くほど温度が下がります。下から上がる熱い蒸気と、塔頂で冷やして戻す液体（還流：リフラックス）がトレイ上で触れ合うことで、沸点の高い成分は液体になって下へ落ち、沸点の低い成分は蒸気のまま上へ昇り続けます。側面からは灯油や軽油を抜き出し、サイドストリッパーで軽すぎる成分を追い出します。
+      en: Rising vapor meets descending cooled liquid (reflux) on stacked trays. Higher-boiling components condense downward while lower-boiling vapors rise, allowing clean side draws refined by side-strippers.
+    key_point:
+      ja: 常圧蒸留塔の熱源は「加熱炉」と塔底の「ストリッピングスチーム」が一般的で、リボイラーは主にサイドストリッパー等で使われます。
+      en: Atmospheric towers typically rely on a fired heater and bottom stripping steam rather than a bottom reboiler, whereas side-strippers or stabilizers often use reboilers.
+    related_nodes: [cdu, vdu]
+    articles: [a-overview]
+    updated: "2026-11-28"
+
+  - id: hydrotreating
+    layer: L3
+    name:
+      ja: 水素化精製
+      en: Hydrotreating
+    summary:
+      ja: 触媒（反応を助ける物質）と高圧の水素を使い、留分中の硫黄分や不純物を取り除く「磨く」プロセスです。
+      en: Uses hydrogen and catalysts to convert sulfur, nitrogen, and unstable compounds into removable gases.
+    mechanism:
+      ja: 蒸留で分けた直後のナフサ・灯油・軽油には、硫黄分や窒素分、においや腐食の原因となる成分が含まれています。反応器の中で水素と触媒を作用させると、硫黄が「硫化水素（H2S）」というガスに変わって油から切り離されます。このガスはアミン処理と硫黄回収装置（SRU）へ送られ、固体の硫黄として回収されます。
+      en: Straight-run fractions retain sulfur and nitrogen compounds. Under hydrogen pressure over catalyst beds, sulfur converts to H2S gas, which is separated and sent to amine treating and the sulfur recovery unit.
+    key_point:
+      ja: 原油の硫黄分が高い（サワー原油）ほど、水素消費量や触媒への負荷が相対的に増えます。
+      en: Higher-sulfur (sour) crudes place proportionally higher hydrogen demand and catalyst duty on hydrotreaters.
+    related_nodes: [naphtha-hdt, kero-hdt, diesel-hdt, hydrocracker]
+    articles: [a-day5]
+    updated: "2026-11-28"

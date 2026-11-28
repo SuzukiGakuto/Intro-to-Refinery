@@ -1,0 +1,30 @@
+scenarios:
+  - id: crude-supply-drop
+    title:
+      ja: 原油供給が減った場合（輸送停滞など）
+      en: Crude Supply Disruption
+    summary:
+      ja: 中流のタンカー・備蓄を経由する原油の到着が遅れると、製油所全体の処理量が制約され、在庫や契約優先度に応じた生産配分へ切り替わります。
+      en: When tanker arrivals slow, refinery throughput tightens and production shifts toward committed contracts and priority fuels.
+    affected_nodes: [mid-tanker, mid-storage, crude-tank, cdu, product-tank, loading]
+    affected_products: [jet, kero, gasoline, diesel]
+
+  - id: winter-kero-peak
+    title:
+      ja: 冬場の暖房用灯油需要が急増した場合
+      en: Winter Heating Kerosene Surge
+    summary:
+      ja: 冬季は灯油需要が高まるため、CDUで灯油留分のカット幅を調整したり、同じ中間留分であるジェット燃料・軽油との配分バランスを見直します。
+      en: Peak winter kerosene demand prompts refineries to adjust middle-distillate cut points across kerosene, jet, and diesel.
+    affected_nodes: [cdu, kero-hdt, diesel-hdt, product-tank, down-demand]
+    affected_products: [kero, jet, diesel]
+
+  - id: aviation-demand-recovery
+    title:
+      ja: 航空需要の増加（ジェット燃料増産）
+      en: Aviation Fuel Demand Surge
+    summary:
+      ja: 空港向け需要が増えると、灯油・ジェット留分を乾燥設備・添加剤注入を経て規格適合ジェット燃料に仕上げるルートが重視されます。
+      en: Rising airport demand increases focus on jet treating, drying, additive injection, and quality release.
+    affected_nodes: [cdu, kero-hdt, dryer, additive, qc-release, loading]
+    affected_products: [jet]

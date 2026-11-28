@@ -1,0 +1,100 @@
+quizzes:
+  - id: q-desalter
+    node: desalter
+    question:
+      ja: 脱塩装置で、常圧蒸留装置の直前に塩分や水分を取り除く主な理由はどれですか？
+      en: Why does the desalter remove salts and water right before the CDU?
+    options:
+      - id: a
+        text:
+          ja: 下流の加熱炉や蒸留塔での腐食・汚れ（ファウリング）を防ぐため
+          en: To prevent downstream furnace fouling and severe corrosion in overhead equipment
+        correct: true
+      - id: b
+        text:
+          ja: 原油のAPI度を人為的に倍にするため
+          en: To double the API gravity of crude oil
+        correct: false
+      - id: c
+        text:
+          ja: 製品タンクの静電気を増やすため
+          en: To increase static electricity in product tanks
+        correct: false
+    explanation:
+      ja: 原油中の塩化物は加熱すると塩酸などを生じて塔頂コンデンサー等を激しく腐食させるほか、熱交換器の詰まりの原因になります。
+      en: Chlorides hydrolyze into corrosive HCl when heated and deposit salts inside preheat exchangers.
+
+  - id: q-cdu
+    node: cdu
+    question:
+      ja: 常圧蒸留装置（CDU）で原油を各留分に分けるときに利用している物理的な性質の違いは何ですか？
+      en: What physical property difference does the CDU primarily use to separate crude oil fractions?
+    options:
+      - id: a
+        text:
+          ja: 成分ごとの沸点の差
+          en: Differences in boiling point ranges
+        correct: true
+      - id: b
+        text:
+          ja: 磁気の強さの差
+          en: Magnetic susceptibility
+        correct: false
+      - id: c
+        text:
+          ja: 色の違い
+          en: Optical color differences
+        correct: false
+    explanation:
+      ja: 原油は多種多様な炭化水素の混合物であり、沸点の低い軽い成分が塔の上部へ、高い重い成分が下部へ分かれます。
+      en: Crude oil is a mixture of hydrocarbons; lighter low-boiling fractions rise to the top while heavier fractions exit lower.
+
+  - id: q-kero-hdt
+    node: kero-hdt
+    question:
+      ja: 水素化精製装置（HDT）が「きれいにする（treat）」役割と呼ばれる理由として適切なものはどれですか？
+      en: Why is hydrotreating classified under the "treat" role?
+    options:
+      - id: a
+        text:
+          ja: 水素と触媒で硫黄などの不純物を取り除くため
+          en: It uses hydrogen and catalysts to remove sulfur and impurities
+        correct: true
+      - id: b
+        text:
+          ja: 蒸留塔だけで物理的に分けるため
+          en: It only separates boiling cuts physically
+        correct: false
+      - id: c
+        text:
+          ja: 添加剤をタンクで混ぜるだけだから
+          en: It only injects additives inside storage tanks
+        correct: false
+    explanation:
+      ja: 蒸留で「分ける」だけでは硫黄や腐食性成分が残るため、水素を使って不純物を硫化水素などに変えて取り除きます。
+      en: Distillation leaves sulfur compounds inside the cut; hydrotreating reacts them with hydrogen over a catalyst to remove them.
+
+  - id: q-dryer
+    node: dryer
+    question:
+      ja: ジェット燃料の経路で、乾燥設備（塩ドライヤー・コアレッサー等）が重要になる理由はどれですか？
+      en: Why are dryers and coalescers critical in the jet fuel route?
+    options:
+      - id: a
+        text:
+          ja: 飛行中の低温環境で水分が凍結し、燃料フィルターを詰まらせるのを防ぐため
+          en: To remove trace water that could freeze at high altitude and block aircraft filters
+        correct: true
+      - id: b
+        text:
+          ja: オクタン価を上げるため
+          en: To raise gasoline octane rating
+        correct: false
+      - id: c
+        text:
+          ja: アスファルトを柔らかくするため
+          en: To soften heavy asphalt residue
+        correct: false
+    explanation:
+      ja: 水素化精製や洗浄工程を経た留分には微量の水分が含まれることがあり、航空機の上空での氷結を防ぐため徹底的に除去します。
+      en: High-altitude flight exposes fuel to extreme cold; removing dissolved and free water prevents ice blockage.

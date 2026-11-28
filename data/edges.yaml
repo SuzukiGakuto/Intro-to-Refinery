@@ -1,0 +1,183 @@
+edges:
+  # L0 バリューチェーン接続
+  - id: e-l0-1
+    layer: L0
+    from: up-explore
+    to: up-produce
+  - id: e-l0-2
+    layer: L0
+    from: up-produce
+    to: mid-pipeline
+  - id: e-l0-3
+    layer: L0
+    from: up-produce
+    to: mid-tanker
+  - id: e-l0-4
+    layer: L0
+    from: mid-pipeline
+    to: mid-storage
+  - id: e-l0-5
+    layer: L0
+    from: mid-tanker
+    to: mid-storage
+  - id: e-l0-6
+    layer: L0
+    from: mid-storage
+    to: down-refinery
+  - id: e-l0-7
+    layer: L0
+    from: down-refinery
+    to: down-petchem
+  - id: e-l0-8
+    layer: L0
+    from: down-refinery
+    to: down-distribution
+  - id: e-l0-9
+    layer: L0
+    from: down-distribution
+    to: down-demand
+
+  # L1 製油所（典型構成）フロー
+  - id: e-crude-desalter
+    layer: L1
+    from: crude-tank
+    to: desalter
+    stream: 原油
+  - id: e-desalter-cdu
+    layer: L1
+    from: desalter
+    to: cdu
+    stream: 脱塩原油
+  - id: e-cdu-gas
+    layer: L1
+    from: cdu
+    to: gas-plant
+    stream: ガス・LPG
+  - id: e-cdu-naphtha
+    layer: L1
+    from: cdu
+    to: naphtha-hdt
+    stream: ナフサ
+  - id: e-cdu-kero
+    layer: L1
+    from: cdu
+    to: kero-hdt
+    stream: 灯油留分
+  - id: e-cdu-diesel
+    layer: L1
+    from: cdu
+    to: diesel-hdt
+    stream: 軽油留分
+  - id: e-cdu-vdu
+    layer: L1
+    from: cdu
+    to: vdu
+    stream: 常圧残油
+  - id: e-naphtha-reformer
+    layer: L1
+    from: naphtha-hdt
+    to: reformer
+    stream: 脱硫ナフサ
+  - id: e-naphtha-tank
+    layer: L1
+    from: naphtha-hdt
+    to: product-tank
+    stream: 石油化学用ナフサ
+  - id: e-reformer-blender
+    layer: L1
+    from: reformer
+    to: blender
+    stream: 高オクタン基材
+  - id: e-kero-dryer
+    layer: L1
+    from: kero-hdt
+    to: dryer
+    stream: 精製灯油
+  - id: e-kero-tank
+    layer: L1
+    from: kero-hdt
+    to: product-tank
+    stream: 灯油
+  - id: e-dryer-additive
+    layer: L1
+    from: dryer
+    to: additive
+    stream: 乾燥ジェット留分
+  - id: e-additive-tank
+    layer: L1
+    from: additive
+    to: product-tank
+    stream: ジェット燃料
+  - id: e-diesel-blender
+    layer: L1
+    from: diesel-hdt
+    to: blender
+    stream: 低硫黄軽油
+  - id: e-vdu-fcc
+    layer: L1
+    from: vdu
+    to: fcc
+    stream: VGO
+  - id: e-vdu-hydrocracker
+    layer: L1
+    from: vdu
+    to: hydrocracker
+    stream: VGO
+    optional: true
+  - id: e-vdu-asphalt
+    layer: L1
+    from: vdu
+    to: asphalt-unit
+    stream: 減圧残油
+  - id: e-vdu-lube
+    layer: L1
+    from: vdu
+    to: lube-base
+    stream: 減圧留分
+  - id: e-vdu-residue
+    layer: L1
+    from: vdu
+    to: residue-conv
+    stream: 減圧残油
+    optional: true
+  - id: e-fcc-blender
+    layer: L1
+    from: fcc
+    to: blender
+    stream: 分解ガソリン等
+  - id: e-lube-blender
+    layer: L1
+    from: lube-base
+    to: blender
+    stream: 潤滑油基油
+  - id: e-asphalt-tank
+    layer: L1
+    from: asphalt-unit
+    to: product-tank
+    stream: アスファルト
+  - id: e-blender-tank
+    layer: L1
+    from: blender
+    to: product-tank
+    stream: 規格製品
+  - id: e-tank-qc
+    layer: L1
+    from: product-tank
+    to: qc-release
+    stream: 出荷前製品
+    optional: true
+  - id: e-tank-loading
+    layer: L1
+    from: product-tank
+    to: loading
+    stream: 製品出荷
+  - id: e-h2-kero
+    layer: L1
+    from: h2-plant
+    to: kero-hdt
+    stream: 水素
+  - id: e-gas-sru
+    layer: L1
+    from: gas-plant
+    to: sru
+    stream: 硫化水素

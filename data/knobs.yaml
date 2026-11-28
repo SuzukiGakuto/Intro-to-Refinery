@@ -1,0 +1,19 @@
+knobs:
+  - id: kero_end_point
+    node: cdu
+    kind: slider
+    label:
+      ja: 灯油終点温度（カット点）
+      en: Kerosene End Point (Cut Temp)
+    range:
+      min: 205
+      max: 275
+      default: 240
+      step: 5
+      unit: C
+    naphtha_end_c: 175
+    atm_end_c: 370
+    gas_end_c: 20
+    tier: 2
+    source: ref-textbook
+    checked: "2026-11-28"

@@ -1,0 +1,21 @@
+crudes:
+  - id: arab-heavy
+    name: Arabian Heavy
+    name_ja: アラビアン・ヘビー（中東・重質サワー）
+    category:
+      ja: 重質サワー
+      en: Heavy Sour
+    api: 27.4
+    sulfur_wt: 2.85
+    tier: 2
+    source: ref-assay-arab-heavy
+    checked: "2026-11-28"
+    notes:
+      ja: 重質で硫黄分が高く、常圧残油が半分以上を占める。VDUや分解装置（FCC・水素化分解）の負荷が大きくなる。
+      en: Heavy high-sulfur crude yielding over 50% atmospheric residue, heavily loading VDU and conversion units.
+    cuts:
+      - { end_c: 20, cum_wt: 1.2 }
+      - { end_c: 175, cum_wt: 14.7 }
+      - { end_c: 240, cum_wt: 23.7 }
+      - { end_c: 280, cum_wt: 30.0 }
+      - { end_c: 370, cum_wt: 42.5 }

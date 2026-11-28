@@ -1,0 +1,1031 @@
+nodes:
+  # L0: バリューチェーン（4.1）
+  - id: up-explore
+    layer: L0
+    category: 上流
+    role: logistics
+    optional: false
+    name:
+      ja: 探鉱・開発
+      en: Exploration & Development
+    summary:
+      ja: 地下の石油資源を探し生産井を掘る
+      en: Locate underground reserves and drill production wells
+    why_needed:
+      ja: 地下数千メートルの地層（石油が溜まる岩石層）を探し出し、安全に地上へ取り出す準備をするためです。
+      en: To identify subsurface reservoirs and build safe production infrastructure.
+    control_points:
+      ja: 地質調査・試掘による埋蔵量評価と掘削時の圧力管理
+      en: Seismic assessment and subsurface pressure containment
+    troubles:
+      ja: 地層条件の想定外の変化により掘削や開発計画が遅れることがあります。
+      en: Unexpected geological conditions can delay drilling schedules.
+    economics_constraint:
+      ja: 原油価格の見通しと開発投資コストのバランスが開発判断を左右します。
+      en: Upstream investment depends heavily on long-term crude price expectations.
+    d_hook: D2
+    outputs: [crude-oil, natural-gas]
+    children: []
+    concepts: []
+    articles: []
+    updated: "2026-11-28"
+
+  - id: up-produce
+    layer: L0
+    category: 上流
+    role: logistics
+    optional: false
+    name:
+      ja: 生産（油田・ガス田）
+      en: Production (Oil & Gas Fields)
+    summary:
+      ja: 地下から原油とガスをくみ上げる
+      en: Extract crude oil and gas from subsurface reservoirs
+    why_needed:
+      ja: 掘り当てた原油に混じる随伴ガスや水分を現地で一次分離し、輸送できる状態にするためです。
+      en: To separate associated gas and produced water at the field before transport.
+    control_points:
+      ja: 坑口での一次気液分離・水分除去と生産量の維持
+      en: Wellhead separation and field production stability
+    troubles:
+      ja: 産油国での設備トラブルや地政学リスクが、世界の原油供給量を急に減らすことがあります。
+      en: Field outages or regional disruptions directly reduce global crude availability.
+    economics_constraint:
+      ja: 産地ごとの油種特性（軽質・重質、硫黄分）が製油所の原料選びに直結します。
+      en: Crude quality at the field determines downstream refining complexity and value.
+    d_hook: D2
+    outputs: [crude-oil, natural-gas]
+    children: []
+    concepts: []
+    articles: []
+    updated: "2026-11-28"
+
+  - id: mid-pipeline
+    layer: L0
+    category: 中流
+    role: logistics
+    optional: false
+    name:
+      ja: パイプライン（原油・製品）
+      en: Pipeline (Crude & Products)
+    summary:
+      ja: 原油や製品を配管で大量輸送する
+      en: Transport crude or products continuously via pipeline
+    why_needed:
+      ja: 陸上や製油所〜油槽所間で大量の油を連続かつ低コストで安全に運ぶためです。
+      en: To move large volumes continuously and safely over land.
+    control_points:
+      ja: 流量・圧力の監視と異油種を連続輸送する際の境界管理
+      en: Flow/pressure monitoring and interface management between batches
+    troubles:
+      ja: 配管の点検や漏洩対応でラインが止まると、上流・下流の在庫計画に影響します。
+      en: Line shutdowns interrupt supply to refineries or petrochemical complexes.
+    economics_constraint:
+      ja: 大量輸送に有利ですが、路線が固定されるため柔軟性は船輸送より低くなります。
+      en: Low unit transport cost, constrained by fixed geographic routing.
+    d_hook: D3
+    outputs: [crude-oil, refined-products]
+    children: []
+    concepts: []
+    articles: []
+    updated: "2026-11-28"
+
+  - id: mid-tanker
+    layer: L0
+    category: 中流
+    role: logistics
+    optional: false
+    name:
+      ja: タンカー（VLCC等）・LNG船
+      en: Tanker (VLCC) & LNG Carrier
+    summary:
+      ja: 海上で産油国から消費地へ原油を運ぶ
+      en: Ship crude oil across oceans on VLCCs and tankers
+    why_needed:
+      ja: 日本のように原油を輸入に頼る地域へ、VLCC（大型原油タンカー）で効率よく運ぶためです。
+      en: To import crude grades over maritime routes to consuming regions.
+    control_points:
+      ja: 航海日数・船着き場（バース）の着桟スケジュールと積載油種の配船計画
+      en: Voyage scheduling, berth availability, and parcel planning
+    troubles:
+      ja: 荒天や海峡の混雑で着桟が遅れると、製油所の原油タンク在庫が逼迫します。
+      en: Weather delays or maritime bottlenecks tighten refinery crude inventory.
+    economics_constraint:
+      ja: WTI・ブレント・ドバイなど指標ごとの輸送距離・運賃差が原料コストに影響します。
+      en: Freight rates and voyage time shape landed crude economics across benchmarks.
+    d_hook: D3
+    outputs: [crude-oil, lng]
+    children: []
+    concepts: []
+    articles: [a-benchmarks]
+    updated: "2026-11-28"
+
+  - id: mid-storage
+    layer: L0
+    category: 中流
+    role: logistics
+    optional: false
+    name:
+      ja: 原油タンク・備蓄
+      en: Crude Storage & Reserves
+    summary:
+      ja: 安定供給のため原油を一時保管する
+      en: Buffer crude inventory and strategic reserves
+    why_needed:
+      ja: タンカー到着の波を吸収し、製油所へ一定のペースで原油を供給し続けるためです。
+      en: To absorb shipping intervals and provide steady feed to refineries.
+    control_points:
+      ja: タンク残量（在庫日数）と受け入れ油種ごとのタンク割り当て
+      en: Inventory days of cover and grade segregation across tanks
+    troubles:
+      ja: タンクが満杯になると次のタンカーを荷揚げできず、滞船料が発生することがあります。
+      en: Full crude tanks delay tanker unloading and incur demurrage costs.
+    economics_constraint:
+      ja: 複数油種をブレンドして最適な原料性状を作るバッファーにもなります。
+      en: Storage enables crude blending to match refinery unit limits.
+    d_hook: D3
+    outputs: [crude-oil]
+    children: []
+    concepts: []
+    articles: []
+    updated: "2026-11-28"
+
+  - id: down-refinery
+    layer: L0
+    category: 下流
+    role: separate
+    optional: false
+    name:
+      ja: 製油所（本サイトの主対象）
+      en: Refinery (Core Focus)
+    summary:
+      ja: 原油を分け磨き仕上げて燃料にする
+      en: Separate, treat, convert, and blend crude into fuels
+    why_needed:
+      ja: そのままでは使えない黒い原油を、航空機・車・暖房・化学原料などに使える規格製品へ変えるためです。
+      en: Raw crude cannot power engines directly; refining turns it into specification fuels and feedstocks.
+    control_points:
+      ja: 蒸留カット点・脱硫負荷・製品規格・在庫制約の全体最適
+      en: Balancing cut points, treating severity, specs, and tank constraints
+    troubles:
+      ja: 一つの装置が止まると、製品タンクや前後工程のバランス全体に影響が広がります。
+      en: An outage in one unit ripples upstream and downstream through the refinery.
+    economics_constraint:
+      ja: 原油価格と製品価格の差（クラックスプレッド）と供給契約の間で運転を決めます。
+      en: Operations balance product margin spreads against committed supply contracts.
+    d_hook: D1
+    outputs: [jet, kero, gasoline, diesel, asphalt, lube, naphtha-petchem]
+    children: [crude-tank, desalter, cdu, vdu]
+    concepts: [distillation, flashing, hydrotreating]
+    articles: [a-overview]
+    updated: "2026-11-28"
+
+  - id: down-petchem
+    layer: L0
+    category: 下流
+    role: convert
+    optional: false
+    name:
+      ja: 石油化学コンビナート
+      en: Petrochemical Complex
+    summary:
+      ja: ナフサからプラスチック原料をつくる
+      en: Crack naphtha into plastics and chemical building blocks
+    why_needed:
+      ja: 製油所で分けられたナフサを原料に、エチレンなどを作り、プラスチックや日用品の素材に変えるためです。
+      en: To convert refinery naphtha into ethylene, propylene, and polymer materials.
+    control_points:
+      ja: ナフサ供給量の安定と不純物（硫黄・金属等）の極小化
+      en: Steady naphtha delivery and ultra-low catalyst poison levels
+    troubles:
+      ja: 原料の受け入れが止まると製油所側のナフサタンクが満杯になることがあります。
+      en: Cracker outages back up refinery naphtha inventories quickly.
+    economics_constraint:
+      ja: ナフサをガソリン基材に回すか石化原料に出すかは需要と価格差で変わります。
+      en: Naphtha allocation shifts between gasoline blending and petrochemicals by margin.
+    d_hook: D3
+    outputs: [petrochemicals]
+    children: []
+    concepts: []
+    articles: []
+    updated: "2026-11-28"
+
+  - id: down-distribution
+    layer: L0
+    category: 下流
+    role: logistics
+    optional: false
+    name:
+      ja: 出荷・流通（ローリー・内航船・パイプライン）
+      en: Distribution & Logistics
+    summary:
+      ja: 製品を油槽所や消費地へ届ける
+      en: Deliver finished products via truck, coastal tanker, or pipeline
+    why_needed:
+      ja: 製油所で合格した製品を、空港・給油所・地域の油槽所まで安全に届けるためです。
+      en: To transport certified products to terminals, airports, and retail stations.
+    control_points:
+      ja: 異なる製品が混ざらないこと（誤混入防止）と静電気・安全管理
+      en: Preventing product cross-contamination and managing static discharge safely
+    troubles:
+      ja: 悪天候による内航船の欠航やローリー混雑で出荷が滞ることがあります。
+      en: Severe weather or terminal congestion stalls product dispatch.
+    economics_constraint:
+      ja: 各地の需要地への輸送費やタンク容量が、どの製油所から出荷するかを決めます。
+      en: Regional logistics costs and terminal ullage dictate supply routing.
+    d_hook: D3
+    outputs: [delivered-products]
+    children: []
+    concepts: []
+    articles: []
+    updated: "2026-11-28"
+
+  - id: down-demand
+    layer: L0
+    category: 下流
+    role: logistics
+    optional: false
+    name:
+      ja: 需要家（空港、給油所、家庭、工場）
+      en: End Users (Airports, Stations, Homes)
+    summary:
+      ja: 航空機や車・暖房などで使われる
+      en: Final fuel use in aviation, transport, heating, and industry
+    why_needed:
+      ja: 私たちが使う燃料の出発点であり、季節や社会状況によって必要な製品の比率が変化します。
+      en: End-user demand drives seasonal shifts across jet, kerosene, gasoline, and diesel.
+    control_points:
+      ja: 必要な規格（寒冷地の冬仕様など）を満たした製品が途切れないこと
+      en: Uninterrupted supply meeting seasonal and safety specifications
+    troubles:
+      ja: 寒波や航空便の急増により特定製品の在庫が一気に減ることがあります。
+      en: Cold snaps or travel surges rapidly draw down regional inventories.
+    economics_constraint:
+      ja: 需要家の消費変化が価格差や契約量を通じて製油所の運転に伝わります。
+      en: Demand shifts transmit back to refinery cut points via margins and contracts.
+    d_hook: D1
+    outputs: []
+    children: []
+    concepts: []
+    articles: []
+    updated: "2026-11-28"
+
+  # L1: 製油所の装置（典型構成 4.2）
+  - id: crude-tank
+    layer: L1
+    role: logistics
+    optional: false
+    name:
+      ja: 原油タンク
+      en: Crude Oil Tank
+    summary:
+      ja: 受け入れた原油を貯蔵し安定供給する
+      en: Store received crude and settle water before processing
+    why_needed:
+      ja: タンカーから受け入れた原油を貯め、底に沈む水分や泥を落ち着かせてから装置へ一定流量で送るためです。
+      en: To buffer tanker receipts, allow free water settling, and feed the CDU steadily.
+    control_points:
+      ja: タンク液面・油種の組み合わせ（ブレンド比）・水抜きの管理
+      en: Tank level, crude blend ratio, and periodic water draining
+    engineer_note:
+      ja: 層別・混合管理、ドレン抜き、タンク静置時間、BS&W（底水・沈殿物）確認
+      en: Blend homogeneity, water draw, settling time, BS&W monitoring
+    troubles:
+      ja: 水分やスラッジが急に装置側へ流れ込むと、後続の脱塩装置や加熱炉が不安定になります。
+      en: Sudden water or sludge slugs upset desalter stability and furnace heat transfer.
+    economics_constraint:
+      ja: 複数油種をタンクで切り替えることで、歩留まりや残油量を調整できます。
+      en: Switching or blending crudes in tankage directly alters unit yields and residue load.
+    d_hook: D2
+    inputs: [原油]
+    outputs: [原油]
+    children: []
+    concepts: []
+    articles: [a-benchmarks, a-day10]
+    updated: "2026-11-28"
+
+  - id: desalter
+    layer: L1
+    role: separate
+    optional: false
+    name:
+      ja: 脱塩装置
+      en: Desalter
+    summary:
+      ja: 原油の塩分と泥を水で洗い流す
+      en: Wash out salts and solids from crude using water
+    why_needed:
+      ja: 原油に含まれる塩分は加熱すると腐食性の強い酸になり、熱交換器や蒸留塔の金属を傷めるため、最初に洗い流します。
+      en: Salts hydrolyze into corrosive acids when heated and foul heat exchangers; washing protects downstream equipment.
+    control_points:
+      ja: 洗浄水の注入、電場（静電気の力）による油水分離状態、排水中の油分管理
+      en: Wash-water mixing, electrostatic coalescing interface, and effluent oil carry-over
+    engineer_note:
+      ja: 脱塩効率、界面レベル、電流値・電圧管理、塩分（PTB）と排水油分監視
+      en: Salt removal efficiency, interface level, transformer load, effluent oil content
+    troubles:
+      ja: エマルジョン（油と水が混ざって離れない状態）ができると分離が悪くなり、塔頂の腐食や排水負荷が増えます。
+      en: Emulsion upsets cause water carry-over to the CDU or oil carry-under to wastewater.
+    economics_constraint:
+      ja: 塩分・スラッジの多い重質原油ほど脱塩の負荷が高まり、装置保全コストに影響します。
+      en: Heavy or high-salt crudes increase desalter duty and fouling risk.
+    d_hook: D4
+    inputs: [原油, 洗浄水]
+    outputs: [脱塩原油, 塩水]
+    children: []
+    concepts: []
+    articles: [a-overview]
+    updated: "2026-11-28"
+
+  - id: cdu
+    layer: L1
+    role: separate
+    optional: false
+    name:
+      ja: 常圧蒸留装置
+      en: Crude Distillation Unit (CDU)
+    summary:
+      ja: 沸点の差で原油を留分に分ける
+      en: Separate desalted crude into boiling-range fractions
+    why_needed:
+      ja: さまざまな沸点の炭化水素が混ざった原油を、ガス・ナフサ・灯油・軽油・常圧残油といった用途別の「留分（沸点の似たグループ）」に分ける製油所の心臓部です。
+      en: The core unit that fractionates crude by boiling point into gas, naphtha, kerosene, gas oil, and atmospheric residue.
+    control_points:
+      ja: カット点（切り分け温度）、フラッシュゾーン温度、還流（塔の上に戻す液）とサイドストリッパーによる引火点管理
+      en: Cut-point temperatures, flash zone balance, reflux rates, and side-stripper flash-point control
+    engineer_note:
+      ja: 蒸留トレイ圧力損失、ポンプアラウンド熱回収、ASTM蒸留ギャップ/オーバーラップ、塔頂腐食抑制
+      en: Tray delta-P, pumparound heat recovery, ASTM TBP gap/overlap, overhead corrosion control
+    troubles:
+      ja: 灯油の終点を上げすぎると氷点が規格外になりやすく、下げすぎると引火点が下がったり収率が落ちたりします。
+      en: Raising kerosene end point degrades freeze point; lowering it trims yield and risks flash point margin.
+    economics_constraint:
+      ja: 同じ中間留分の中で灯油・ジェット・軽油のどこへ多く切り分けるかが収益に直結します。
+      en: Shifting the middle-distillate cut point trades off jet/kerosene vs diesel volumes.
+    d_hook: D2
+    inputs: [脱塩原油]
+    outputs: [gas-lpg, naphtha, kerosene, gas-oil, atm-residue]
+    children: [preheat-train, furnace, column, side-stripper]
+    concepts: [distillation, flashing]
+    articles: [a-overview]
+    updated: "2026-11-28"
+
+  - id: vdu
+    layer: L1
+    role: separate
+    optional: false
+    name:
+      ja: 減圧蒸留装置
+      en: Vacuum Distillation Unit (VDU)
+    summary:
+      ja: 常圧残油を減圧下でさらに分ける
+      en: Fractionate atmospheric residue under vacuum
+    why_needed:
+      ja: 常圧のまま高温にすると油が焦げて分解してしまうため、塔内を真空に近づけて沸点を下げ、重い油からさらに減圧軽油（VGO）を取り出します。
+      en: Atmospheric residue would thermally crack if heated further at 1 atm; vacuum lowers boiling points to recover VGO cleanly.
+    control_points:
+      ja: 塔内の真空度、加熱炉出口の過度な熱分解防止、フラッシュゾーンの液同伴防止
+      en: Vacuum pressure, furnace coking avoidance, and flash-zone entrainment control
+    engineer_note:
+      ja: 真空エジェクター性能、フラッシュゾーン圧力、VGO中金属・CCR（残留炭素）管理
+      en: Ejector vacuum stability, flash-zone pressure, metals/CCR carryover in VGO
+    troubles:
+      ja: 真空度が落ちるとVGOの回収量が減り、さらに重い油が混ざって下流の触媒を傷めます。
+      en: Loss of vacuum cuts VGO recovery and carries heavy metals into downstream crackers.
+    economics_constraint:
+      ja: 重質原油に切り替えると常圧残油が増え、VDUの負荷が相対的に大きくなります。
+      en: Heavy crude feeds increase atmospheric residue, pushing VDU loading higher.
+    d_hook: D2
+    inputs: [常圧残油]
+    outputs: [減圧軽油（VGO）, 減圧残油]
+    children: []
+    concepts: [flashing, distillation]
+    articles: [a-day4]
+    updated: "2026-11-28"
+
+  - id: naphtha-hdt
+    layer: L1
+    role: treat
+    optional: false
+    name:
+      ja: ナフサ水素化精製
+      en: Naphtha Hydrotreater
+    summary:
+      ja: ナフサ中の硫黄など不純物を除く
+      en: Remove sulfur and nitrogen impurities from naphtha
+    why_needed:
+      ja: 後段の接触改質装置（リフォーマー）で使われる高価な貴金属触媒が硫黄や窒素で傷む（被毒する）のを防ぐためです。
+      en: Protects downstream noble-metal reformer catalysts from poisoning by sulfur and nitrogen.
+    control_points:
+      ja: 反応温度・水素分圧・出口ナフサ中の残留硫黄・窒素濃度（極微量管理）
+      en: Reactor severity, hydrogen partial pressure, and trace sulfur/nitrogen slip
+    engineer_note:
+      ja: 触媒差圧、出口S/N（ppm未満管理）、ストリッパーでのH2S除去
+      en: Bed delta-P, sub-ppm S/N slip, product stripper H2S removal
+    troubles:
+      ja: 硫黄が少しでも抜けると下流のリフォーマー触媒の活性が一気に低下します。
+      en: Sulfur breakthrough rapidly deactivates downstream reforming catalysts.
+    economics_constraint:
+      ja: 石油化学向けナフサとガソリン向け改質原料の両方の玄関口として安定運転が欠かせません。
+      en: Essential pretreatment gate for both gasoline reforming and petrochemical naphtha.
+    d_hook: D4
+    inputs: [ナフサ, 水素]
+    outputs: [脱硫ナフサ]
+    children: []
+    concepts: [hydrotreating]
+    articles: [a-day5]
+    updated: "2026-11-28"
+
+  - id: kero-hdt
+    layer: L1
+    role: treat
+    optional: false
+    name:
+      ja: 灯油・ジェット水素化精製
+      en: Kerosene / Jet Hydrotreater
+    summary:
+      ja: 灯油留分から硫黄や腐食成分を除く
+      en: Hydrotreat kerosene cut to remove sulfur and corrosives
+    why_needed:
+      ja: 蒸留直後の灯油留分には腐食性の硫黄分やにおいの原因成分が残るため、水素と触媒で「磨いて」規格に合わせます。
+      en: Straight-run kerosene contains corrosive sulfur compounds; hydrotreating polishes it to aviation and heating specs.
+    control_points:
+      ja: 硫黄分・メルカプタン（腐食性硫黄）の低減、発煙点の維持、副生水分の分離
+      en: Total & mercaptan sulfur removal, smoke point preservation, and water separation
+    engineer_note:
+      ja: 反応温度（WABT）、水素消費量、スイートニング/マーキャプタン管理、銀板・銅板腐食試験
+      en: Reactor WABT, hydrogen consumption, mercaptan conversion, copper/silver strip corrosion
+    troubles:
+      ja: 原油の硫黄分が高いと必要な水素量や触媒への負荷が相対的に増え、処理能力の上限に達することがあります。
+      en: High-sulfur crudes raise hydrogen duty and catalyst aging rate, potentially bottlenecking throughput.
+    economics_constraint:
+      ja: スイート原油なら軽微な処理（あるいはスイートニング）で済む場合があり、製油所により構成が異なります。
+      en: Ultra-sweet crudes require less hydrotreating severity; some refineries vary in configuration.
+    d_hook: D2
+    inputs: [灯油留分, 水素]
+    outputs: [精製灯油]
+    children: []
+    concepts: [hydrotreating]
+    articles: [a-day5]
+    updated: "2026-11-28"
+
+  - id: diesel-hdt
+    layer: L1
+    role: treat
+    optional: false
+    name:
+      ja: 軽油水素化精製
+      en: Diesel Hydrotreater
+    summary:
+      ja: 軽油から硫黄を深く取り除く
+      en: Deeply desulfurize gas oil to ultra-low sulfur diesel
+    why_needed:
+      ja: ディーゼル車の排出ガス規制（極めて低い硫黄基準）を満たし、排ガス後処理装置を保護するためです。
+      en: Meets strict ultra-low sulfur automotive regulations and protects vehicle exhaust aftertreatment systems.
+    control_points:
+      ja: 厳しい硫黄上限の達成、セタン価や低温流動性のバランス、発熱管理
+      en: Ultra-low sulfur compliance, cetane/cold-flow balance, and exotherm control
+    engineer_note:
+      ja: 高圧水素分圧、クエンチ制御、触媒寿命予測、色相・曇り点管理
+      en: High H2 partial pressure, quench control, catalyst cycle length, cloud point tracking
+    troubles:
+      ja: 重い分解軽油を多く混ぜると脱硫が難しくなり、反応熱や水素消費が増大します。
+      en: High cracked-stock blending raises aromatics and exotherm, increasing hydrogen demand.
+    economics_constraint:
+      ja: 硫黄分の高い重質原油ほど軽油脱硫の水素コスト・触媒負荷が相対的に増えます。
+      en: Sour crudes increase operating cost through higher hydrogen demand and catalyst turnover.
+    d_hook: D2
+    inputs: [軽油留分, 水素]
+    outputs: [低硫黄軽油]
+    children: []
+    concepts: [hydrotreating]
+    articles: [a-day5, a-day8]
+    updated: "2026-11-28"
+
+  - id: reformer
+    layer: L1
+    role: convert
+    optional: false
+    name:
+      ja: 接触改質装置
+      en: Catalytic Reformer
+    summary:
+      ja: 重質ナフサを高オクタン基材と水素へ
+      en: Upgrade heavy naphtha into high-octane reformate and H2
+    why_needed:
+      ja: 蒸留で得ただけのナフサはオクタン価が低いため、分子構造を「作り替えて」ガソリンの主役基材と水素を作ります。
+      en: Straight-run naphtha has low octane; catalytic reforming restructures molecules into high-octane blendstock while generating hydrogen.
+    control_points:
+      ja: オクタン価（運転の厳しさ）と水素発生量・芳香族分のバランス
+      en: Octane severity vs reformate yield, aromatics limit, and H2 co-production
+    engineer_note:
+      ja: WAIT、連続触媒再生（CCR）または半再生サイクル、塩素・水分バランス、副生H2純度
+      en: Reactor WAIT, catalyst regeneration cycle, chloride-water balance, byproduct H2 purity
+    troubles:
+      ja: リフォーマーが止まると、ガソリン基材だけでなく製油所内の水素供給も逼迫することがあります。
+      en: A reformer outage curtails both gasoline octane supply and refinery-wide hydrogen balance.
+    economics_constraint:
+      ja: 水素製造装置の負荷を抑える貴重な「水素の供給源」としても機能します。
+      en: Acts as an internal hydrogen producer offsetting steam-methane reformer demand.
+    d_hook: D3
+    inputs: [重質ナフサ]
+    outputs: [高オクタン基材, 水素, 芳香族]
+    children: []
+    concepts: []
+    articles: [a-day9]
+    updated: "2026-11-28"
+
+  - id: fcc
+    layer: L1
+    role: convert
+    optional: false
+    name:
+      ja: 流動接触分解装置
+      en: Fluid Catalytic Cracking (FCC)
+    summary:
+      ja: 重いVGOを分解しガソリン等を作る
+      en: Crack heavy VGO into gasoline, LPG, and light cycle oil
+    why_needed:
+      ja: そのままでは自動車燃料になりにくい重い減圧軽油（VGO）の大きな分子を切り、付加価値の高いガソリンやLPGを増やすためです。
+      en: To crack large heavy VGO molecules into valuable light gasoline and petrochemical olefins.
+    control_points:
+      ja: 反応器と触媒再生塔の熱バランス、分解率、コーク生成量の制御
+      en: Reactor-regenerator heat balance, conversion level, and coke burn control
+    engineer_note:
+      ja: 触媒循環量、再生塔温度、メインフラクショネーター塔底スラリー管理、金属被毒対策
+      en: Catalyst circulation rate, regenerator temperature, slurry bottoms control, Ni/V passivation
+    troubles:
+      ja: 原料中に金属や重質分が増えると触媒が傷みやすく、コークが過多になることがあります。
+      en: Heavy metal contaminants accelerate catalyst deactivation and coke yield.
+    economics_constraint:
+      ja: ガソリン需要や価格が高いとき、VGOをどこまでFCCへ回すかが収益に大きく影響します。
+      en: High gasoline margins incentivize maximizing VGO conversion in the FCC.
+    d_hook: D3
+    inputs: [VGO等]
+    outputs: [分解ガソリン, LPG, 分解軽油]
+    children: []
+    concepts: []
+    articles: [a-day9]
+    updated: "2026-11-28"
+
+  - id: hydrocracker
+    layer: L1
+    role: convert
+    optional: true
+    name:
+      ja: 水素化分解装置
+      en: Hydrocracker
+    summary:
+      ja: 高圧水素で重質油を灯油・軽油へ分解
+      en: Crack heavy oils under high hydrogen pressure into middle distillates
+    why_needed:
+      ja: 水素を加えながら分解するため、FCCよりも不純物の少ない高品質な灯油・ジェット・軽油を多く作れるためです（製油所により有無が異なります）。
+      en: Combines cracking with hydrogenation to yield clean jet and diesel fractions (present depending on refinery configuration).
+    control_points:
+      ja: 高圧水素分圧の維持、分解反応の温度暴走防止、製品比率（ジェット vs 軽油）の調整
+      en: High-pressure H2 control, runaway prevention, and middle-distillate selectivity
+    engineer_note:
+      ja: 多段反応器温度プロファイル、高圧分離、大量水素消費バランス
+      en: Multi-bed temperature profile, high-pressure separation, heavy hydrogen demand
+    troubles:
+      ja: 水素供給が不足すると運転を絞らざるを得なくなります。
+      en: Hydrogen supply limitations directly constrain unit throughput.
+    economics_constraint:
+      ja: 中間留分（ジェット・軽油）の需要が高い地域・時期に大きな強みを発揮します。
+      en: Particularly valuable when jet and diesel margins outpace gasoline.
+    d_hook: D3
+    inputs: [VGO等, 水素]
+    outputs: [軽質製品]
+    children: []
+    concepts: [hydrotreating]
+    articles: [a-day9]
+    updated: "2026-11-28"
+
+  - id: residue-conv
+    layer: L1
+    role: convert
+    optional: true
+    name:
+      ja: 残油処理（コーカー、直接脱硫等）
+      en: Residue Conversion (Coker / RDS)
+    summary:
+      ja: 最重質の残油を軽質分や低硫黄基材へ
+      en: Upgrade heavy vacuum residue into lighter cuts or low-sulfur fuel
+    why_needed:
+      ja: 重質原油から多く出る残油をそのまま重油にするだけでなく、分解や脱硫によって高価値の留分へ変えるためです（構成により有無が異なります）。
+      en: Converts bottom-of-the-barrel residue into valuable distillates or compliant low-sulfur fuel (site-dependent).
+    control_points:
+      ja: 重金属・残留炭素分の処理限界、コーキング防止またはコークドラムサイクル管理
+      en: Heavy metals/CCR tolerance, fouling control, or coker drum cycle timing
+    engineer_note:
+      ja: 直接脱硫（RDS）の触媒寿命管理、ディレードコーカーのサイクル・スチームデコーキング
+      en: RDS catalyst life management or delayed coker drum switching & blowdown
+    troubles:
+      ja: 非常に重い油を扱うため、配管の詰まり（コーキング）や触媒の急速な劣化が起きやすい領域です。
+      en: Severe fouling and rapid catalyst deactivation risk from high asphaltene/metal feeds.
+    economics_constraint:
+      ja: 割安な重質サワー原油をどれだけ安く買い、軽質製品へ変えられるかが競争力になります。
+      en: Enables processing cheaper heavy sour crudes when light-heavy differentials widen.
+    d_hook: D2
+    inputs: [残油]
+    outputs: [軽質分, 重質基材]
+    children: []
+    concepts: []
+    articles: [a-day6]
+    updated: "2026-11-28"
+
+  - id: asphalt-unit
+    layer: L1
+    role: convert
+    optional: false
+    name:
+      ja: アスファルト製造
+      en: Asphalt Unit
+    summary:
+      ja: 減圧残油を舗装用アスファルトへ調整
+      en: Process vacuum residue into paving and industrial asphalt
+    why_needed:
+      ja: 減圧蒸留装置の底に残った極めて重い成分の硬さや粘度を調整し、道路舗装や防水材として使える製品に仕上げるためです。
+      en: Conditions heavy vacuum bottoms to meet penetration and viscosity grades for road paving.
+    control_points:
+      ja: 針入度（硬さの指標）や軟化点、貯蔵中の温度維持
+      en: Penetration grade, softening point, and heated storage temperature
+    engineer_note:
+      ja: 原料原油の選び方（アスファルト適性）、ブローイング運転、加熱配管の閉塞防止
+      en: Asphaltic crude selection, air-blowing severity if used, heat-traced line integrity
+    troubles:
+      ja: 温度が下がると配管内で固まって流れなくなるため、保温管理が欠かせません。
+      en: Temperature drops cause solidification and plugging in transfer lines.
+    economics_constraint:
+      ja: 建設需要が季節や公共事業に左右されるため、他製品とのタンク・残油配分が重要です。
+      en: Seasonal paving demand requires balancing vacuum residue allocation against fuel oil or coking.
+    d_hook: D1
+    inputs: [減圧残油]
+    outputs: [アスファルト]
+    children: []
+    concepts: []
+    articles: [a-day6]
+    updated: "2026-11-28"
+
+  - id: lube-base
+    layer: L1
+    role: convert
+    optional: false
+    name:
+      ja: 潤滑油基油製造
+      en: Lube Base Oil Unit
+    summary:
+      ja: 減圧留分から潤滑油のベースを作る
+      en: Refine VGO cuts into Group I-IV lubricating base oils
+    why_needed:
+      ja: エンジンオイル等の元になる「基油（ベースオイル）」を作るため、不要な芳香族や固まりやすいワックス分を取り除きます。
+      en: Removes aromatics and wax from vacuum distillates to achieve stable viscosity and oxidation resistance.
+    control_points:
+      ja: 粘度指数（温度変化への強さ）、流動点（低温で固まらないこと）、色相管理
+      en: Viscosity index, pour point (dewaxing), and color stability
+    engineer_note:
+      ja: 溶剤抽出/水素化異性化脱ロウ、Group 1〜4品質区分、微量不純物管理
+      en: Solvent extraction or catalytic dewaxing, API Group I-IV targets
+    troubles:
+      ja: ワックス除去が不十分だと低温で油が白く濁り、潤滑性能を損ないます。
+      en: Incomplete dewaxing causes wax haze and poor cold-start flow.
+    economics_constraint:
+      ja: 燃料油より高付加価値ですが、専用設備や適した原油（パラフィン系など）が必要になります。
+      en: Higher-margin specialty stream requiring suitable crude cuts and dedicated processing.
+    d_hook: D1
+    inputs: [減圧留分]
+    outputs: [基油]
+    children: []
+    concepts: []
+    articles: [a-day7]
+    updated: "2026-11-28"
+
+  - id: dryer
+    layer: L1
+    role: treat
+    optional: false
+    name:
+      ja: 乾燥設備（塩ドライヤー、コアレッサー等）
+      en: Dryer / Coalescer
+    summary:
+      ja: 精製灯油から微量の水分を取り除く
+      en: Remove trace water from treated jet fuel
+    why_needed:
+      ja: 航空機は上空の氷点下数十度の環境を飛ぶため、ジェット燃料に微量の水が混ざっていると氷の結晶ができてフィルターを詰まらせる恐れがあるからです。
+      en: Trace water in jet fuel can freeze at high-altitude temperatures and block aircraft fuel filters.
+    control_points:
+      ja: 塩ドライヤーの水分吸着能力、コアレッサーの差圧と水分離状態（清澄さ）
+      en: Salt bed depletion, coalescer differential pressure, and clear-and-bright visual check
+    engineer_note:
+      ja: ソルトドライヤー再生/補充、フィルターセパレーター差圧、MSEP/遊離水チェック
+      en: Salt bed life, filter/coalescer delta-P, water separation index (MSEP) monitoring
+    troubles:
+      ja: 水分が抜けきらないと、出荷前の品質検査（クリア＆ブライト等）で不合格となり再処理になります。
+      en: Residual haze or free water fails release checks and forces re-routing to slop/reprocess.
+    economics_constraint:
+      ja: ジェット燃料特有の厳格な安全工程であり、灯油との工程差を生む重要なポイントです。
+      en: Key extra step distinguishing aviation jet fuel processing from domestic kerosene.
+    d_hook: D1
+    inputs: [精製灯油]
+    outputs: [乾いたジェット/灯油]
+    children: []
+    concepts: []
+    articles: []
+    updated: "2026-11-28"
+
+  - id: additive
+    layer: L1
+    role: blend
+    optional: false
+    name:
+      ja: 添加剤注入（静電気防止剤等）
+      en: Additive Injection
+    summary:
+      ja: 静電気防止剤等を規定量注入する
+      en: Inject static dissipator and required fuel additives
+    why_needed:
+      ja: ジェット燃料は配管を高速で流れると静電気が溜まりやすいため、静電気防止剤（SDA）等を加えて安全に電気を逃がせるようにするためです。
+      en: Pure jet fuel is an electrical insulator; static dissipator additives keep conductivity within safe limits during high-flow pumping.
+    control_points:
+      ja: 添加剤の正確な注入比率と電気伝導率（50〜600 pS/m等）の規格内管理
+      en: Accurate additive dosing and final conductivity within 50-600 pS/m range
+    engineer_note:
+      ja: 添加剤注入ポンプの流量比例制御、導電率オンライン/ラボ計測、他製品との誤注入防止
+      en: Ratio-controlled dosing pump, conductivity drift monitoring, additive batch verification
+    troubles:
+      ja: 入れすぎても少なすぎても規格範囲を外れるため、タンク内の均一混合と連続確認が必要です。
+      en: Both under-dosing and over-dosing breach conductivity limits, requiring careful circulation.
+    economics_constraint:
+      ja: 出荷先（民間航空・防衛・地域規格）に応じて必要な添加剤の種類が変わります。
+      en: Additive packages vary by Jet A-1, Jet A, or customer specification.
+    d_hook: D1
+    inputs: [ジェット]
+    outputs: [規格適合ジェット]
+    children: []
+    concepts: []
+    articles: []
+    updated: "2026-11-28"
+
+  - id: gas-plant
+    layer: L1
+    role: treat
+    optional: false
+    name:
+      ja: ガス回収・アミン処理
+      en: Gas Plant & Amine Treating
+    summary:
+      ja: 軽質ガスから硫化水素を除きLPG回収
+      en: Remove H2S with amine and recover LPG and fuel gas
+    why_needed:
+      ja: 蒸留塔や脱硫装置から出たガスには有害な硫化水素（H2S）が含まれるため、アミン液で吸収して除き、LPGや製油所内の燃料ガスとして回収します。
+      en: Separates LPG from light gases while scrubbing corrosive and toxic H2S using amine solution.
+    control_points:
+      ja: アミン吸収塔の除去性能、プロパン・ブタン（LPG）の分離純度
+      en: Amine absorber H2S slip and LPG fractionation purity
+    engineer_note:
+      ja: アミン循環量・再生塔リボイラー熱量、泡立ち（フォーミング）監視、C3/C4分離
+      en: Amine circulation & regenerator heat, foaming control, depropanizer/debutanizer split
+    troubles:
+      ja: アミン液が泡立つと除去効率が落ち、製油所の燃料ガス系統へ硫黄分が漏れることがあります。
+      en: Amine foaming degrades gas sweetening and increases SOx emissions in refinery fuel gas.
+    economics_constraint:
+      ja: 副生ガスを無駄なく燃料やLPG製品として回収し、環境規制とエネルギー効率を支えます。
+      en: Recovers valuable LPG while supplying clean internal fuel gas for furnaces.
+    d_hook: D4
+    inputs: [軽質ガス]
+    outputs: [LPG, 燃料ガス]
+    children: []
+    concepts: []
+    articles: []
+    updated: "2026-11-28"
+
+  - id: sru
+    layer: L1
+    role: treat
+    optional: false
+    name:
+      ja: 硫黄回収
+      en: Sulfur Recovery Unit (SRU)
+    summary:
+      ja: 硫化水素から単体硫黄を回収する
+      en: Convert H2S gas into elemental sulfur safely
+    why_needed:
+      ja: 水素化精製やアミン処理で分離した硫化水素（H2S）を大気に出さず、化学反応（クラウス法等）で無害・有用な単体硫黄として回収するためです。
+      en: Converts toxic H2S from hydrotreating and amine units into elemental sulfur rather than emitting SO2.
+    control_points:
+      ja: 燃焼用空気とH2Sの比率、硫黄の凝固防止、排ガス処理（テールガス処理）の回収率
+      en: Air-to-acid-gas ratio, sulfur condenser temperature control, and tail-gas recovery
+    engineer_note:
+      ja: H2S/SO2比（2:1）アナライザー制御、硫黄ピット安全（H2S脱気）、テールガス処理
+      en: Tail-gas H2S/SO2 ratio control, molten sulfur temperature window, degassing safety
+    troubles:
+      ja: SRUが停止すると製油所全体の脱硫装置を止めざるを得なくなるため、極めて重要な環境・安全設備です。
+      en: SRU bottlenecks or trips directly limit hydrotreating throughput across the entire refinery.
+    economics_constraint:
+      ja: サワー原油（高硫黄原油）を多く処理するほど、SRUの処理能力が製油所全体のボトルネックになりやすくなります。
+      en: High-sulfur crude diets push SRU capacity closer to its operational limit.
+    d_hook: D2
+    inputs: [硫化水素]
+    outputs: [硫黄]
+    children: []
+    concepts: []
+    articles: []
+    updated: "2026-11-28"
+
+  - id: h2-plant
+    layer: L1
+    role: utility
+    optional: false
+    name:
+      ja: 水素製造
+      en: Hydrogen Plant
+    summary:
+      ja: 天然ガス等から精製用の水素を作る
+      en: Generate hydrogen for hydrotreating and hydrocracking
+    why_needed:
+      ja: リフォーマー（接触改質装置）で副生する水素だけでは足りない場合に、天然ガスやLPGから水蒸気改質などで水素を補給するためです。
+      en: Supplies make-up hydrogen for desulfurization and hydrocracking when reformer H2 is insufficient.
+    control_points:
+      ja: 水蒸気と原料ガスの比率、PSA（圧力スイング吸着）による水素純度維持
+      en: Steam-to-carbon ratio and PSA hydrogen purity control
+    engineer_note:
+      ja: 改質炉チューブ温度、シフト反応器、PSA純度（99.9%+）、製油所H2ヘッダー圧力バランス
+      en: Reformer tube skin temp, shift conversion, PSA purity, H2 header pressure balance
+    troubles:
+      ja: 水素製造が止まると、水素化精製装置の処理量を落とす必要が生じます。
+      en: Loss of H2 plant output forces immediate rate cuts in hydrotreaters and hydrocrackers.
+    economics_constraint:
+      ja: 硫黄分の多いサワー原油を処理するほど、水素需要が増え運転コストも上がります。
+      en: Sour crudes increase hydrogen consumption and utility operating expenses.
+    d_hook: D2
+    inputs: [天然ガス等]
+    outputs: [水素]
+    children: []
+    concepts: []
+    articles: []
+    updated: "2026-11-28"
+
+  - id: blender
+    layer: L1
+    role: blend
+    optional: false
+    name:
+      ja: ブレンド設備
+      en: Product Blending
+    summary:
+      ja: 複数の基材を混ぜ規格製品に仕上げる
+      en: Blend multiple streams into finished specification products
+    why_needed:
+      ja: 一つの装置だけではすべての規格（オクタン価、蒸気圧、硫黄分、密度など）を同時に満たせないため、性質の異なる基材を精密な比率で混ぜ合わせます。
+      en: Combines complementary refinery streams in exact ratios so finished fuel meets all specs simultaneously.
+    control_points:
+      ja: 各基材の混合比率、ライン混合での均一性、規格の過剰達成（ギブアウェイ）抑制
+      en: Component ratio accuracy, inline homogeneity, and minimizing quality giveaway
+    engineer_note:
+      ja: オンラインNIR分析計、インラインヘッダーブレンディング、RVP/RON/硫黄の線形・非線形計算
+      en: Online analyzers, inline header blending, nonlinear octane/RVP blending models
+    troubles:
+      ja: 基材の在庫不足や分析ズレがあると規格外れ（オンスペック未達）となり、再ブレンドが必要になります。
+      en: Component shortages or analyzer drift cause off-spec batches requiring re-blending.
+    economics_constraint:
+      ja: 価格の高い基材を使いすぎず、ギリギリ余裕を持って規格を満たす調合が収益性を高めます。
+      en: Tight blend optimization avoids costly quality giveaway while preserving spec margin.
+    d_hook: D3
+    inputs: [各基材]
+    outputs: [規格製品]
+    children: []
+    concepts: []
+    articles: []
+    updated: "2026-11-28"
+
+  - id: qc-release
+    layer: L1
+    role: logistics
+    optional: true
+    name:
+      ja: 品質確認（出荷判定）
+      en: Quality Control & Release
+    summary:
+      ja: 出荷前に全規格項目の合格を判定する
+      en: Laboratory certification prior to product release
+    why_needed:
+      ja: 製品タンクに入ったバッチごとに分析試験を行い、安全・環境・品質の規格を100%満たしていることを確認してから出荷を許可するためです。
+      en: Verifies every finished batch meets all safety, performance, and environmental specifications before shipping.
+    control_points:
+      ja: サンプリングの代表性、検査項目の網羅（氷点・引火点・硫黄・水分等）、合格証の発行
+      en: Representative tank sampling, full spec suite testing, and certificate of analysis
+    engineer_note:
+      ja: タンク混合後の代表サンプル採取、Recertification基準、CoA発行フロー
+      en: Post-circulation tank sampling, recertification rules, CoA sign-off
+    troubles:
+      ja: 試験待ちで判定が遅れると、船積みの予定がずれ込んでタンク在庫が圧迫されます。
+      en: Testing delays hold up berth loading and compress upstream tank ullage.
+    economics_constraint:
+      ja: 出荷の信頼性を守る最後の砦であり、特にジェット燃料では国際基準に沿った厳格な記録が求められます。
+      en: Final gate safeguarding product integrity; aviation fuel requires strict traceability.
+    d_hook: D1
+    inputs: [製品サンプル]
+    outputs: [出荷許可製品]
+    children: []
+    concepts: []
+    articles: []
+    updated: "2026-11-28"
+
+  - id: product-tank
+    layer: L1
+    role: logistics
+    optional: false
+    name:
+      ja: 製品タンク
+      en: Product Tank
+    summary:
+      ja: 仕上げた製品をバッチごとに貯蔵する
+      en: Store finished and rundown batches by product grade
+    why_needed:
+      ja: 製造された製品を一時保管し、品質確認（バッチ判定）を行うタンクと出荷用タンクを切り分けて安全に出荷するためです。
+      en: Buffers continuous unit rundown into discrete certified batches ready for loading.
+    control_points:
+      ja: タンク満杯・空欠の防止、混合（スウィング）時のコンタミ防止、温度・静電気対策
+      en: Ullage management, swing-service contamination prevention, and static/temperature safety
+    engineer_note:
+      ja: 浮き屋根（IFR/EFR）管理、受け入れ/出荷ライン分離、タンク静置時間（静電気緩和）
+      en: Floating roof integrity, double-block-and-bleed lineups, relaxation settling time
+    troubles:
+      ja: 製品タンクが満杯になると、上流の精製装置やCDUの処理量を絞らざるを得なくなります。
+      en: Full product tanks force immediate rate cuts across downstream and upstream units.
+    economics_constraint:
+      ja: タンク容量（在庫の余裕）そのものが、製油所の運転自由度と販売機会を制約します。
+      en: Available tank ullage directly constrains crude choice and operating flexibility.
+    d_hook: D3
+    inputs: [製品]
+    outputs: [製品]
+    children: []
+    concepts: []
+    articles: [a-day10]
+    updated: "2026-11-28"
+
+  - id: loading
+    layer: L1
+    role: logistics
+    optional: false
+    name:
+      ja: 出荷設備（船着き場、ローリー、パイプライン）
+      en: Loading & Shipping
+    summary:
+      ja: 合格製品を船・ローリー等へ送り出す
+      en: Dispatch certified fuel via marine berth, truck rack, or pipeline
+    why_needed:
+      ja: 品質確認に合格した製品を、タンカー（船着き場）・タンクローリー・パイプラインを通じて市場へ出荷するためです。
+      en: Transfers released batches to marine vessels, tank trucks, or dedicated pipelines.
+    control_points:
+      ja: 誤混入防止（別油種を入れない確認）、接地（アース）による静電気火災防止、出荷流量管理
+      en: Cross-grade interlocks, grounding/bonding against static hazards, and loading metering
+    engineer_note:
+      ja: ローディングアームインターロック、静電気接地確認、ラインフラッシュ・誤出荷防止
+      en: Loading arm interlocks, ground verification, line flush procedures, custody transfer metering
+    troubles:
+      ja: 荒天や点検で船着き場が使えないと出荷が止まり、製油所内の製品タンクが急激に埋まります。
+      en: Berth closures halt marine shipments and rapidly fill product tanks back toward the units.
+    economics_constraint:
+      ja: 供給契約（コミット販売）を守るための出荷枠が、運転計画の前提条件になります。
+      en: Berth schedules and committed customer liftings anchor the refinery operating plan.
+    d_hook: D3
+    inputs: [製品]
+    outputs: [船, ローリー, 配管]
+    children: []
+    concepts: []
+    articles: [a-day11]
+    updated: "2026-11-28"
+
+  - id: utilities
+    layer: L1
+    role: utility
+    optional: false
+    name:
+      ja: 蒸気・電力・フレア・排水処理
+      en: Utilities (Steam, Power, Flare, Wastewater)
+    summary:
+      ja: 蒸気・電力・安全設備で全体を支える
+      en: Supply steam, power, flare safety, and effluent treatment
+    why_needed:
+      ja: ポンプを動かす電力、蒸留や加熱に使う蒸気、異常時の安全放出（フレア）、環境を守る排水処理など、全装置の裏方インフラを担うためです。
+      en: Provides essential electricity, steam headers, safe emergency flaring, and environmental water treatment.
+    control_points:
+      ja: 高圧〜低圧蒸気の圧力バランス、停電時のバックアップ、排水・排ガス規制の遵守
+      en: Steam header balances, redundant power, flare smokeless operation, and effluent compliance
+    engineer_note:
+      ja: 蒸気ヘッダーバランス、ボイラー水質管理、フレアガス回収（FGR）、油水分離・活性汚泥処理
+      en: Steam header balances, BFW quality, flare gas recovery, API separator & biotreatment
+    troubles:
+      ja: 蒸気や電力の供給が大きく乱れると、製油所全体の緊急停止（シャットダウン）につながります。
+      en: Major utility upsets can force controlled shutdowns across multiple process units.
+    economics_constraint:
+      ja: 省エネ（熱回収）を進めるほど、製油所自身の燃料・蒸気消費を抑えられます。
+      en: Heat integration reduces internal utility fuel consumption and operating costs.
+    d_hook: D4
+    inputs: []
+    outputs: []
+    children: []
+    concepts: []
+    articles: []
+    updated: "2026-11-28"

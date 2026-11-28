@@ -1,0 +1,54 @@
+constraints:
+  - id: tank-full
+    label:
+      ja: 製品タンク満杯
+      en: Product Tank Full
+    affected_nodes: [product-tank, blender, kero-hdt, cdu, crude-tank]
+    chain_steps:
+      ja:
+        - 製品タンクが満杯になり、これ以上受け入れられない
+        - ブレンド・水素化精製（下流）から順に運転を絞る
+        - CDUの処理量調整やカット変更、原油受入の繰延べに連鎖する
+      en:
+        - Product tank reaches capacity limit and stops accepting rundown
+        - Downstream blending and hydrotreating turn down first
+        - CDU throughput and crude intake schedules are throttled upstream
+    message:
+      ja: 下流の製品タンクが満杯になると、上流の蒸留装置まで連鎖的に運転を絞る必要があります。
+      en: A full product tank forces an upstream turndown chain all the way back to the CDU and crude intake.
+
+  - id: berth-unavailable
+    label:
+      ja: 船着き場（バース）不可
+      en: Berth Unavailable (Weather/Maintenance)
+    affected_nodes: [loading, product-tank, qc-release]
+    chain_steps:
+      ja:
+        - 荒天や点検で船積み（出荷）が停止する
+        - 出荷待ちの製品が製品タンクに滞留し、在庫率が急速に上昇する
+        - 他油種へのタンク振替や生産比率の調整が必要になる
+      en:
+        - Marine loading stops due to weather or berth outage
+        - Finished product backs up into product tanks, rapidly reducing ullage
+        - Operators must reallocate tanks or adjust unit run rates
+    message:
+      ja: 出荷設備（バース）が止まると、製品が捌けずにタンクが急速に埋まっていきます。
+      en: When marine loading halts, products back up and fill storage tanks rapidly.
+
+  - id: contract-priority
+    label:
+      ja: 契約（コミット販売）優先
+      en: Committed Contract Priority
+    affected_nodes: [loading, product-tank, kero-hdt, cdu]
+    chain_steps:
+      ja:
+        - 経済的には別製品へ寄せる方が有利に見える局面がある
+        - しかし空港や需要家との長期契約（供給義務）を欠品させることはできない
+        - 必要量を確保する運転・カット範囲が最優先される
+      en:
+        - Price spreads may favor shifting yields to another product
+        - Long-term supply commitments to airports or utilities cannot be missed
+        - Minimum committed volume overrides short-term margin optimization
+    message:
+      ja: 経済的に有利な切り方があっても、供給契約（コミット販売）の確保が運転を縛ります。
+      en: Committed supply contracts constrain cut-point choices even when spreads favor another product.

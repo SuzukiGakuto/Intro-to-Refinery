@@ -1,0 +1,54 @@
+glossary:
+  - id: cut-point
+    term:
+      ja: カット点（留分終点・始点）
+      en: Cut Point (IBP / End Point)
+    summary:
+      ja: 蒸留で原油をどの温度範囲で切り分けるかを決める境界の温度。終点を上げると収率は増えますが重い成分が混ざります。
+      en: Boiling temperature boundary defining where one fraction ends and the next begins.
+    related_nodes: [cdu, vdu]
+
+  - id: api-gravity
+    term:
+      ja: API度
+      en: API Gravity
+    summary:
+      ja: 原油や石油製品の軽さ・重さを表す国際的な指標。数値が大きいほど軽い（比重が小さい）油を示します。
+      en: Industry scale measuring petroleum density relative to water; higher API means lighter crude.
+    related_nodes: [crude-tank, cdu]
+
+  - id: sweet-sour
+    term:
+      ja: スイート／サワー原油
+      en: Sweet / Sour Crude
+    summary:
+      ja: 硫黄分が少ない原油をスイート、多い原油をサワーと呼びます。サワー原油ほど脱硫設備の負荷が大きくなります。
+      en: Classification by sulfur content; sweet crudes have low sulfur while sour crudes require heavier hydrotreating.
+    related_nodes: [kero-hdt, diesel-hdt, sru]
+
+  - id: reflux
+    term:
+      ja: 還流（リフラックス）
+      en: Reflux
+    summary:
+      ja: 蒸留塔の頂上から出た蒸気を冷やして液体に戻し、一部を再び塔の上部へ流し戻す操作。分離の精度を高めます。
+      en: Returning condensed overhead liquid back down the distillation tower to sharpen separation between cuts.
+    related_nodes: [cdu]
+
+  - id: side-stripper
+    term:
+      ja: サイドストリッパー
+      en: Side-Stripper
+    summary:
+      ja: 蒸留塔の側面から抜き出した灯油や軽油から、混ざり込んだ軽すぎる成分をスチームやリボイラーで追い出す小さな塔です。
+      en: Auxiliary small column removing light-end carry-over from CDU side draws to control flash point.
+    related_nodes: [cdu]
+
+  - id: atm-residue
+    term:
+      ja: 常圧残油
+      en: Atmospheric Residue
+    summary:
+      ja: 常圧蒸留装置（CDU）の塔底から残って出てくる重い油。減圧蒸留装置（VDU）へ送られてさらに利用されます。
+      en: Heavy bottom stream leaving the atmospheric tower, typically routed to the VDU for further recovery.
+    related_nodes: [cdu, vdu, residue-conv]

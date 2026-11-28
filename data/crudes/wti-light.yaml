@@ -1,0 +1,21 @@
+crudes:
+  - id: wti-light
+    name: WTI Light
+    name_ja: WTIライト（米国・軽質スイート）
+    category:
+      ja: 軽質スイート
+      en: Light Sweet
+    api: 47.4
+    sulfur_wt: 0.15
+    tier: 2
+    source: ref-assay-wti-light
+    checked: "2026-11-28"
+    notes:
+      ja: 軽質留分（ナフサ・灯油）が多く、硫黄分が低いため精製負荷が軽い代表油種。
+      en: High light-distillate yield with very low sulfur, placing low hydrotreating load.
+    cuts:
+      - { end_c: 20, cum_wt: 3.5 }
+      - { end_c: 175, cum_wt: 37.5 }
+      - { end_c: 240, cum_wt: 51.5 }
+      - { end_c: 280, cum_wt: 59.5 }
+      - { end_c: 370, cum_wt: 74.0 }

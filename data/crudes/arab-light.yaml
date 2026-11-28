@@ -1,0 +1,21 @@
+crudes:
+  - id: arab-light
+    name: Arabian Light
+    name_ja: アラビアン・ライト（中東・中質サワー）
+    category:
+      ja: 中東中質サワー
+      en: Middle East Medium Sour
+    api: 33.4
+    sulfur_wt: 1.75
+    tier: 2
+    source: ref-assay-arab-light
+    checked: "2026-11-28"
+    notes:
+      ja: 日本を含むアジア製油所で標準的な指標油種。中間留分と残油のバランスが中庸で、脱硫負荷がある。
+      en: Standard benchmark with balanced middle distillates and moderate sulfur requiring hydrotreating.
+    cuts:
+      - { end_c: 20, cum_wt: 1.8 }
+      - { end_c: 175, cum_wt: 22.8 }
+      - { end_c: 240, cum_wt: 34.8 }
+      - { end_c: 280, cum_wt: 42.5 }
+      - { end_c: 370, cum_wt: 57.5 }
