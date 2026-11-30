@@ -7,3 +7,6 @@ coverage/
 .env*
 !.env.example
 .editor-data/
+.playwright-cli/
+.aistudio/
+server.js

@@ -35,7 +35,7 @@ layout:
 
 tiers:
   tier1: 公開アッセイに基づく概算
-  tier2: 概念モデル
+  tier2: 概念ベンチマーク値
   tier3: 教育用の簡易計算
 
 states:
@@ -72,3 +72,13 @@ reference_types:
   gov: 行政資料
   standard: 規格
   book: 書籍
+
+verification_status:
+  verified: 確認済み
+  draft: ドラフト（確認中）
+
+unverified_source_badge: 出典未確認
+grade_dependent: グレード依存
+reference_standard_label: 参照規格
+educational_rule_badge: 傾向（教育用の仮ルール）
+educational_rule_tooltip: 教育用の仮ルールで、実測に基づく判定ではありません

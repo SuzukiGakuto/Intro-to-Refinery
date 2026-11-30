@@ -10,6 +10,15 @@ crudes:
     tier: 2
     source: ref-assay-tapis
     checked: "2026-11-28"
+    provenance:
+      source_verified: false
+      file_name: TODO
+      sha256: TODO
+      acquired_date: TODO
+      residue_cut_c: 370
+      cut_definition: "Atmospheric residue >370°C (100 - cum_wt@370°C)"
+      basis: wt%
+      source_url: TODO
     notes:
       ja: アジア地域の軽質指標原油。極めて低硫黄で中間留分・ナフサの収率が高く、残油が少ない。
       en: Asia-Pacific extra-light sweet benchmark with ultra-low sulfur and minimal residue.

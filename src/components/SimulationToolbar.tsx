@@ -24,7 +24,7 @@ import {
   evaluateSpecFlags,
   type FractionYieldResult,
 } from '../utils/model';
-import { SourceButton, SpecStatusBadge, TierBadge } from './MetaBadges';
+import { SourceButton, SpecStatusBadge, TierBadge, UnverifiedSourceBadge } from './MetaBadges';
 
 interface SimulationToolbarProps {
   lang: Lang;
@@ -78,6 +78,7 @@ export function SimulationToolbar({
       <div className="mb-4 flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 pb-3 dark:border-slate-800">
         <div className="flex flex-wrap items-center gap-2">
           <TierBadge tier={selectedCrude.tier} lang={lang} />
+          {!selectedCrude.provenance?.source_verified && <UnverifiedSourceBadge lang={lang} />}
           <span className="text-xs text-slate-600 dark:text-slate-400">
             {ja ? '表示単位: 質量％（wt%）' : 'Basis: Weight % (wt%)'}
           </span>
@@ -159,7 +160,7 @@ export function SimulationToolbar({
           <div className="grid grid-cols-2 gap-2 text-xs">
             <div className="rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1.5 dark:border-slate-800 dark:bg-slate-950">
               <div className="flex items-center justify-between text-slate-600 dark:text-slate-400">
-                <span>{ja ? '残油負荷' : 'Residue'}</span>
+                <span>{ja ? '残油（>370℃）' : 'Residue (>370°C)'}</span>
                 <span className="font-mono font-bold text-slate-900 tabular-nums dark:text-slate-100">
                   {yields.residueWt}%
                 </span>
@@ -226,6 +227,27 @@ export function SimulationToolbar({
             <span>{knob.range.max}°C</span>
           </div>
 
+          {knob.cut_note && (
+            <p className="rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1.5 text-[11px] leading-relaxed text-slate-600 dark:border-slate-800 dark:bg-slate-950 dark:text-slate-400">
+              {pickText(knob.cut_note, lang)}
+              {knob.rationale_type === 'ui_display_range' ? (
+                <span className="mt-1 block text-[10.5px] text-slate-500 dark:text-slate-400">
+                  {ja
+                    ? typeof knob.range_rationale === 'string'
+                      ? knob.range_rationale
+                      : pickText(knob.range_rationale, lang)
+                    : 'Slider display range chosen for educational illustration; not a specification or operating limit.'}
+                </span>
+              ) : (
+                knob.range_rationale === 'TODO' && (
+                  <span className="ml-1.5 font-mono text-[10.5px] text-rose-700 dark:text-rose-400">
+                    [{ja ? 'スライダー範囲根拠: TODO' : 'Range rationale: TODO'}]
+                  </span>
+                )
+              )}
+            </p>
+          )}
+
           {yields.isAtRangeEdge && (
             <div
               role="status"
@@ -237,38 +259,54 @@ export function SimulationToolbar({
           )}
 
           {/* Fraction yields strip (wt%) */}
-          <div className="grid grid-cols-4 gap-2 text-center text-xs">
-            {[
-              { label: ja ? 'ナフサ' : 'Naphtha', val: yields.naphthaWt },
-              { label: ja ? '灯油・Jet' : 'Kero / Jet', val: yields.keroJetWt },
-              { label: ja ? '軽油' : 'Diesel', val: yields.dieselWt },
-              { label: ja ? '残油' : 'Residue', val: yields.residueWt },
-            ].map((item) => (
-              <div
-                key={item.label}
-                className="rounded-lg border border-slate-200 bg-slate-50 px-2 py-1.5 dark:border-slate-800 dark:bg-slate-950"
-              >
-                <div className="text-[11px] text-slate-500 dark:text-slate-400">{item.label}</div>
-                <div className="font-mono text-sm font-bold text-slate-900 tabular-nums dark:text-slate-100">
-                  {item.val}%
+          <div className="space-y-1.5">
+            <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-600 dark:text-slate-400">
+              <span>{ja ? '留分別歩留まり目安（wt%）' : 'Estimated Fraction Yields (wt%)'}</span>
+              <span className="flex flex-wrap items-center gap-1.5">
+                <TierBadge tier={selectedCrude.tier} lang={lang} />
+                {!selectedCrude.provenance?.source_verified && <UnverifiedSourceBadge lang={lang} />}
+              </span>
+            </div>
+            <div className="grid grid-cols-2 gap-2 text-center text-xs sm:grid-cols-4">
+              {[
+                { label: ja ? 'ナフサ' : 'Naphtha', val: yields.naphthaWt },
+                { label: ja ? '灯油・Jet' : 'Kero / Jet', val: yields.keroJetWt },
+                { label: ja ? '軽油' : 'Diesel', val: yields.dieselWt },
+                { label: ja ? '残油（>370℃）' : 'Residue (>370°C)', val: yields.residueWt },
+              ].map((item) => (
+                <div
+                  key={item.label}
+                  className="rounded-lg border border-slate-200 bg-slate-50 px-2 py-1.5 dark:border-slate-800 dark:bg-slate-950"
+                >
+                  <div className="text-[11px] text-slate-500 dark:text-slate-400">{item.label}</div>
+                  <div className="font-mono text-sm font-bold text-slate-900 tabular-nums dark:text-slate-100">
+                    {item.val}%
+                  </div>
                 </div>
-              </div>
-            ))}
+              ))}
+            </div>
           </div>
 
-          {/* Live Jet/Kero Spec Status Flags */}
-          <div className="flex flex-wrap items-center gap-x-5 gap-y-1 pt-0.5 text-xs">
+          {/* Live Jet/Kero Educational Rule Trend Flags (B3) */}
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5 pt-0.5 text-xs">
+            <TierBadge tier={2} lang={lang} />
+            <span
+              title={t.educational_rule_tooltip}
+              className="border border-slate-300 bg-slate-100 px-2 py-0.5 text-[11px] font-medium text-slate-700 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300"
+            >
+              {t.educational_rule_badge}
+            </span>
             <span className="text-slate-600 dark:text-slate-400">
               {ja ? '氷点(-47℃):' : 'Freeze:'}{' '}
-              <SpecStatusBadge status={specFlags['jet-freeze'].status} lang={lang} />
+              <SpecStatusBadge status={specFlags['jet-freeze'].status} lang={lang} isHeuristicRule />
             </span>
             <span className="text-slate-600 dark:text-slate-400">
               {ja ? '引火点(38℃):' : 'Flash:'}{' '}
-              <SpecStatusBadge status={specFlags['jet-flash'].status} lang={lang} />
+              <SpecStatusBadge status={specFlags['jet-flash'].status} lang={lang} isHeuristicRule />
             </span>
             <span className="text-slate-600 dark:text-slate-400">
               {ja ? '硫黄分:' : 'Sulfur:'}{' '}
-              <SpecStatusBadge status={specFlags['jet-sulfur'].status} lang={lang} />
+              <SpecStatusBadge status={specFlags['jet-sulfur'].status} lang={lang} isHeuristicRule />
             </span>
           </div>
         </div>

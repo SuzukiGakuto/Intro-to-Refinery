@@ -45,9 +45,12 @@ specs:
       ja: 水分・分離特性（視覚確認・清澄）
       en: Appearance & Water Separation
     limit:
-      type: max
+      type: grade_dependent
       value: TODO
       unit: MSEP / 視覚確認
+    reference_standard:
+      name: ASTM D1655 / Def Stan 91-091 / JIS K 2209
+      url: https://www.astm.org/d1655-22.html
     source: ref-jet-a1-spec
     checked: "2026-11-28"
 
@@ -123,9 +126,12 @@ specs:
       ja: 針入度（舗装用規格区分）
       en: Penetration Grade
     limit:
-      type: range
+      type: grade_dependent
       value: TODO
       unit: 1/10 mm
+    reference_standard:
+      name: TODO
+      url: TODO
     source: ref-textbook
     checked: "2026-11-28"
 
@@ -136,9 +142,12 @@ specs:
       ja: 粘度指数・基油グループ区分
       en: Viscosity Index / Base Oil Group
     limit:
-      type: min
+      type: grade_dependent
       value: TODO
       unit: VI
+    reference_standard:
+      name: TODO
+      url: TODO
     source: ref-textbook
     checked: "2026-11-28"
 
@@ -149,8 +158,11 @@ specs:
       ja: ナフサ終点・芳香族/硫黄管理
       en: Naphtha End Point & Impurity Control
     limit:
-      type: max
+      type: grade_dependent
       value: TODO
       unit: C
+    reference_standard:
+      name: TODO
+      url: TODO
     source: ref-textbook
     checked: "2026-11-28"

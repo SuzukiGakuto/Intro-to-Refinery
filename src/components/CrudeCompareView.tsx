@@ -3,13 +3,16 @@ import { useState } from 'react';
 import { crudes, i18nByLang, knobs, pickText, rules } from '../data';
 import type { CrudeItem, Lang } from '../types/data';
 import { calculateFractionYields, evaluateHydrotreatingLoad } from '../utils/model';
-import { SourceButton } from './MetaBadges';
+import { SourceButton, TierBadge, UnverifiedSourceBadge } from './MetaBadges';
+import { YieldSankeyDiagram } from './YieldSankeyDiagram';
 
 interface CrudeCompareViewProps {
   lang: Lang;
   selectedCrude: CrudeItem;
   keroEndPoint: number;
+  reduceMotion: boolean;
   onSelectCrude: (id: string) => void;
+  onNavigate: (path: string) => void;
   simulationToolbar?: ReactNode;
 }
 
@@ -17,11 +20,13 @@ export function CrudeCompareView({
   lang,
   selectedCrude,
   keroEndPoint,
+  reduceMotion,
   onSelectCrude,
+  onNavigate,
   simulationToolbar,
 }: CrudeCompareViewProps) {
-  const [compareCrudeId, setCompareCrudeId] = useState<string>(
-    crudes.find((c) => c.id !== selectedCrude.id)?.id ?? 'arab-heavy'
+  const [compareCrudeId, setCompareCrudeId] = useState<string>(() =>
+    selectedCrude.id === 'arab-heavy' ? 'wti-light' : 'arab-heavy'
   );
   const ja = lang === 'ja';
   const t = i18nByLang[lang];
@@ -36,7 +41,7 @@ export function CrudeCompareView({
     { label: ja ? 'ナフサ' : 'Naphtha', a: yieldsA.naphthaWt, b: yieldsB.naphthaWt },
     { label: ja ? '灯油・ジェット' : 'Kero / Jet', a: yieldsA.keroJetWt, b: yieldsB.keroJetWt },
     { label: ja ? '軽油' : 'Diesel', a: yieldsA.dieselWt, b: yieldsB.dieselWt },
-    { label: ja ? '常圧残油（VDUへ）' : 'Atm. Residue', a: yieldsA.residueWt, b: yieldsB.residueWt },
+    { label: ja ? '常圧残油（>370℃・VDUへ）' : 'Atm. Residue (>370°C)', a: yieldsA.residueWt, b: yieldsB.residueWt },
   ];
 
   return (
@@ -55,6 +60,16 @@ export function CrudeCompareView({
       {/* Tier 2 Crude & Operating Simulation Controls */}
       {simulationToolbar}
 
+      {/* C1 Interactive Yield Sankey Diagram */}
+      <YieldSankeyDiagram
+        lang={lang}
+        selectedCrude={selectedCrude}
+        keroEndPoint={keroEndPoint}
+        yields={yieldsA}
+        reduceMotion={reduceMotion}
+        onNavigate={onNavigate}
+      />
+
       {/* 4 Crude Cards (Section 6.5) */}
       <div className="grid gap-3 sm:grid-cols-2">
         {crudes.map((crude) => {
@@ -72,9 +87,13 @@ export function CrudeCompareView({
             >
               <div className="flex items-start justify-between gap-2">
                 <div>
-                  <h2 className="text-base font-bold text-slate-900 dark:text-slate-100">
-                    {crude.name}
-                  </h2>
+                  <div className="flex flex-wrap items-center gap-2">
+                    <h2 className="text-base font-bold text-slate-900 dark:text-slate-100">
+                      {crude.name}
+                    </h2>
+                    <TierBadge tier={crude.tier} lang={lang} />
+                    {!crude.provenance?.source_verified && <UnverifiedSourceBadge lang={lang} />}
+                  </div>
                   <p className="text-xs text-slate-600 dark:text-slate-400">
                     {pickText(crude.category, lang)}
                   </p>
@@ -90,13 +109,18 @@ export function CrudeCompareView({
                 <span>{t.hdt_load[duty]}</span>
                 <span>·</span>
                 <span>
-                  {ja ? '残油' : 'Residue'} {y.residueWt}%
+                  {ja ? '残油（>370℃）' : 'Residue (>370°C)'} {y.residueWt}%
                 </span>
               </div>
 
               <p className="mt-2 text-xs leading-relaxed text-slate-600 dark:text-slate-400">
                 {pickText(crude.notes, lang)}
               </p>
+              {crude.provenance && (
+                <p className="mt-1 font-mono text-[10.5px] text-slate-500 dark:text-slate-400">
+                  {ja ? 'カット定義:' : 'Cut def:'} {crude.provenance.cut_definition} ({crude.provenance.basis})
+                </p>
+              )}
 
               <div className="mt-3 flex flex-wrap gap-2">
                 <button
@@ -133,9 +157,14 @@ export function CrudeCompareView({
       {/* 2-Crude Side-by-Side Comparison Bar Chart (Section 6.5) */}
       <div className="rounded-xl border border-slate-200 bg-white p-5 dark:border-slate-800 dark:bg-slate-900">
         <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
-          <h2 className="text-sm font-bold text-slate-900 dark:text-slate-100">
-            {ja ? '2油種の留分別歩留まり比較（質量％）' : 'Two-Crude Fraction Yield Comparison (wt%)'}
-          </h2>
+          <div className="flex flex-wrap items-center gap-2">
+            <h2 className="text-sm font-bold text-slate-900 dark:text-slate-100">
+              {ja ? '2油種の留分別歩留まり比較（質量％）' : 'Two-Crude Fraction Yield Comparison (wt%)'}
+            </h2>
+            {(!selectedCrude.provenance?.source_verified || !compareCrude.provenance?.source_verified) && (
+              <UnverifiedSourceBadge lang={lang} />
+            )}
+          </div>
           <div className="flex items-center gap-2 text-xs">
             <label htmlFor="compare-crude-select" className="text-slate-600 dark:text-slate-400">
               {ja ? '比較対象B:' : 'Compare B:'}

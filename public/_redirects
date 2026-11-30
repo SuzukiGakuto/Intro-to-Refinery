@@ -1,0 +1,44 @@
+# Static hosting 301 redirect rules (Netlify / Cloudflare Pages)
+# Duplicate path segment redirects (A1)
+/map/map /map/ 301
+/map/map/ /map/ 301
+/chain/chain /chain/ 301
+/chain/chain/ /chain/ 301
+/crude/crude /crude/ 301
+/crude/crude/ /crude/ 301
+/articles/articles /articles/ 301
+/articles/articles/ /articles/ 301
+/glossary/glossary /glossary/ 301
+/glossary/glossary/ /glossary/ 301
+
+/route/:id/:id /route/:id/ 301
+/route/:id/:id/ /route/:id/ 301
+/unit/:id/:id /unit/:id/ 301
+/unit/:id/:id/ /unit/:id/ 301
+/unit/:id/:id/inside /unit/:id/inside/ 301
+/unit/:id/:id/inside/ /unit/:id/inside/ 301
+/concept/:id/:id /concept/:id/ 301
+/concept/:id/:id/ /concept/:id/ 301
+
+# L0 hierarchy canonicalization: /unit/{L0-id}/ -> /chain/?node={L0-id} (A6)
+/unit/down-refinery /map/ 301
+/unit/down-refinery/ /map/ 301
+/unit/up-explore /chain/?node=up-explore 301
+/unit/up-explore/ /chain/?node=up-explore 301
+/unit/up-produce /chain/?node=up-produce 301
+/unit/up-produce/ /chain/?node=up-produce 301
+/unit/mid-pipeline /chain/?node=mid-pipeline 301
+/unit/mid-pipeline/ /chain/?node=mid-pipeline 301
+/unit/mid-tanker /chain/?node=mid-tanker 301
+/unit/mid-tanker/ /chain/?node=mid-tanker 301
+/unit/mid-storage /chain/?node=mid-storage 301
+/unit/mid-storage/ /chain/?node=mid-storage 301
+/unit/down-petchem /chain/?node=down-petchem 301
+/unit/down-petchem/ /chain/?node=down-petchem 301
+/unit/down-distribution /chain/?node=down-distribution 301
+/unit/down-distribution/ /chain/?node=down-distribution 301
+/unit/down-demand /chain/?node=down-demand 301
+/unit/down-demand/ /chain/?node=down-demand 301
+
+# SPA fallback
+/* /index.html 200

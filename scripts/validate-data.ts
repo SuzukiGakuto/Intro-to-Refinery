@@ -140,6 +140,23 @@ function scanTodos(value: unknown, trail: string, todos: string[]): void {
   }
 }
 
+function collectTodoPaths(value: unknown, trail: string, out: string[] = []): string[] {
+  if (value === 'TODO') {
+    out.push(trail);
+    return out;
+  }
+  if (Array.isArray(value)) {
+    value.forEach((entry, idx) => collectTodoPaths(entry, `${trail}[${idx}]`, out));
+    return out;
+  }
+  if (value !== null && typeof value === 'object') {
+    for (const [key, val] of Object.entries(value)) {
+      collectTodoPaths(val, `${trail}.${key}`, out);
+    }
+  }
+  return out;
+}
+
 export function validateDataset(dataset: Dataset): ValidationResult {
   const errors: string[] = [];
   const todos: string[] = [];
@@ -159,8 +176,56 @@ export function validateDataset(dataset: Dataset): ValidationResult {
   collectDuplicateIds(dataset.scenarios, 'scenarios.yaml', errors);
   collectDuplicateIds(dataset.quizzes, 'quizzes.yaml', errors);
 
-  // 1. Nodes cross-references
+  const specById = new Map(dataset.specs.map((s) => [s.id, s]));
+  const conceptById = new Map(dataset.concepts.map((c) => [c.id, c]));
+  const refById = new Map(dataset.references.map((r) => [r.id, r]));
+
+  // 0. References sanity
+  for (const ref of dataset.references) {
+    if (!ref.url || typeof ref.url !== 'string') {
+      errors.push(`references.yaml (${ref.id}): requires "url" (or "TODO")`);
+    }
+    if (!ref.checked || typeof ref.checked !== 'string') {
+      errors.push(`references.yaml (${ref.id}): requires "checked" date`);
+    }
+  }
+
+  // 1. Nodes cross-references & Phase B1/B5 verification status
   for (const node of dataset.nodes) {
+    if (node.status !== 'verified' && node.status !== 'draft') {
+      errors.push(`nodes.yaml (${node.id}): "status" must be "verified" or "draft"`);
+    }
+    if (node.status === 'verified') {
+      if (!node.verified_on || typeof node.verified_on !== 'string' || node.verified_on.trim() === '') {
+        errors.push(`nodes.yaml (${node.id}): status "verified" requires non-empty "verified_on" date`);
+      }
+      const todoPaths: string[] = [
+        ...collectTodoPaths(node, node.id),
+        ...(node.concepts ?? []).flatMap((cid) => {
+          const c = conceptById.get(cid);
+          return c ? collectTodoPaths(c, `concepts.${cid}`) : [];
+        }),
+        ...dataset.knobs
+          .filter((k) => k.node === node.id)
+          .flatMap((k) => {
+            const ref = refById.get(k.source);
+            const knobForTodoScan =
+              k.rationale_type === 'ui_display_range'
+                ? { ...k, range_rationale: undefined }
+                : k;
+            return [
+              ...collectTodoPaths(knobForTodoScan, `knobs.${k.id}`),
+              ...(ref ? collectTodoPaths(ref, `references.${k.source}`) : []),
+            ];
+          }),
+      ];
+      if (todoPaths.length > 0) {
+        errors.push(
+          `nodes.yaml (${node.id}): status "verified" cannot contain unresolved TODOs (${todoPaths.join(', ')})`
+        );
+      }
+    }
+
     for (const conceptId of node.concepts ?? []) {
       if (!conceptIds.has(conceptId)) {
         errors.push(`nodes.yaml (${node.id}): referenced concept "${conceptId}" does not exist in concepts.yaml`);
@@ -183,8 +248,34 @@ export function validateDataset(dataset: Dataset): ValidationResult {
     }
   }
 
-  // 3. Products route & checks
+  // 3. Products route, checks & Phase B1/B5 verification status
   for (const product of dataset.products) {
+    if (product.status !== 'verified' && product.status !== 'draft') {
+      errors.push(`products.yaml (${product.id}): "status" must be "verified" or "draft"`);
+    }
+    if (product.status === 'verified') {
+      if (!product.verified_on || typeof product.verified_on !== 'string' || product.verified_on.trim() === '') {
+        errors.push(`products.yaml (${product.id}): status "verified" requires non-empty "verified_on" date`);
+      }
+      const todoPaths: string[] = [
+        ...collectTodoPaths(product, product.id),
+        ...(product.checks ?? []).flatMap((sid) => {
+          const s = specById.get(sid);
+          if (!s) return [];
+          const ref = refById.get(s.source);
+          return [
+            ...collectTodoPaths(s, `specs.${sid}`),
+            ...(ref ? collectTodoPaths(ref, `references.${s.source}`) : []),
+          ];
+        }),
+      ];
+      if (todoPaths.length > 0) {
+        errors.push(
+          `products.yaml (${product.id}): status "verified" cannot contain unresolved TODOs (${todoPaths.join(', ')})`
+        );
+      }
+    }
+
     if (!Array.isArray(product.route) || product.route.length === 0) {
       errors.push(`products.yaml (${product.id}): "route" must be a non-empty array`);
     } else {
@@ -211,7 +302,7 @@ export function validateDataset(dataset: Dataset): ValidationResult {
     }
   }
 
-  // 4. Specs numeric source/checked
+  // 4. Specs numeric source/checked & B9 grade_dependent standard metadata
   for (const spec of dataset.specs) {
     if (!productIds.has(spec.product)) {
       errors.push(`specs.yaml (${spec.id}): product "${spec.product}" does not exist in products.yaml`);
@@ -224,9 +315,14 @@ export function validateDataset(dataset: Dataset): ValidationResult {
     if (!spec.checked || typeof spec.checked !== 'string') {
       errors.push(`specs.yaml (${spec.id}): numeric data requires "checked" date`);
     }
+    if (spec.limit?.type === 'grade_dependent') {
+      if (!spec.reference_standard || typeof spec.reference_standard.name !== 'string') {
+        errors.push(`specs.yaml (${spec.id}): grade_dependent spec requires "reference_standard.name" (or "TODO")`);
+      }
+    }
   }
 
-  // 5. Crudes numeric source/checked and monotonic cuts
+  // 5. Crudes numeric source/checked, provenance (B7/B8) and monotonic cuts
   for (const crude of dataset.crudes) {
     if (!crude.source || typeof crude.source !== 'string') {
       errors.push(`crudes (${crude.id}): numeric data requires "source"`);
@@ -235,6 +331,27 @@ export function validateDataset(dataset: Dataset): ValidationResult {
     }
     if (!crude.checked || typeof crude.checked !== 'string') {
       errors.push(`crudes (${crude.id}): numeric data requires "checked" date`);
+    }
+    if (!crude.provenance || typeof crude.provenance.source_verified !== 'boolean') {
+      errors.push(`crudes (${crude.id}): provenance block with boolean "source_verified" is required`);
+    } else {
+      if (crude.provenance.basis !== 'wt%' && crude.provenance.basis !== 'vol%') {
+        errors.push(`crudes (${crude.id}): provenance.basis must be "wt%" or "vol%"`);
+      }
+      if (typeof crude.provenance.residue_cut_c !== 'number' || Number.isNaN(crude.provenance.residue_cut_c)) {
+        errors.push(`crudes (${crude.id}): provenance.residue_cut_c must be a number`);
+      }
+      if (!crude.provenance.cut_definition || typeof crude.provenance.cut_definition !== 'string') {
+        errors.push(`crudes (${crude.id}): provenance.cut_definition is required`);
+      }
+      if (crude.tier === 1) {
+        const provTodos = collectTodoPaths(crude.provenance, `${crude.id}.provenance`);
+        if (!crude.provenance.source_verified || provTodos.length > 0) {
+          errors.push(
+            `crudes (${crude.id}): tier 1 crude requires provenance.source_verified=true with no unresolved TODOs`
+          );
+        }
+      }
     }
     for (let i = 1; i < crude.cuts.length; i++) {
       if (crude.cuts[i].end_c <= crude.cuts[i - 1].end_c) {
@@ -246,7 +363,7 @@ export function validateDataset(dataset: Dataset): ValidationResult {
     }
   }
 
-  // 6. Knobs numeric source/checked
+  // 6. Knobs numeric source/checked & rationale_type
   for (const knob of dataset.knobs) {
     if (!nodeIds.has(knob.node)) {
       errors.push(`knobs.yaml (${knob.id}): node "${knob.node}" does not exist in nodes.yaml`);
@@ -259,12 +376,24 @@ export function validateDataset(dataset: Dataset): ValidationResult {
     if (!knob.checked || typeof knob.checked !== 'string') {
       errors.push(`knobs.yaml (${knob.id}): numeric data requires "checked" date`);
     }
+    if (knob.rationale_type === 'ui_display_range') {
+      const rationaleText =
+        typeof knob.range_rationale === 'string'
+          ? knob.range_rationale
+          : knob.range_rationale?.ja;
+      if (!rationaleText || rationaleText.trim() === '' || rationaleText === 'TODO') {
+        errors.push(`knobs.yaml (${knob.id}): rationale_type "ui_display_range" requires non-TODO "range_rationale" text`);
+      }
+    }
   }
 
-  // 7. Rules cross-references
+  // 7. Rules cross-references & rule_basis (B3)
   for (const rule of dataset.rules) {
     if (rule.when.knob !== 'crude_sulfur' && !knobIds.has(rule.when?.knob)) {
       errors.push(`rules.yaml (${rule.id}): when.knob "${rule.when?.knob}" does not exist in knobs.yaml`);
+    }
+    if (rule.rule_basis !== 'educational_rule' && rule.rule_basis !== 'actual_spec') {
+      errors.push(`rules.yaml (${rule.id}): "rule_basis" must be "educational_rule" or "actual_spec"`);
     }
     if (!rule.source || typeof rule.source !== 'string') {
       errors.push(`rules.yaml (${rule.id}): rule requires "source"`);
@@ -351,9 +480,12 @@ export function validateDataset(dataset: Dataset): ValidationResult {
     }
   }
 
-  // 11. i18n R1 checks
+  // 11. i18n R1 & Phase B checks
   if (!dataset.i18nJa?.site?.footer_disclaimer || !dataset.i18nEn?.site?.footer_disclaimer) {
     errors.push('i18n: site.footer_disclaimer (R1) is required in both ja.yaml and en.yaml');
+  }
+  if (!dataset.i18nJa?.verification_status?.draft || !dataset.i18nEn?.verification_status?.draft) {
+    errors.push('i18n: verification_status is required in both ja.yaml and en.yaml');
   }
 
   scanTodos(dataset, 'data', todos);

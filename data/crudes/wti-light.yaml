@@ -1,7 +1,7 @@
 crudes:
   - id: wti-light
     name: WTI Light
-    name_ja: WTIライト（米国・軽質スイート）
+    name_ja: WTIライト（軽質グレード・指標WTI約40 APIとは別油種）
     category:
       ja: 軽質スイート
       en: Light Sweet
@@ -10,9 +10,18 @@ crudes:
     tier: 2
     source: ref-assay-wti-light
     checked: "2026-11-28"
+    provenance:
+      source_verified: false
+      file_name: TODO
+      sha256: TODO
+      acquired_date: TODO
+      residue_cut_c: 370
+      cut_definition: "Atmospheric residue >370°C (100 - cum_wt@370°C)"
+      basis: wt%
+      source_url: TODO
     notes:
-      ja: 軽質留分（ナフサ・灯油）が多く、硫黄分が低いため精製負荷が軽い代表油種。
-      en: High light-distillate yield with very low sulfur, placing low hydrotreating load.
+      ja: "軽質留分（ナフサ・灯油）が多く、硫黄分が低いため精製負荷が軽い代表油種。※価格指標としてのWTI（クッシング、約40 API）より軽質な別油種です。"
+      en: "High light-distillate yield with very low sulfur, placing low hydrotreating load. Note: WTI Light is a lighter grade distinct from the WTI Cushing benchmark (~40 API)."
     cuts:
       - { end_c: 20, cum_wt: 3.5 }
       - { end_c: 175, cum_wt: 37.5 }

@@ -10,6 +10,15 @@ crudes:
     tier: 2
     source: ref-assay-arab-heavy
     checked: "2026-11-28"
+    provenance:
+      source_verified: false
+      file_name: TODO
+      sha256: TODO
+      acquired_date: TODO
+      residue_cut_c: 370
+      cut_definition: "Atmospheric residue >370°C (100 - cum_wt@370°C)"
+      basis: wt%
+      source_url: TODO
     notes:
       ja: 重質で硫黄分が高く、常圧残油が半分以上を占める。VDUや分解装置（FCC・水素化分解）の負荷が大きくなる。
       en: Heavy high-sulfur crude yielding over 50% atmospheric residue, heavily loading VDU and conversion units.

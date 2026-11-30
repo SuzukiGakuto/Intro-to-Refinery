@@ -17,10 +17,92 @@ export interface BreadcrumbItem {
   current?: boolean;
 }
 
+export interface RedirectResolution {
+  target: string;
+  reason: 'duplicate-path' | 'l0-to-chain' | 'l0-refinery-to-map';
+}
+
+export const DEFAULT_L0_NODE_IDS = new Set<string>([
+  'up-explore',
+  'up-produce',
+  'mid-pipeline',
+  'mid-tanker',
+  'mid-storage',
+  'down-refinery',
+  'down-petchem',
+  'down-distribution',
+  'down-demand',
+]);
+
+export function getChainNodeHref(nodeId: string): string {
+  if (nodeId === 'down-refinery') return '/map/';
+  return `/chain/?node=${encodeURIComponent(nodeId)}`;
+}
+
 export function normalizePathname(pathname: string): string {
   const clean = pathname.split('?')[0].split('#')[0] || '/';
-  if (clean === '/') return '/';
-  return clean.endsWith('/') ? clean : `${clean}/`;
+  const collapsed = clean.replace(/\/{2,}/g, '/');
+  if (collapsed === '/') return '/';
+  return collapsed.endsWith('/') ? collapsed : `${collapsed}/`;
+}
+
+export function extractQueryParam(search: string, key: string): string | null {
+  if (!search) return null;
+  const raw = search.startsWith('?') ? search.slice(1) : search;
+  const params = new URLSearchParams(raw);
+  const val = params.get(key);
+  return val && val.trim().length > 0 ? val.trim() : null;
+}
+
+/**
+ * Resolves duplicated URL paths (e.g. /route/lube/lube/, /unit/sru/sru/, /map/map/)
+ * and L0 unit URLs (/unit/{L0-id}/) to their canonical destination paths.
+ */
+export function canonicalizeRedirectPath(
+  pathname: string,
+  search = '',
+  l0NodeIds: ReadonlySet<string> = DEFAULT_L0_NODE_IDS
+): RedirectResolution | null {
+  let normalized = normalizePathname(pathname);
+  let duplicateDetected = false;
+
+  // 1. Repeated top-level section: /map/map/, /chain/chain/, /crude/crude/, etc.
+  const topRepeat = /^\/([^/]+)\/\1\/$/.exec(normalized);
+  if (topRepeat) {
+    normalized = `/${topRepeat[1]}/`;
+    duplicateDetected = true;
+  }
+
+  // 2. Repeated nested ID segment: /route/lube/lube/, /unit/sru/sru/, /unit/cdu/cdu/inside/
+  const nestedRepeat = /^\/(route|unit|concept)\/([^/]+)\/\2(\/inside)?\/$/.exec(normalized);
+  if (nestedRepeat) {
+    normalized = `/${nestedRepeat[1]}/${nestedRepeat[2]}${nestedRepeat[3] ?? ''}/`;
+    duplicateDetected = true;
+  }
+
+  // 3. L0 nodes belong under /chain/ (except down-refinery which maps to /map/)
+  const unitOrInsideMatch = /^\/unit\/([^/]+)(?:\/inside)?\/$/.exec(normalized);
+  if (unitOrInsideMatch) {
+    const unitId = decodeURIComponent(unitOrInsideMatch[1]);
+    if (l0NodeIds.has(unitId)) {
+      if (unitId === 'down-refinery') {
+        return { target: '/map/', reason: 'l0-refinery-to-map' };
+      }
+      return {
+        target: `/chain/?node=${encodeURIComponent(unitId)}`,
+        reason: 'l0-to-chain',
+      };
+    }
+  }
+
+  if (duplicateDetected) {
+    return {
+      target: `${normalized}${search || ''}`,
+      reason: 'duplicate-path',
+    };
+  }
+
+  return null;
 }
 
 export function parseRoute(pathname: string): RouteMatch {
@@ -76,6 +158,7 @@ export interface BreadcrumbContext {
   productName?: string;
   unitName?: string;
   conceptName?: string;
+  chainNodeName?: string;
   labels: {
     l0: string;
     map: string;
@@ -97,6 +180,13 @@ export function buildBreadcrumbs(route: RouteMatch, ctx: BreadcrumbContext): Bre
     case 'map':
       return [...items, { label: ctx.labels.map, href: '/map/', current: true }];
     case 'chain':
+      if (ctx.chainNodeName) {
+        return [
+          ...items,
+          { label: ctx.labels.chain, href: '/chain/' },
+          { label: ctx.chainNodeName, href: route.path, current: true },
+        ];
+      }
       return [...items, { label: ctx.labels.chain, href: '/chain/', current: true }];
     case 'crude':
       return [...items, { label: ctx.labels.crude, href: '/crude/', current: true }];

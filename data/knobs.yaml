@@ -3,14 +3,19 @@ knobs:
     node: cdu
     kind: slider
     label:
-      ja: 灯油終点温度（カット点）
-      en: Kerosene End Point (Cut Temp)
+      ja: 灯油終点カット（℃・TBP蒸留換算モデル）
+      en: Kerosene Cut End Point (°C, TBP-Cut Model)
+    cut_note:
+      ja: 注記：「灯油終点カット（℃）」は蒸留塔（TBP換算）の切り分け基準であり、製品規格（ASTM D86 / JIS K 2254等）で測定する「95％留出温度」や「終点」とは測定方法・定義が異なります。
+      en: "Note: TBP-based cut end point (°C) in the tower model differs in test method and definition from product distillation spec limits (e.g., ASTM D86 95% recovered / final boiling point)."
     range:
       min: 205
       max: 275
       default: 240
       step: 5
       unit: C
+    rationale_type: ui_display_range
+    range_rationale: 教育用に選んだ表示範囲であり、規格値・運転範囲ではありません
     naphtha_end_c: 175
     atm_end_c: 370
     gas_end_c: 20

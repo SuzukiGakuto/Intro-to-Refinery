@@ -28,6 +28,8 @@ nodes:
     children: []
     concepts: []
     articles: []
+    status: draft
+    verified_on: null
     updated: "2026-11-28"
 
   - id: up-produce
@@ -58,6 +60,8 @@ nodes:
     children: []
     concepts: []
     articles: []
+    status: draft
+    verified_on: null
     updated: "2026-11-28"
 
   - id: mid-pipeline
@@ -88,6 +92,8 @@ nodes:
     children: []
     concepts: []
     articles: []
+    status: draft
+    verified_on: null
     updated: "2026-11-28"
 
   - id: mid-tanker
@@ -118,6 +124,8 @@ nodes:
     children: []
     concepts: []
     articles: [a-benchmarks]
+    status: draft
+    verified_on: null
     updated: "2026-11-28"
 
   - id: mid-storage
@@ -148,6 +156,8 @@ nodes:
     children: []
     concepts: []
     articles: []
+    status: draft
+    verified_on: null
     updated: "2026-11-28"
 
   - id: down-refinery
@@ -178,6 +188,8 @@ nodes:
     children: [crude-tank, desalter, cdu, vdu]
     concepts: [distillation, flashing, hydrotreating]
     articles: [a-overview]
+    status: draft
+    verified_on: null
     updated: "2026-11-28"
 
   - id: down-petchem
@@ -208,6 +220,8 @@ nodes:
     children: []
     concepts: []
     articles: []
+    status: draft
+    verified_on: null
     updated: "2026-11-28"
 
   - id: down-distribution
@@ -238,6 +252,8 @@ nodes:
     children: []
     concepts: []
     articles: []
+    status: draft
+    verified_on: null
     updated: "2026-11-28"
 
   - id: down-demand
@@ -268,6 +284,8 @@ nodes:
     children: []
     concepts: []
     articles: []
+    status: draft
+    verified_on: null
     updated: "2026-11-28"
 
   # L1: 製油所の装置（典型構成 4.2）
@@ -302,6 +320,8 @@ nodes:
     children: []
     concepts: []
     articles: [a-benchmarks, a-day10]
+    status: draft
+    verified_on: null
     updated: "2026-11-28"
 
   - id: desalter
@@ -335,6 +355,8 @@ nodes:
     children: []
     concepts: []
     articles: [a-overview]
+    status: draft
+    verified_on: null
     updated: "2026-11-28"
 
   - id: cdu
@@ -368,6 +390,8 @@ nodes:
     children: [preheat-train, furnace, column, side-stripper]
     concepts: [distillation, flashing]
     articles: [a-overview]
+    status: draft
+    verified_on: null
     updated: "2026-11-28"
 
   - id: vdu
@@ -401,6 +425,8 @@ nodes:
     children: []
     concepts: [flashing, distillation]
     articles: [a-day4]
+    status: draft
+    verified_on: null
     updated: "2026-11-28"
 
   - id: naphtha-hdt
@@ -434,6 +460,8 @@ nodes:
     children: []
     concepts: [hydrotreating]
     articles: [a-day5]
+    status: draft
+    verified_on: null
     updated: "2026-11-28"
 
   - id: kero-hdt
@@ -467,6 +495,8 @@ nodes:
     children: []
     concepts: [hydrotreating]
     articles: [a-day5]
+    status: draft
+    verified_on: null
     updated: "2026-11-28"
 
   - id: diesel-hdt
@@ -500,6 +530,8 @@ nodes:
     children: []
     concepts: [hydrotreating]
     articles: [a-day5, a-day8]
+    status: draft
+    verified_on: null
     updated: "2026-11-28"
 
   - id: reformer
@@ -533,6 +565,8 @@ nodes:
     children: []
     concepts: []
     articles: [a-day9]
+    status: draft
+    verified_on: null
     updated: "2026-11-28"
 
   - id: fcc
@@ -566,6 +600,8 @@ nodes:
     children: []
     concepts: []
     articles: [a-day9]
+    status: draft
+    verified_on: null
     updated: "2026-11-28"
 
   - id: hydrocracker
@@ -599,6 +635,8 @@ nodes:
     children: []
     concepts: [hydrotreating]
     articles: [a-day9]
+    status: draft
+    verified_on: null
     updated: "2026-11-28"
 
   - id: residue-conv
@@ -632,6 +670,8 @@ nodes:
     children: []
     concepts: []
     articles: [a-day6]
+    status: draft
+    verified_on: null
     updated: "2026-11-28"
 
   - id: asphalt-unit
@@ -665,6 +705,8 @@ nodes:
     children: []
     concepts: []
     articles: [a-day6]
+    status: draft
+    verified_on: null
     updated: "2026-11-28"
 
   - id: lube-base
@@ -698,6 +740,8 @@ nodes:
     children: []
     concepts: []
     articles: [a-day7]
+    status: draft
+    verified_on: null
     updated: "2026-11-28"
 
   - id: dryer
@@ -731,6 +775,8 @@ nodes:
     children: []
     concepts: []
     articles: []
+    status: draft
+    verified_on: null
     updated: "2026-11-28"
 
   - id: additive
@@ -764,6 +810,8 @@ nodes:
     children: []
     concepts: []
     articles: []
+    status: draft
+    verified_on: null
     updated: "2026-11-28"
 
   - id: gas-plant
@@ -797,6 +845,8 @@ nodes:
     children: []
     concepts: []
     articles: []
+    status: draft
+    verified_on: null
     updated: "2026-11-28"
 
   - id: sru
@@ -830,6 +880,8 @@ nodes:
     children: []
     concepts: []
     articles: []
+    status: draft
+    verified_on: null
     updated: "2026-11-28"
 
   - id: h2-plant
@@ -863,6 +915,8 @@ nodes:
     children: []
     concepts: []
     articles: []
+    status: draft
+    verified_on: null
     updated: "2026-11-28"
 
   - id: blender
@@ -896,6 +950,8 @@ nodes:
     children: []
     concepts: []
     articles: []
+    status: draft
+    verified_on: null
     updated: "2026-11-28"
 
   - id: qc-release
@@ -929,6 +985,8 @@ nodes:
     children: []
     concepts: []
     articles: []
+    status: draft
+    verified_on: null
     updated: "2026-11-28"
 
   - id: product-tank
@@ -962,6 +1020,8 @@ nodes:
     children: []
     concepts: []
     articles: [a-day10]
+    status: draft
+    verified_on: null
     updated: "2026-11-28"
 
   - id: loading
@@ -995,6 +1055,8 @@ nodes:
     children: []
     concepts: []
     articles: [a-day11]
+    status: draft
+    verified_on: null
     updated: "2026-11-28"
 
   - id: utilities
@@ -1028,4 +1090,6 @@ nodes:
     children: []
     concepts: []
     articles: []
+    status: draft
+    verified_on: null
     updated: "2026-11-28"

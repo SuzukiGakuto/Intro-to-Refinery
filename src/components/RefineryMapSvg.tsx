@@ -23,6 +23,7 @@ import {
   MAP_VIEW_W,
 } from '../utils/editorContent';
 import type { FractionYieldResult } from '../utils/model';
+import { routeMapEdges } from '../utils/mapRouting';
 import { TypicalBadge } from './MetaBadges';
 import { UnitIcon, UnitSymbolGroup } from './UnitSymbolSvg';
 
@@ -37,6 +38,7 @@ interface RefineryMapSvgProps {
   keroEndPoint?: number;
   reduceMotion: boolean;
   showQcBranch: boolean;
+  showTypicalBadge?: boolean;
   onToggleQcBranch: () => void;
   onSelectUnit: (unitId: string) => void;
 }
@@ -105,34 +107,6 @@ function getStreamThickness(from: string, to: string, yields: FractionYieldResul
   return 2.6;
 }
 
-function buildCurvePath(
-  p1: { x: number; y: number },
-  p2: { x: number; y: number }
-): string {
-  const dx = p2.x - p1.x;
-  const dy = p2.y - p1.y;
-
-  // Vertical connection in same column
-  if (Math.abs(dx) <= 24) {
-    const x1 = p1.x + MAP_NODE_W / 2;
-    const x2 = p2.x + MAP_NODE_W / 2;
-    const y1 = dy < 0 ? p1.y : p1.y + MAP_NODE_H;
-    const y2 = dy < 0 ? p2.y + MAP_NODE_H : p2.y;
-    const midY = (y1 + y2) / 2;
-    return `M ${x1} ${y1} C ${x1} ${midY}, ${x2} ${midY}, ${x2} ${y2}`;
-  }
-
-  // Horizontal or diagonal flow left-to-right / right-to-left
-  const x1 = dx > 0 ? p1.x + MAP_NODE_W : p1.x;
-  const y1 = p1.y + MAP_NODE_H / 2;
-  const x2 = dx > 0 ? p2.x : p2.x + MAP_NODE_W;
-  const y2 = p2.y + MAP_NODE_H / 2;
-  const offset = Math.max(26, Math.abs(x2 - x1) * 0.45);
-  const cx1 = dx > 0 ? x1 + offset : x1 - offset;
-  const cx2 = dx > 0 ? x2 - offset : x2 + offset;
-  return `M ${x1} ${y1} C ${cx1} ${y1}, ${cx2} ${y2}, ${x2} ${y2}`;
-}
-
 interface PointerDragState {
   unitId: string;
   pointerId: number;
@@ -156,11 +130,13 @@ export function RefineryMapSvg({
   keroEndPoint = 240,
   reduceMotion,
   showQcBranch,
+  showTypicalBadge = true,
   onToggleQcBranch,
   onSelectUnit,
 }: RefineryMapSvgProps) {
   const {
     catalog,
+    canUseDevEditor,
     getSectionMeta,
     isEditorUnlocked,
     openAddUnitModal,
@@ -196,16 +172,17 @@ export function RefineryMapSvg({
 
   // Canonical 7x6 Box Grid placement for every L1 unit
   const unitBoxMap = getUnitBoxMap(l1Nodes, catalog.unitPositions);
+  const visibleNodeIds = new Set(
+    l1Nodes
+      .filter((n) => showQcBranch || n.id !== 'qc-release')
+      .map((n) => n.id)
+  );
+  const routedEdges = routeMapEdges(l1Edges, unitBoxMap, visibleNodeIds);
   const unitByCellKey = new Map<string, string>();
   for (const [id, cell] of Object.entries(unitBoxMap)) {
     if (!showQcBranch && id === 'qc-release') continue;
     unitByCellKey.set(cellKey(cell), id);
   }
-
-  const getNodePosition = (nodeId: string) => {
-    const cell = unitBoxMap[nodeId];
-    return cell ? cellToPosition(cell) : { x: 748, y: 198 };
-  };
 
   const clientToSvgPoint = (clientX: number, clientY: number): { x: number; y: number } | null => {
     if (!svgRef.current) return null;
@@ -238,8 +215,10 @@ export function RefineryMapSvg({
   };
 
   // HTML5 Drag & Drop handlers for dragging a new unit from the editor palette onto any grid box
+  const editorActive = import.meta.env.DEV && canUseDevEditor && isEditorUnlocked;
+
   const handleSvgDragOver = (e: React.DragEvent<SVGSVGElement>) => {
-    if (!isEditorUnlocked) return;
+    if (!editorActive) return;
     e.preventDefault();
     e.dataTransfer.dropEffect = 'copy';
     const pt = clientToSvgPoint(e.clientX, e.clientY);
@@ -252,7 +231,7 @@ export function RefineryMapSvg({
   };
 
   const handleSvgDrop = (e: React.DragEvent<SVGSVGElement>) => {
-    if (!isEditorUnlocked) return;
+    if (!editorActive) return;
     e.preventDefault();
     const payload = e.dataTransfer.getData('application/x-refinery-editor');
     const pt = clientToSvgPoint(e.clientX, e.clientY);
@@ -272,7 +251,7 @@ export function RefineryMapSvg({
 
   // Pointer-based drag & drop for existing SVG unit boxes
   const handleUnitPointerDown = (unitId: string, e: React.PointerEvent<Element>) => {
-    if (!isEditorUnlocked || pickingMapPosition || e.button !== 0) return;
+    if (!editorActive || pickingMapPosition || e.button !== 0) return;
     const sourceCell = unitBoxMap[unitId];
     const pt = clientToSvgPoint(e.clientX, e.clientY);
     if (!sourceCell || !pt) return;
@@ -351,7 +330,8 @@ export function RefineryMapSvg({
     return false;
   };
 
-  const showGridBoxes = isEditorUnlocked || pickingMapPosition;
+  const showGridBoxes =
+    import.meta.env.DEV && canUseDevEditor && (isEditorUnlocked || pickingMapPosition);
   const activeHoverCell = dragState?.active ? dragState.hoverCell : newUnitDropHover;
 
   return (
@@ -361,8 +341,8 @@ export function RefineryMapSvg({
           <h2 className="text-sm font-bold text-slate-900 dark:text-slate-100">
             {mapMeta.title}
           </h2>
-          <TypicalBadge lang={lang} />
-          {isEditorUnlocked && (
+          {showTypicalBadge && <TypicalBadge lang={lang} />}
+          {editorActive && (
             <>
               <button
                 type="button"
@@ -396,7 +376,7 @@ export function RefineryMapSvg({
       </div>
 
       {/* Editor Mode Box-Grid Drag & Drop Palette Strip */}
-      {isEditorUnlocked && !pickingMapPosition && (
+      {editorActive && !pickingMapPosition && (
         <div className="mb-2.5 flex flex-wrap items-center justify-between gap-2 rounded-lg border border-sky-200 bg-sky-50/75 px-3 py-2 dark:border-sky-900 dark:bg-sky-950/35">
           <div className="flex flex-wrap items-center gap-2.5">
             <div
@@ -498,7 +478,7 @@ export function RefineryMapSvg({
               ? '製油所の典型構成プロセス図（装置シンボル付き・クリックで詳細を表示）'
               : 'Typical refinery process diagram with unit symbols (click any unit to inspect)'
           }
-          className={`h-auto w-full min-w-[840px] select-none ${
+          className={`h-auto w-full select-none ${
             pickingMapPosition
               ? 'cursor-crosshair'
               : dragState?.active
@@ -631,18 +611,14 @@ export function RefineryMapSvg({
             </g>
           )}
 
-          {/* Stream Conduits & Animated Flows */}
+          {/* Stream Conduits & Animated Flows (Orthogonal obstacle-free routing) */}
           {l1Edges.map((edge) => {
             if (!showQcBranch && (edge.from === 'qc-release' || edge.to === 'qc-release')) {
               return null;
             }
-            const fromNode = l1Nodes.find((n) => n.id === edge.from);
-            const toNode = l1Nodes.find((n) => n.id === edge.to);
-            if (!fromNode || !toNode) return null;
-            const p1 = getNodePosition(edge.from);
-            const p2 = getNodePosition(edge.to);
-
-            const pathD = buildCurvePath(p1, p2);
+            const routed = routedEdges.get(edge.id);
+            if (!routed) return null;
+            const pathD = routed.pathD;
             const highlighted = isEdgeHighlighted(edge.from, edge.to);
             const isOverviewBackbone = !routeSet && BACKBONE_FLOW_EDGES.has(edge.id);
             const dimmed = Boolean(routeSet && !highlighted);
@@ -731,7 +707,7 @@ export function RefineryMapSvg({
                 href={`/unit/${node.id}/`}
                 draggable={false}
                 onDragStart={(e) => {
-                  if (isEditorUnlocked) e.preventDefault();
+                  if (editorActive) e.preventDefault();
                 }}
                 aria-label={`${label} (${node.role})`}
                 onMouseEnter={() => setHoveredId(node.id)}
@@ -746,7 +722,7 @@ export function RefineryMapSvg({
                   onSelectUnit(node.id);
                 }}
                 className={`${
-                  isEditorUnlocked && !pickingMapPosition ? 'cursor-grab active:cursor-grabbing' : 'cursor-pointer'
+                  editorActive && !pickingMapPosition ? 'cursor-grab active:cursor-grabbing' : 'cursor-pointer'
                 } focus:outline-none`}
               >
                 <g opacity={opacity}>
@@ -813,7 +789,7 @@ export function RefineryMapSvg({
                   />
 
                   {/* Drag grip dots in Editor Mode */}
-                  {isEditorUnlocked && !pickingMapPosition && (
+                  {editorActive && !pickingMapPosition && (
                     <g opacity={0.55}>
                       <circle cx={pos.x + MAP_NODE_W - 11} cy={pos.y + 10} r={1.3} fill="#475569" />
                       <circle cx={pos.x + MAP_NODE_W - 7} cy={pos.y + 10} r={1.3} fill="#475569" />

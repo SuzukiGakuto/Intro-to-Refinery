@@ -1,6 +1,5 @@
 import { useEffect, useRef } from 'react';
-import { Lock, Unlock, X } from 'lucide-react';
-import { useContent } from '../context/ContentContext';
+import { X } from 'lucide-react';
 import { i18nByLang } from '../data';
 import type { Lang } from '../types/data';
 
@@ -31,7 +30,6 @@ export function SettingsModal({
   onChange,
   onClose,
 }: SettingsModalProps) {
-  const { isEditorUnlocked, openAuthModal, lockEditor } = useContent();
   const closeBtnRef = useRef<HTMLButtonElement>(null);
   const ja = lang === 'ja';
   const t = i18nByLang[lang];
@@ -190,49 +188,6 @@ export function SettingsModal({
               className="h-5 w-5 accent-sky-700"
             />
           </label>
-
-          {/* Password-protected Editor Mode */}
-          <div className="flex min-h-[44px] items-center justify-between gap-4 rounded-lg border border-slate-200 px-3.5 py-2.5 dark:border-slate-800">
-            <div>
-              <span className="block text-sm font-medium text-slate-900 dark:text-slate-100">
-                {ja ? '編集モード（パスワード保護）' : 'Editor Mode (Password)'}
-              </span>
-              <span className="block text-xs text-slate-500 dark:text-slate-400">
-                {isEditorUnlocked
-                  ? ja
-                    ? '現在ロック解除済みです'
-                    : 'Currently unlocked'
-                  : ja
-                    ? '装置・説明文・セクションを編集します'
-                    : 'Add units, edit descriptions & sections'}
-              </span>
-            </div>
-            {isEditorUnlocked ? (
-              <button
-                type="button"
-                onClick={() => {
-                  lockEditor();
-                  onClose();
-                }}
-                className="inline-flex min-h-[36px] items-center gap-1.5 rounded-lg border border-amber-300 bg-amber-50 px-3 text-xs font-semibold text-amber-950 hover:bg-amber-100 dark:border-amber-800 dark:bg-amber-950/60 dark:text-amber-100"
-              >
-                <Lock className="h-3.5 w-3.5" aria-hidden="true" />
-                <span>{ja ? 'ロックする' : 'Lock'}</span>
-              </button>
-            ) : (
-              <button
-                type="button"
-                onClick={() => {
-                  onClose();
-                  openAuthModal();
-                }}
-                className="inline-flex min-h-[36px] items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3 text-xs font-semibold text-slate-800 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100"
-              >
-                <Unlock className="h-3.5 w-3.5 text-sky-700 dark:text-sky-400" aria-hidden="true" />
-                <span>{ja ? '編集を開く' : 'Unlock'}</span>
-              </button>
-            )}
-          </div>
         </div>
 
         <div className="mt-6 flex justify-end">

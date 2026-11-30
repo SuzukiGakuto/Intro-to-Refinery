@@ -2,6 +2,8 @@ export type Lang = 'ja' | 'en';
 
 export type LayerId = 'L0' | 'L1' | 'L2' | 'L3';
 
+export type VerificationStatus = 'verified' | 'draft';
+
 export type RoleId =
   | 'separate'
   | 'treat'
@@ -36,6 +38,8 @@ export interface NodeItem {
   articles?: string[];
   symbolId?: string;
   position?: { x: number; y: number };
+  status?: VerificationStatus;
+  verified_on?: string | null;
   updated: string;
 }
 
@@ -66,15 +70,22 @@ export interface ProductItem {
   blend_sources?: string[];
   note?: LocalizedText;
   checks: string[];
+  status?: VerificationStatus;
+  verified_on?: string | null;
   updated: string;
 }
 
 export type NumericOrTodo = number | string;
 
 export interface SpecLimit {
-  type: 'max' | 'min' | 'range';
+  type: 'max' | 'min' | 'range' | 'grade_dependent';
   value: NumericOrTodo;
   unit: string;
+}
+
+export interface SpecReferenceStandard {
+  name: string;
+  url?: string;
 }
 
 export interface SpecItem {
@@ -83,6 +94,7 @@ export interface SpecItem {
   property: string;
   label?: LocalizedText;
   limit: SpecLimit;
+  reference_standard?: SpecReferenceStandard;
   source: string;
   checked: string;
 }
@@ -90,6 +102,17 @@ export interface SpecItem {
 export interface CrudeCut {
   end_c: number;
   cum_wt: number;
+}
+
+export interface CrudeProvenance {
+  source_verified: boolean;
+  file_name: string;
+  sha256: string;
+  acquired_date: string;
+  residue_cut_c: number;
+  cut_definition: string;
+  basis: 'wt%' | 'vol%';
+  source_url: string;
 }
 
 export interface CrudeItem {
@@ -102,6 +125,7 @@ export interface CrudeItem {
   tier: 1 | 2 | 3;
   source: string;
   checked: string;
+  provenance?: CrudeProvenance;
   notes?: LocalizedText;
   cuts: CrudeCut[];
 }
@@ -119,7 +143,10 @@ export interface KnobItem {
   node: string;
   kind: 'slider' | 'toggle' | 'select';
   label?: LocalizedText;
+  cut_note?: LocalizedText;
   range: KnobRange;
+  rationale_type?: 'ui_display_range' | 'literature';
+  range_rationale?: string | LocalizedText;
   naphtha_end_c: number;
   atm_end_c: number;
   gas_end_c: number;
@@ -149,6 +176,7 @@ export interface RuleItem {
     medium_max: number;
   };
   message: LocalizedText;
+  rule_basis?: 'educational_rule' | 'actual_spec';
   tier: 1 | 2 | 3;
   source: string;
   checked: string;
@@ -314,6 +342,15 @@ export interface I18nStrings {
     standard: string;
     book: string;
   };
+  verification_status: {
+    verified: string;
+    draft: string;
+  };
+  unverified_source_badge: string;
+  grade_dependent: string;
+  reference_standard_label: string;
+  educational_rule_badge: string;
+  educational_rule_tooltip: string;
 }
 
 export type PageSectionId = 'hero' | 'map' | 'toolbar';

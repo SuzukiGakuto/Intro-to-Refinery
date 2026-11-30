@@ -1,12 +1,75 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { buildBreadcrumbs, normalizePathname, parseRoute } from './router';
+import {
+  buildBreadcrumbs,
+  canonicalizeRedirectPath,
+  DEFAULT_L0_NODE_IDS,
+  getChainNodeHref,
+  normalizePathname,
+  parseRoute,
+} from './router';
 
 test('normalizes paths with trailing slash without hash routing', () => {
   assert.equal(normalizePathname('/'), '/');
   assert.equal(normalizePathname('/map'), '/map/');
   assert.equal(normalizePathname('/route/jet'), '/route/jet/');
   assert.equal(normalizePathname('/unit/cdu/inside?foo=1'), '/unit/cdu/inside/');
+});
+
+test('canonicalizes duplicated route, unit, concept, and top-level paths', () => {
+  assert.deepEqual(canonicalizeRedirectPath('/route/lube/lube/'), {
+    target: '/route/lube/',
+    reason: 'duplicate-path',
+  });
+  assert.deepEqual(canonicalizeRedirectPath('/route/lube/lube'), {
+    target: '/route/lube/',
+    reason: 'duplicate-path',
+  });
+  assert.deepEqual(canonicalizeRedirectPath('/unit/sru/sru/'), {
+    target: '/unit/sru/',
+    reason: 'duplicate-path',
+  });
+  assert.deepEqual(canonicalizeRedirectPath('/unit/cdu/cdu/inside/'), {
+    target: '/unit/cdu/inside/',
+    reason: 'duplicate-path',
+  });
+  assert.deepEqual(canonicalizeRedirectPath('/map/map/'), {
+    target: '/map/',
+    reason: 'duplicate-path',
+  });
+  assert.deepEqual(canonicalizeRedirectPath('/concept/distillation/distillation/'), {
+    target: '/concept/distillation/',
+    reason: 'duplicate-path',
+  });
+  assert.equal(canonicalizeRedirectPath('/route/lube/'), null);
+  assert.equal(canonicalizeRedirectPath('/unit/sru/'), null);
+  assert.equal(canonicalizeRedirectPath('/map/'), null);
+});
+
+test('redirects L0 node paths under /unit/{L0-id}/ to /chain/ or /map/', () => {
+  assert.deepEqual(
+    canonicalizeRedirectPath('/unit/down-distribution/', '', DEFAULT_L0_NODE_IDS),
+    {
+      target: '/chain/?node=down-distribution',
+      reason: 'l0-to-chain',
+    }
+  );
+  assert.deepEqual(
+    canonicalizeRedirectPath('/unit/down-refinery/', '', DEFAULT_L0_NODE_IDS),
+    {
+      target: '/map/',
+      reason: 'l0-refinery-to-map',
+    }
+  );
+  assert.deepEqual(
+    canonicalizeRedirectPath('/unit/down-distribution/down-distribution/', '', DEFAULT_L0_NODE_IDS),
+    {
+      target: '/chain/?node=down-distribution',
+      reason: 'l0-to-chain',
+    }
+  );
+  assert.equal(getChainNodeHref('down-refinery'), '/map/');
+  assert.equal(getChainNodeHref('up-explore'), '/chain/?node=up-explore');
 });
 
 test('parses all specification URL paths accurately', () => {
@@ -27,7 +90,7 @@ test('parses all specification URL paths accurately', () => {
   assert.deepEqual(parseRoute('/unknown/path'), { kind: 'not-found', path: '/unknown/path/' });
 });
 
-test('builds hierarchical breadcrumbs matching 全体 > 製品/装置 > 内部 > 原理', () => {
+test('builds hierarchical breadcrumbs matching 全体 > 製品/装置 > 内部 and 全体 > バリューチェン > {要素}', () => {
   const labels = {
     l0: '全体',
     map: '製油所全体図',
@@ -48,4 +111,15 @@ test('builds hierarchical breadcrumbs matching 全体 > 製品/装置 > 内部 >
     ['全体', '製油所全体図', '常圧蒸留装置', '内部']
   );
   assert.equal(crumbs[3].current, true);
+
+  const chainCrumbs = buildBreadcrumbs(parseRoute('/chain/'), {
+    chainNodeName: '探鉱・開発',
+    labels,
+  });
+  assert.deepEqual(
+    chainCrumbs.map((c) => c.label),
+    ['全体', 'バリューチェン', '探鉱・開発']
+  );
+  assert.equal(chainCrumbs[1].href, '/chain/');
+  assert.equal(chainCrumbs[2].current, true);
 });

@@ -35,7 +35,7 @@ layout:
 
 tiers:
   tier1: Public Assay Estimate
-  tier2: Conceptual Model
+  tier2: Conceptual Benchmark Value
   tier3: Simplified Educational Model
 
 states:
@@ -72,3 +72,13 @@ reference_types:
   gov: Gov / Regulatory
   standard: Standard
   book: Book
+
+verification_status:
+  verified: Verified
+  draft: Draft (Under Review)
+
+unverified_source_badge: Source Unverified
+grade_dependent: Grade Dependent
+reference_standard_label: Reference Standard
+educational_rule_badge: Trend (Educational Rule)
+educational_rule_tooltip: Educational heuristic rule; not a measurement-based spec judgment

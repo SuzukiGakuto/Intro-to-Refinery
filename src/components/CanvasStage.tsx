@@ -1,14 +1,14 @@
-import { type ReactNode, useMemo, useState } from 'react';
+import { type ReactNode, useEffect, useMemo, useState } from 'react';
 import {
   AlertCircle,
   ArrowLeft,
   ArrowRight,
   BookOpen,
   ExternalLink,
-  Lock,
+  Monitor,
   PencilLine,
   Search,
-  Unlock,
+  ZoomIn,
 } from 'lucide-react';
 import { useContent } from '../context/ContentContext';
 import {
@@ -23,13 +23,14 @@ import {
 } from '../data';
 import type { CrudeItem, Lang, ProductColorToken } from '../types/data';
 import { type FractionYieldResult, trackEvent } from '../utils/model';
-import type { RouteMatch } from '../utils/router';
+import { getChainNodeHref, type RouteMatch } from '../utils/router';
 import { CduInsideSvg } from './CduInsideSvg';
 import { CrudeCompareView } from './CrudeCompareView';
-import { TierBadge, TypicalBadge } from './MetaBadges';
+import { StatusBadge, TierBadge, TypicalBadge } from './MetaBadges';
 import { NodeQuizBlock } from './NodeQuizBlock';
 import { RefineryMapSvg } from './RefineryMapSvg';
 import { SimulationToolbar } from './SimulationToolbar';
+import { UnitLocationMinimap } from './UnitLocationMinimap';
 import { UnitIcon } from './UnitSymbolSvg';
 import { ValueChainView } from './ValueChainView';
 
@@ -54,11 +55,34 @@ interface CanvasStageProps {
   onChangeRouteStep: (idx: number) => void;
   selectedMapUnitId: string | null;
   onSelectMapUnitId: (unitId: string) => void;
+  selectedChainNodeId?: string | null;
   onOpenInspector: () => void;
   reduceMotion: boolean;
   showQcBranch: boolean;
   onToggleQcBranch: () => void;
   onNavigate: (path: string) => void;
+}
+
+function useIsWideScreen(minWidthPx = 900): boolean {
+  const [matches, setMatches] = useState<boolean>(() => {
+    if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') {
+      return true;
+    }
+    return window.matchMedia(`(min-width: ${minWidthPx}px)`).matches;
+  });
+
+  useEffect(() => {
+    if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') {
+      return;
+    }
+    const mql = window.matchMedia(`(min-width: ${minWidthPx}px)`);
+    const update = () => setMatches(mql.matches);
+    update();
+    mql.addEventListener('change', update);
+    return () => mql.removeEventListener('change', update);
+  }, [minWidthPx]);
+
+  return matches;
 }
 
 const PRODUCT_SWATCH: Record<ProductColorToken, string> = {
@@ -84,7 +108,7 @@ function ProductRouteRibbon({
   onNavigate: (path: string) => void;
   onOpenInspector: () => void;
 }) {
-  const { catalog, isEditorUnlocked, openAuthModal, lockEditor } = useContent();
+  const { catalog, canUseDevEditor, isEditorUnlocked, toggleEditorMode } = useContent();
   const ja = lang === 'ja';
   const t = i18nByLang[lang];
 
@@ -143,22 +167,22 @@ function ProductRouteRibbon({
       </div>
 
       <div className="flex items-center gap-1.5 shrink-0">
-        <button
-          type="button"
-          onClick={isEditorUnlocked ? lockEditor : openAuthModal}
-          className={`inline-flex min-h-[32px] items-center gap-1.5 rounded-lg border px-2.5 text-[11.5px] font-semibold whitespace-nowrap shrink-0 transition-colors ${
-            isEditorUnlocked
-              ? 'border-amber-300 bg-amber-50 text-amber-950 hover:bg-amber-100 dark:border-amber-800 dark:bg-amber-950/60 dark:text-amber-100'
-              : 'border-slate-300 bg-white text-slate-800 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:hover:bg-slate-700'
-          }`}
-        >
-          {isEditorUnlocked ? (
-            <Unlock className="h-3.5 w-3.5 text-amber-700 dark:text-amber-400" aria-hidden="true" />
-          ) : (
-            <Lock className="h-3.5 w-3.5 text-slate-600 dark:text-slate-300" aria-hidden="true" />
-          )}
-          <span>{isEditorUnlocked ? (ja ? '編集中' : 'Editing') : ja ? '編集モード' : 'Editor Mode'}</span>
-        </button>
+        {import.meta.env.DEV && canUseDevEditor && (
+          <button
+            type="button"
+            onClick={toggleEditorMode}
+            className={`inline-flex min-h-[32px] items-center gap-1.5 rounded-lg border px-2.5 text-[11.5px] font-semibold whitespace-nowrap shrink-0 transition-colors ${
+              isEditorUnlocked
+                ? 'border-amber-300 bg-amber-50 text-amber-950 hover:bg-amber-100 dark:border-amber-800 dark:bg-amber-950/60 dark:text-amber-100'
+                : 'border-slate-300 bg-white text-slate-800 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:hover:bg-slate-700'
+            }`}
+          >
+            <PencilLine className="h-3.5 w-3.5" aria-hidden="true" />
+            <span>
+              {isEditorUnlocked ? (ja ? '編集終了' : 'Close Editor') : ja ? '開発編集' : 'Dev Editor'}
+            </span>
+          </button>
+        )}
 
         <button
           type="button"
@@ -170,6 +194,182 @@ function ProductRouteRibbon({
         </button>
       </div>
     </div>
+  );
+}
+
+function MobileProductStepView({
+  lang,
+  activeProductId,
+  activeStepIndex,
+  onSelectStepIndex,
+  onSelectProduct,
+  onNavigate,
+}: {
+  lang: Lang;
+  activeProductId: string;
+  activeStepIndex?: number;
+  onSelectStepIndex?: (idx: number) => void;
+  onSelectProduct: (productId: string) => void;
+  onNavigate: (path: string) => void;
+}) {
+  const { catalog, getNodeById, getProductById } = useContent();
+  const ja = lang === 'ja';
+  const t = i18nByLang[lang];
+  const product = getProductById(activeProductId) ?? getProductById('jet') ?? catalog.products[0];
+  if (!product) return null;
+
+  return (
+    <section
+      aria-label={ja ? 'モバイル向け簡易工程ビュー' : 'Compact Product Step View'}
+      data-testid="mobile-step-view"
+      className="space-y-3"
+    >
+      <div
+        role="note"
+        className="flex items-start gap-2.5 rounded-xl border border-sky-200 bg-sky-50/80 px-3.5 py-2.5 text-xs text-sky-950 dark:border-sky-900 dark:bg-sky-950/40 dark:text-sky-100"
+      >
+        <Monitor className="mt-0.5 h-4 w-4 shrink-0 text-sky-700 dark:text-sky-400" aria-hidden="true" />
+        <p className="leading-relaxed">
+          {ja
+            ? '全体プロセス図は大きな画面（900px以上）での閲覧を推奨します。現在の画面幅では製品別の工程ステップ一覧を表示しています。'
+            : 'For the full refinery process diagram, view on a screen 900px or wider. Showing the ordered product step list below.'}
+        </p>
+      </div>
+
+      <div className="rounded-xl border border-slate-200 bg-white p-3 dark:border-slate-800 dark:bg-slate-900">
+        <div
+          role="tablist"
+          aria-label={t.layout.product_selector_heading}
+          className="flex flex-wrap gap-1.5"
+        >
+          {catalog.products.map((item) => {
+            const active = item.id === product.id;
+            return (
+              <button
+                key={item.id}
+                type="button"
+                role="tab"
+                aria-selected={active}
+                onClick={() => onSelectProduct(item.id)}
+                className={`inline-flex min-h-[36px] items-center gap-1.5 rounded-lg border px-2.5 text-xs transition-colors ${
+                  active
+                    ? 'border-sky-700 bg-sky-50 font-semibold text-sky-950 dark:border-sky-500 dark:bg-sky-950/60 dark:text-sky-100'
+                    : 'border-slate-200 bg-white font-medium text-slate-800 hover:bg-slate-50 dark:border-slate-800 dark:bg-slate-950 dark:text-slate-200'
+                }`}
+              >
+                <span
+                  className={`h-2 w-2 shrink-0 rounded-sm ${PRODUCT_SWATCH[item.color_token]}`}
+                  aria-hidden="true"
+                />
+                <span>{pickText(item.name, lang)}</span>
+                <span className="font-mono text-[11px] text-slate-500 tabular-nums dark:text-slate-400">
+                  {item.route.length}
+                </span>
+              </button>
+            );
+          })}
+        </div>
+
+        <div className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-slate-200 pt-3 dark:border-slate-800">
+          <div>
+            <div className="flex flex-wrap items-center gap-2">
+              <h2 className="text-sm font-bold text-slate-900 dark:text-slate-100">
+                {pickText(product.name, lang)}
+                {ja ? ' の工程ステップ（L1）' : ' Process Steps (L1)'}
+              </h2>
+              <StatusBadge status={product.status} verifiedOn={product.verified_on} lang={lang} />
+            </div>
+            {product.note && (
+              <p className="mt-0.5 text-xs text-slate-600 dark:text-slate-400">
+                {pickText(product.note, lang)}
+              </p>
+            )}
+          </div>
+          <a
+            href={`/route/${product.id}/`}
+            onClick={(e) => {
+              e.preventDefault();
+              onNavigate(`/route/${product.id}/`);
+            }}
+            className="text-xs font-semibold text-sky-700 hover:underline dark:text-sky-400"
+          >
+            {ja ? '製品ルートページへ →' : 'Open Route Page →'}
+          </a>
+        </div>
+
+        <ol className="mt-3 space-y-2">
+          {product.route.map((unitId, idx) => {
+            const unit = getNodeById(unitId);
+            const isCurrent = activeStepIndex === idx;
+            return (
+              <li
+                key={`${unitId}-${idx}`}
+                className={`rounded-lg border p-3 transition-colors ${
+                  isCurrent
+                    ? 'border-sky-700 bg-sky-50/70 dark:border-sky-500 dark:bg-sky-950/40'
+                    : 'border-slate-200 bg-slate-50/60 dark:border-slate-800 dark:bg-slate-950'
+                }`}
+              >
+                <div className="flex items-start justify-between gap-2.5">
+                  <div className="flex min-w-0 items-start gap-2.5">
+                    <span className="mt-0.5 inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-md bg-sky-700 font-mono text-xs font-bold text-white tabular-nums">
+                      {idx + 1}
+                    </span>
+                    {unit && (
+                      <UnitIcon
+                        unitId={unit.id}
+                        symbolId={catalog.unitSymbols[unit.id] ?? unit.symbolId}
+                        role={unit.role}
+                        className="mt-0.5 h-6 w-8 shrink-0"
+                      />
+                    )}
+                    <div className="min-w-0">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <span className="text-xs font-bold text-slate-900 dark:text-slate-100">
+                          {pickText(unit?.name, lang) || unitId}
+                        </span>
+                        {unit && (
+                          <span className="text-[11px] text-slate-500 dark:text-slate-400">
+                            {t.roles[unit.role]}
+                          </span>
+                        )}
+                      </div>
+                      {unit && (
+                        <p className="mt-1 text-xs leading-relaxed text-slate-600 dark:text-slate-400">
+                          {pickText(unit.summary, lang)}
+                        </p>
+                      )}
+                    </div>
+                  </div>
+
+                  <div className="flex shrink-0 items-center gap-1.5">
+                    {onSelectStepIndex && (
+                      <button
+                        type="button"
+                        onClick={() => onSelectStepIndex(idx)}
+                        className="inline-flex min-h-[32px] items-center rounded-md border border-slate-300 bg-white px-2 text-[11px] font-medium text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
+                      >
+                        {ja ? '選択' : 'Select'}
+                      </button>
+                    )}
+                    <a
+                      href={`/unit/${unitId}/`}
+                      onClick={(e) => {
+                        e.preventDefault();
+                        onNavigate(`/unit/${unitId}/`);
+                      }}
+                      className="inline-flex min-h-[32px] items-center rounded-md border border-sky-700/30 bg-white px-2.5 text-[11px] font-semibold text-sky-700 hover:bg-sky-50 dark:border-sky-700 dark:bg-slate-900 dark:text-sky-400"
+                    >
+                      {ja ? '詳細 (L1)' : 'Unit (L1)'}
+                    </a>
+                  </div>
+                </div>
+              </li>
+            );
+          })}
+        </ol>
+      </div>
+    </section>
   );
 }
 
@@ -417,6 +617,7 @@ export function CanvasStage({
   onChangeRouteStep,
   selectedMapUnitId,
   onSelectMapUnitId,
+  selectedChainNodeId,
   onOpenInspector,
   reduceMotion,
   showQcBranch,
@@ -425,6 +626,7 @@ export function CanvasStage({
 }: CanvasStageProps) {
   const {
     catalog,
+    canUseDevEditor,
     getConceptById,
     getNodeById,
     getProductById,
@@ -434,6 +636,9 @@ export function CanvasStage({
     openSectionEditor,
   } = useContent();
   const [glossaryQuery, setGlossaryQuery] = useState('');
+  const [mobileProductId, setMobileProductId] = useState<string>('jet');
+  const isWideScreen = useIsWideScreen(900);
+  const editorActive = import.meta.env.DEV && canUseDevEditor && isEditorUnlocked;
   const ja = lang === 'ja';
   const t = i18nByLang[lang];
 
@@ -496,7 +701,7 @@ export function CanvasStage({
                 {heroMeta.title}
               </h1>
               <TypicalBadge lang={lang} />
-              {isEditorUnlocked && (
+              {editorActive && (
                 <button
                   type="button"
                   onClick={() => openSectionEditor('sections')}
@@ -538,25 +743,36 @@ export function CanvasStage({
         </section>
       ) : null,
       map: mapMeta.visible ? (
-        <div key="map" className="space-y-3">
-          <RefineryMapSvg
+        isWideScreen ? (
+          <div key="map" className="space-y-3">
+            <RefineryMapSvg
+              lang={lang}
+              selectedUnitId={selectedMapUnitId ?? undefined}
+              affectedNodes={affectedNodes}
+              yields={yields}
+              keroEndPoint={keroEndPoint}
+              reduceMotion={reduceMotion}
+              showQcBranch={showQcBranch}
+              showTypicalBadge={false}
+              onToggleQcBranch={onToggleQcBranch}
+              onSelectUnit={(id) => onSelectMapUnitId(id)}
+            />
+            <ProductRouteRibbon
+              lang={lang}
+              isMapOrHome
+              onNavigate={onNavigate}
+              onOpenInspector={onOpenInspector}
+            />
+          </div>
+        ) : (
+          <MobileProductStepView
+            key="map-mobile"
             lang={lang}
-            selectedUnitId={selectedMapUnitId ?? undefined}
-            affectedNodes={affectedNodes}
-            yields={yields}
-            keroEndPoint={keroEndPoint}
-            reduceMotion={reduceMotion}
-            showQcBranch={showQcBranch}
-            onToggleQcBranch={onToggleQcBranch}
-            onSelectUnit={(id) => onSelectMapUnitId(id)}
-          />
-          <ProductRouteRibbon
-            lang={lang}
-            isMapOrHome
+            activeProductId={mobileProductId}
+            onSelectProduct={setMobileProductId}
             onNavigate={onNavigate}
-            onOpenInspector={onOpenInspector}
           />
-        </div>
+        )
       ) : null,
     };
 
@@ -567,7 +783,7 @@ export function CanvasStage({
     return (
       <div className="space-y-3">
         {homeOrder.map((secId) => homeBlocks[secId])}
-        {!mapMeta.visible && (
+        {!mapMeta.visible && isWideScreen && (
           <ProductRouteRibbon
             lang={lang}
             isMapOrHome
@@ -595,24 +811,35 @@ export function CanvasStage({
           </div>
         </div>
 
-        <RefineryMapSvg
-          lang={lang}
-          selectedUnitId={selectedMapUnitId ?? undefined}
-          affectedNodes={affectedNodes}
-          yields={yields}
-          keroEndPoint={keroEndPoint}
-          reduceMotion={reduceMotion}
-          showQcBranch={showQcBranch}
-          onToggleQcBranch={onToggleQcBranch}
-          onSelectUnit={(id) => onSelectMapUnitId(id)}
-        />
+        {isWideScreen ? (
+          <>
+            <RefineryMapSvg
+              lang={lang}
+              selectedUnitId={selectedMapUnitId ?? undefined}
+              affectedNodes={affectedNodes}
+              yields={yields}
+              keroEndPoint={keroEndPoint}
+              reduceMotion={reduceMotion}
+              showQcBranch={showQcBranch}
+              onToggleQcBranch={onToggleQcBranch}
+              onSelectUnit={(id) => onSelectMapUnitId(id)}
+            />
 
-        <ProductRouteRibbon
-          lang={lang}
-          isMapOrHome
-          onNavigate={onNavigate}
-          onOpenInspector={onOpenInspector}
-        />
+            <ProductRouteRibbon
+              lang={lang}
+              isMapOrHome
+              onNavigate={onNavigate}
+              onOpenInspector={onOpenInspector}
+            />
+          </>
+        ) : (
+          <MobileProductStepView
+            lang={lang}
+            activeProductId={mobileProductId}
+            onSelectProduct={setMobileProductId}
+            onNavigate={onNavigate}
+          />
+        )}
       </div>
     );
   }
@@ -622,6 +849,7 @@ export function CanvasStage({
       <div className="space-y-5">
         <ValueChainView
           lang={lang}
+          selectedNodeId={selectedChainNodeId}
           affectedNodes={affectedNodes}
           onNavigate={onNavigate}
         />
@@ -652,6 +880,7 @@ export function CanvasStage({
                 {pickText(product.name, lang)}
                 {ja ? 'の経路（L1）' : ' Route (L1)'}
               </h1>
+              <StatusBadge status={product.status} verifiedOn={product.verified_on} lang={lang} />
               {scenarioAffectsProduct && activeScenario && (
                 <span className="inline-flex items-center gap-1 border border-rose-300 bg-rose-50 px-2 py-0.5 text-xs font-semibold text-rose-900 dark:border-rose-800 dark:bg-rose-950/50 dark:text-rose-200">
                   <AlertCircle className="h-3.5 w-3.5" aria-hidden="true" />
@@ -661,7 +890,7 @@ export function CanvasStage({
               <span className="font-mono text-xs text-slate-500 tabular-nums dark:text-slate-400">
                 {t.site.updated_label}: {product.updated}
               </span>
-              {isEditorUnlocked && (
+              {editorActive && (
                 <button
                   type="button"
                   onClick={() => openSectionEditor('routes', product.id)}
@@ -730,99 +959,112 @@ export function CanvasStage({
           </div>
         </div>
 
-        {/* Full-Width Hero Refinery Map */}
-        <RefineryMapSvg
-          lang={lang}
-          highlightRoute={product.route}
-          routeColorToken={product.color_token}
-          activeStepUnitId={activeStepUnitId}
-          affectedNodes={affectedNodes}
-          yields={yields}
-          keroEndPoint={keroEndPoint}
-          reduceMotion={reduceMotion}
-          showQcBranch={showQcBranch}
-          onToggleQcBranch={onToggleQcBranch}
-          onSelectUnit={(unitId) => {
-            const idx = product.route.indexOf(unitId);
-            if (idx !== -1) {
-              onChangeRouteStep(idx);
-              onOpenInspector();
-            } else {
-              onNavigate(`/unit/${unitId}/`);
-            }
-          }}
-        />
+        {/* Full-Width Hero Refinery Map (>= 900px) or Simplified Vertical Step View (< 900px) */}
+        {isWideScreen ? (
+          <>
+            <RefineryMapSvg
+              lang={lang}
+              highlightRoute={product.route}
+              routeColorToken={product.color_token}
+              activeStepUnitId={activeStepUnitId}
+              affectedNodes={affectedNodes}
+              yields={yields}
+              keroEndPoint={keroEndPoint}
+              reduceMotion={reduceMotion}
+              showQcBranch={showQcBranch}
+              onToggleQcBranch={onToggleQcBranch}
+              onSelectUnit={(unitId) => {
+                const idx = product.route.indexOf(unitId);
+                if (idx !== -1) {
+                  onChangeRouteStep(idx);
+                  onOpenInspector();
+                } else {
+                  onNavigate(`/unit/${unitId}/`);
+                }
+              }}
+            />
 
-        <ProductRouteRibbon
-          lang={lang}
-          activeProductId={product.id}
-          isMapOrHome={false}
-          onNavigate={onNavigate}
-          onOpenInspector={onOpenInspector}
-        />
+            <ProductRouteRibbon
+              lang={lang}
+              activeProductId={product.id}
+              isMapOrHome={false}
+              onNavigate={onNavigate}
+              onOpenInspector={onOpenInspector}
+            />
 
-        {/* Ordered Step Strip */}
-        <div className="rounded-xl border border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-slate-900">
-          <h2 className="text-sm font-bold text-slate-900 dark:text-slate-100">
-            {ja ? '工程一覧（順序付き）' : 'Ordered Process Steps'}
-          </h2>
-          <ol className="mt-3 grid gap-2 sm:grid-cols-2 lg:grid-cols-4">
-            {product.route.map((unitId, idx) => {
-              const unit = getNodeById(unitId);
-              const isCurrent = idx === safeIdx;
-              return (
-                <li key={`${unitId}-${idx}`}>
-                  <div
-                    className={`flex min-h-[48px] items-center justify-between gap-2 rounded-lg border px-2.5 py-1.5 transition-colors ${
-                      isCurrent
-                        ? 'border-sky-700 bg-sky-50 dark:border-sky-500 dark:bg-sky-950/60'
-                        : 'border-slate-200 bg-white hover:bg-slate-50 dark:border-slate-800 dark:bg-slate-950 dark:hover:bg-slate-800'
-                    }`}
-                  >
-                    <button
-                      type="button"
-                      aria-current={isCurrent ? 'step' : undefined}
-                      onClick={() => onChangeRouteStep(idx)}
-                      className="flex min-w-0 flex-1 items-center gap-2 text-left text-xs"
-                    >
-                      <span className="font-mono font-bold text-sky-700 tabular-nums dark:text-sky-400">
-                        {idx + 1}.
-                      </span>
-                      {unit && (
-                        <UnitIcon
-                          unitId={unit.id}
-                          symbolId={catalog.unitSymbols[unit.id] ?? unit.symbolId}
-                          role={unit.role}
-                          className="h-5 w-7 shrink-0"
-                        />
-                      )}
-                      <span
-                        className={`truncate ${
+            {/* Ordered Step Strip */}
+            <div className="rounded-xl border border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-slate-900">
+              <h2 className="text-sm font-bold text-slate-900 dark:text-slate-100">
+                {ja ? '工程一覧（順序付き）' : 'Ordered Process Steps'}
+              </h2>
+              <ol className="mt-3 grid gap-2 sm:grid-cols-2 lg:grid-cols-4">
+                {product.route.map((unitId, idx) => {
+                  const unit = getNodeById(unitId);
+                  const isCurrent = idx === safeIdx;
+                  return (
+                    <li key={`${unitId}-${idx}`} className="min-w-0">
+                      <div
+                        className={`flex min-h-[48px] min-w-0 items-center justify-between gap-2 rounded-lg border px-2.5 py-1.5 transition-colors ${
                           isCurrent
-                            ? 'font-semibold text-sky-950 dark:text-sky-100'
-                            : 'font-medium text-slate-800 dark:text-slate-200'
+                            ? 'border-sky-700 bg-sky-50 dark:border-sky-500 dark:bg-sky-950/60'
+                            : 'border-slate-200 bg-white hover:bg-slate-50 dark:border-slate-800 dark:bg-slate-950 dark:hover:bg-slate-800'
                         }`}
                       >
-                        {pickText(unit?.name, lang) || unitId}
-                      </span>
-                    </button>
-                    <a
-                      href={`/unit/${unitId}/`}
-                      onClick={(e) => {
-                        e.preventDefault();
-                        onNavigate(`/unit/${unitId}/`);
-                      }}
-                      aria-label={ja ? `${pickText(unit?.name, lang)}の個別ページ` : `Open ${pickText(unit?.name, lang)} page`}
-                      className="shrink-0 text-[11px] font-medium text-sky-700 hover:underline dark:text-sky-400"
-                    >
-                      L1
-                    </a>
-                  </div>
-                </li>
-              );
-            })}
-          </ol>
-        </div>
+                        <button
+                          type="button"
+                          aria-current={isCurrent ? 'step' : undefined}
+                          onClick={() => onChangeRouteStep(idx)}
+                          className="flex min-w-0 flex-1 items-center gap-2 text-left text-xs"
+                        >
+                          <span className="font-mono font-bold text-sky-700 tabular-nums dark:text-sky-400">
+                            {idx + 1}.
+                          </span>
+                          {unit && (
+                            <UnitIcon
+                              unitId={unit.id}
+                              symbolId={catalog.unitSymbols[unit.id] ?? unit.symbolId}
+                              role={unit.role}
+                              className="h-5 w-7 shrink-0"
+                            />
+                          )}
+                          <span
+                            className={`truncate ${
+                              isCurrent
+                                ? 'font-semibold text-sky-950 dark:text-sky-100'
+                                : 'font-medium text-slate-800 dark:text-slate-200'
+                            }`}
+                          >
+                            {pickText(unit?.name, lang) || unitId}
+                          </span>
+                        </button>
+                        <a
+                          href={`/unit/${unitId}/`}
+                          onClick={(e) => {
+                            e.preventDefault();
+                            onNavigate(`/unit/${unitId}/`);
+                          }}
+                          aria-label={ja ? `${pickText(unit?.name, lang)}の個別ページ` : `Open ${pickText(unit?.name, lang)} page`}
+                          className="shrink-0 text-[11px] font-medium text-sky-700 hover:underline dark:text-sky-400"
+                        >
+                          L1
+                        </a>
+                      </div>
+                    </li>
+                  );
+                })}
+              </ol>
+            </div>
+          </>
+        ) : (
+          <MobileProductStepView
+            lang={lang}
+            activeProductId={product.id}
+            activeStepIndex={safeIdx}
+            onSelectStepIndex={onChangeRouteStep}
+            onSelectProduct={(pid) => onNavigate(`/route/${pid}/`)}
+            onNavigate={onNavigate}
+          />
+        )}
       </div>
     );
   }
@@ -853,7 +1095,7 @@ export function CanvasStage({
               </div>
             </div>
             <div className="flex flex-wrap items-center gap-2">
-              {isEditorUnlocked && (
+              {editorActive && (
                 <>
                   <button
                     type="button"
@@ -872,6 +1114,7 @@ export function CanvasStage({
                   </button>
                 </>
               )}
+              <StatusBadge status={unit.status} verifiedOn={unit.verified_on} lang={lang} />
               <TypicalBadge lang={lang} />
             </div>
           </div>
@@ -918,9 +1161,10 @@ export function CanvasStage({
                   e.preventDefault();
                   onNavigate('/unit/cdu/inside/');
                 }}
-                className="inline-flex min-h-[40px] items-center rounded-lg bg-sky-700 px-4 py-2 text-xs font-semibold text-white hover:bg-sky-800 dark:bg-sky-600"
+                className="inline-flex min-h-[40px] items-center gap-1.5 rounded-lg bg-sky-700 px-4 py-2 text-xs font-semibold text-white hover:bg-sky-800 dark:bg-sky-600"
               >
-                {ja ? 'CDUの内部図（L2）を開く' : 'Inspect CDU Inside (L2)'}
+                <ZoomIn className="h-3.5 w-3.5" aria-hidden="true" />
+                <span>{ja ? 'CDUの内部図（L2）へズーム' : 'Zoom to CDU Inside (L2)'}</span>
               </a>
             )}
             <button
@@ -944,9 +1188,18 @@ export function CanvasStage({
           </div>
         </div>
 
+        {unit.layer === 'L1' && (
+          <UnitLocationMinimap
+            lang={lang}
+            currentUnitId={unit.id}
+            showQcBranch={showQcBranch}
+            onNavigate={onNavigate}
+          />
+        )}
+
         <NodeQuizBlock nodeId={unit.id} lang={lang} />
 
-        {unit.layer === 'L1' && (
+        {isWideScreen && unit.layer === 'L1' && (
           <RefineryMapSvg
             lang={lang}
             selectedUnitId={unit.id}
@@ -981,7 +1234,8 @@ export function CanvasStage({
               </p>
             </div>
           </div>
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2">
+            <StatusBadge status={unit.status} verifiedOn={unit.verified_on} lang={lang} />
             <button
               type="button"
               onClick={onOpenInspector}
@@ -1004,11 +1258,28 @@ export function CanvasStage({
         </div>
 
         {unit.id === 'cdu' ? (
-          <CduInsideSvg lang={lang} onNavigate={onNavigate} />
+          <CduInsideSvg
+            lang={lang}
+            selectedCrude={selectedCrude}
+            keroEndPoint={keroEndPoint}
+            onChangeKeroEndPoint={onChangeKeroEndPoint}
+            yields={yields}
+            reduceMotion={reduceMotion}
+            onNavigate={onNavigate}
+          />
         ) : (
           <MissingDataCard
             lang={lang}
             title={`${pickText(unit.name, lang)} — ${t.states.missing_data}`}
+            onNavigate={onNavigate}
+          />
+        )}
+
+        {unit.layer === 'L1' && (
+          <UnitLocationMinimap
+            lang={lang}
+            currentUnitId={unit.id}
+            showQcBranch={showQcBranch}
             onNavigate={onNavigate}
           />
         )}
@@ -1035,7 +1306,7 @@ export function CanvasStage({
               {concept.layer} {ja ? '原理カード' : 'Principle Card'}
             </span>
             <div className="flex items-center gap-2">
-              {isEditorUnlocked && (
+              {editorActive && (
                 <button
                   type="button"
                   onClick={() => openSectionEditor('concepts', concept.id)}
@@ -1144,7 +1415,9 @@ export function CanvasStage({
         lang={lang}
         selectedCrude={selectedCrude}
         keroEndPoint={keroEndPoint}
+        reduceMotion={reduceMotion}
         onSelectCrude={onSelectCrude}
+        onNavigate={onNavigate}
         simulationToolbar={toolbarElement}
       />
     );
@@ -1355,25 +1628,28 @@ export function CanvasStage({
                   {t.breadcrumbs.product}: {pickText(p.name, lang)}
                 </a>
               ))}
-              {matchedUnits.map((u) => (
-                <a
-                  key={u.id}
-                  href={`/unit/${u.id}/`}
-                  onClick={(e) => {
-                    e.preventDefault();
-                    onNavigate(`/unit/${u.id}/`);
-                  }}
-                  className="inline-flex min-h-[36px] items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3 text-xs font-medium text-slate-800 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200"
-                >
-                  <UnitIcon
-                    unitId={u.id}
-                    symbolId={catalog.unitSymbols[u.id] ?? u.symbolId}
-                    role={u.role}
-                    className="h-4 w-6 shrink-0"
-                  />
-                  <span>{u.layer}: {pickText(u.name, lang)}</span>
-                </a>
-              ))}
+              {matchedUnits.map((u) => {
+                const href = u.layer === 'L0' ? getChainNodeHref(u.id) : `/unit/${u.id}/`;
+                return (
+                  <a
+                    key={u.id}
+                    href={href}
+                    onClick={(e) => {
+                      e.preventDefault();
+                      onNavigate(href);
+                    }}
+                    className="inline-flex min-h-[36px] items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3 text-xs font-medium text-slate-800 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200"
+                  >
+                    <UnitIcon
+                      unitId={u.id}
+                      symbolId={catalog.unitSymbols[u.id] ?? u.symbolId}
+                      role={u.role}
+                      className="h-4 w-6 shrink-0"
+                    />
+                    <span>{u.layer}: {pickText(u.name, lang)}</span>
+                  </a>
+                );
+              })}
               {matchedConcepts.map((c) => (
                 <a
                   key={c.id}
@@ -1419,13 +1695,14 @@ export function CanvasStage({
                   <div className="mt-2.5 flex flex-wrap gap-2">
                     {item.related_nodes.map((nodeId) => {
                       const n = getNodeById(nodeId);
+                      const href = n?.layer === 'L0' ? getChainNodeHref(nodeId) : `/unit/${nodeId}/`;
                       return (
                         <a
                           key={nodeId}
-                          href={`/unit/${nodeId}/`}
+                          href={href}
                           onClick={(e) => {
                             e.preventDefault();
-                            onNavigate(`/unit/${nodeId}/`);
+                            onNavigate(href);
                           }}
                           className="text-xs font-medium text-sky-700 hover:underline dark:text-sky-400"
                         >

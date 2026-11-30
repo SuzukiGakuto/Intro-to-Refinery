@@ -21,9 +21,35 @@ function yamlLoaderPlugin(): Plugin {
   };
 }
 
+function stripDevEditorModules(): Plugin {
+  const virtualId = '\0empty-dev-editor';
+  return {
+    name: 'strip-dev-editor-modules',
+    apply: 'build',
+    resolveId(source) {
+      if (
+        source.endsWith('DevEditorShell') ||
+        source.endsWith('DevEditorShell.tsx') ||
+        source.endsWith('DevContentProvider') ||
+        source.endsWith('DevContentProvider.tsx')
+      ) {
+        return virtualId;
+      }
+      return null;
+    },
+    load(id) {
+      if (id === virtualId) {
+        return 'export default function EmptyDevModule() { return null; }\n';
+      }
+      return null;
+    },
+  };
+}
+
 export default defineConfig(() => {
   return {
     plugins: [
+      stripDevEditorModules(),
       yamlLoaderPlugin(),
       react(),
       tailwindcss(),
@@ -50,6 +76,9 @@ export default defineConfig(() => {
       alias: {
         '@': path.resolve(__dirname, '.'),
       },
+    },
+    optimizeDeps: {
+      include: ['yaml'],
     },
     server: {
       // HMR is disabled in AI Studio via DISABLE_HMR env var.

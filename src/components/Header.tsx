@@ -30,21 +30,21 @@ export function Header({
 
   return (
     <header className="border-b border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-900">
-      <div className="mx-auto flex max-w-[1440px] items-center justify-between gap-3 px-4 py-3 sm:gap-8 sm:px-6">
+      <div className="mx-auto flex max-w-[1440px] flex-nowrap md:flex-wrap lg:flex-nowrap items-center justify-between gap-x-4 gap-y-2 px-4 py-3 lg:gap-6 xl:gap-8 sm:px-6">
         <a
           href="/"
           onClick={(e) => {
             e.preventDefault();
             onNavigate('/');
           }}
-          className="min-w-0 truncate text-sm font-bold tracking-tight text-slate-900 hover:text-sky-700 sm:text-base sm:whitespace-nowrap sm:shrink-0 dark:text-slate-100 dark:hover:text-sky-400"
+          className="min-w-0 truncate text-sm font-bold tracking-tight text-slate-900 hover:text-sky-700 sm:text-base lg:whitespace-nowrap lg:shrink-0 dark:text-slate-100 dark:hover:text-sky-400"
         >
           {t.site.title}
         </a>
 
         <nav
           aria-label={lang === 'ja' ? 'メインナビゲーション' : 'Main navigation'}
-          className="hidden md:flex items-center gap-5 lg:gap-7 text-sm font-medium text-slate-600 dark:text-slate-300"
+          className="hidden md:flex order-3 w-full flex-wrap items-center gap-x-5 gap-y-1 border-t border-slate-100 pt-2 text-sm font-medium text-slate-600 lg:order-none lg:w-auto lg:flex-nowrap lg:border-t-0 lg:pt-0 lg:gap-5 xl:gap-7 dark:border-slate-800/80 dark:text-slate-300"
         >
           {primaryNav.map((item) => {
             const active = currentPath === item.href;

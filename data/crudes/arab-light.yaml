@@ -10,6 +10,15 @@ crudes:
     tier: 2
     source: ref-assay-arab-light
     checked: "2026-11-28"
+    provenance:
+      source_verified: false
+      file_name: TODO
+      sha256: TODO
+      acquired_date: TODO
+      residue_cut_c: 370
+      cut_definition: "Atmospheric residue >370°C (100 - cum_wt@370°C)"
+      basis: wt%
+      source_url: TODO
     notes:
       ja: 日本を含むアジア製油所で標準的な指標油種。中間留分と残油のバランスが中庸で、脱硫負荷がある。
       en: Standard benchmark with balanced middle distillates and moderate sulfur requiring hydrotreating.

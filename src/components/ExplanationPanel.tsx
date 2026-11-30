@@ -11,7 +11,7 @@ import {
 import type { CrudeItem, Lang, NodeItem, UnitDetailSectionKey } from '../types/data';
 import { evaluateSpecFlags, trackEvent } from '../utils/model';
 import type { RouteMatch } from '../utils/router';
-import { SourceButton, SpecStatusBadge, TierBadge } from './MetaBadges';
+import { SourceButton, SpecStatusBadge, StatusBadge, TierBadge, UnverifiedSourceBadge } from './MetaBadges';
 import { NodeQuizBlock } from './NodeQuizBlock';
 import { UnitIcon } from './UnitSymbolSvg';
 
@@ -144,6 +144,7 @@ function NodeDetailSections({
 }) {
   const {
     catalog,
+    canUseDevEditor,
     getConceptById,
     isEditorUnlocked,
     openEditUnitModal,
@@ -231,9 +232,12 @@ function NodeDetailSections({
           className="mt-1 h-9 w-12 shrink-0"
         />
         <div className="min-w-0 flex-1">
-          <p className="text-xs text-slate-500 dark:text-slate-400">
-            {unit.layer} · {t.roles[unit.role]}
-          </p>
+          <div className="flex flex-wrap items-center gap-1.5">
+            <p className="text-xs text-slate-500 dark:text-slate-400">
+              {unit.layer} · {t.roles[unit.role]}
+            </p>
+            <StatusBadge status={unit.status} verifiedOn={unit.verified_on} lang={lang} />
+          </div>
           <h3 className="mt-0.5 text-base font-bold text-slate-900 dark:text-slate-100">
             {pickText(unit.name, lang)}
           </h3>
@@ -243,7 +247,7 @@ function NodeDetailSections({
         </div>
       </div>
 
-      {isEditorUnlocked && (
+      {import.meta.env.DEV && canUseDevEditor && isEditorUnlocked && (
         <div className="flex flex-wrap items-center gap-2">
           <button
             type="button"
@@ -391,10 +395,13 @@ export function ExplanationPanelContent({
       <div className="space-y-4 text-sm">
         {/* Stepper controls (Section 6.3 keyboard & button navigation) */}
         <div className="rounded-xl border border-slate-200 bg-slate-50 p-3 dark:border-slate-800 dark:bg-slate-950">
-          <div className="flex items-center justify-between text-xs text-slate-500 dark:text-slate-400">
-            <span>
-              {pickText(product.name, lang)} · {ja ? `工程 ${safeIdx + 1} / ${product.route.length}` : `Step ${safeIdx + 1} / ${product.route.length}`}
-            </span>
+          <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500 dark:text-slate-400">
+            <div className="flex flex-wrap items-center gap-1.5">
+              <span>
+                {pickText(product.name, lang)} · {ja ? `工程 ${safeIdx + 1} / ${product.route.length}` : `Step ${safeIdx + 1} / ${product.route.length}`}
+              </span>
+              <StatusBadge status={product.status} verifiedOn={product.verified_on} lang={lang} />
+            </div>
             <span className="font-mono">{ja ? '← → キー操作可' : 'Keys ← →'}</span>
           </div>
           <div className="mt-2 flex items-center justify-between gap-2">
@@ -421,13 +428,21 @@ export function ExplanationPanelContent({
 
         {currentUnit && <NodeDetailSections unit={currentUnit} ctx={ctx} />}
 
-        {/* Product Spec Checks tied to model (Section 6.3 & 8.3) */}
+        {/* Product Spec Checks tied to model (Section 6.3 & 8.3 & Phase B3/B8/B9) */}
         <div className="space-y-2 border-t border-slate-200 pt-4 dark:border-slate-800">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <h4 className="text-xs font-semibold text-slate-500 dark:text-slate-400">
-              {ja ? '製品規格チェック（モデル連動）' : 'Product Spec Checks (Live Model)'}
+              {ja ? '製品規格・傾向（モデル連動）' : 'Product Specs & Trends (Live Model)'}
             </h4>
-            <TierBadge tier={2} lang={lang} />
+            <div className="flex flex-wrap items-center gap-1.5">
+              <TierBadge tier={2} lang={lang} />
+              <span
+                title={t.educational_rule_tooltip}
+                className="border border-slate-300 bg-slate-100 px-1.5 py-0.5 text-[10.5px] font-medium text-slate-700 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300"
+              >
+                {t.educational_rule_badge}
+              </span>
+            </div>
           </div>
           {productSpecs.length === 0 ? (
             <p className="text-xs text-slate-500 dark:text-slate-400">
@@ -437,23 +452,53 @@ export function ExplanationPanelContent({
             <ul className="space-y-2">
               {productSpecs.map((spec) => {
                 const evaluation = specFlags[spec.id];
+                const isGradeDependent = spec.limit.type === 'grade_dependent' || spec.limit.value === 'TODO';
+                const hasTodo =
+                  spec.limit.value === 'TODO' ||
+                  spec.reference_standard?.name === 'TODO' ||
+                  spec.reference_standard?.url === 'TODO';
                 return (
                   <li
                     key={spec.id}
                     className="rounded-lg border border-slate-200 bg-slate-50 p-2.5 text-xs dark:border-slate-800 dark:bg-slate-950"
                   >
-                    <div className="flex items-center justify-between gap-2">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
                       <span className="font-semibold text-slate-900 dark:text-slate-100">
                         {pickText(spec.label, lang) || spec.property}
                       </span>
-                      <div className="flex items-center gap-1.5">
-                        {evaluation && <SpecStatusBadge status={evaluation.status} lang={lang} />}
+                      <div className="flex flex-wrap items-center gap-1.5">
+                        {hasTodo && <UnverifiedSourceBadge lang={lang} />}
+                        {evaluation && (
+                          <SpecStatusBadge status={evaluation.status} lang={lang} isHeuristicRule />
+                        )}
                         <SourceButton sourceId={spec.source} checked={spec.checked} lang={lang} />
                       </div>
                     </div>
                     <div className="mt-1 font-mono text-slate-600 tabular-nums dark:text-slate-400">
-                      {spec.limit.type}: {String(spec.limit.value)} {spec.limit.unit}
+                      {isGradeDependent
+                        ? `${t.grade_dependent}${spec.limit.unit ? ` (${spec.limit.unit})` : ''}`
+                        : `${spec.limit.type}: ${String(spec.limit.value)} ${spec.limit.unit}`}
                     </div>
+                    {spec.reference_standard && (
+                      <div className="mt-1 text-[11px] text-slate-600 dark:text-slate-400">
+                        <span className="font-semibold">{t.reference_standard_label}: </span>
+                        {spec.reference_standard.url && spec.reference_standard.url !== 'TODO' ? (
+                          <a
+                            href={spec.reference_standard.url}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="inline-flex items-center gap-0.5 font-medium text-sky-700 hover:underline dark:text-sky-400"
+                          >
+                            <span>{spec.reference_standard.name}</span>
+                            <ExternalLink className="h-3 w-3" aria-hidden="true" />
+                          </a>
+                        ) : (
+                          <span className="font-mono text-rose-700 dark:text-rose-400">
+                            {spec.reference_standard.name}
+                          </span>
+                        )}
+                      </div>
+                    )}
                     {evaluation?.ruleMessage && evaluation.status !== 'ok' && (
                       <p className="mt-1 text-[11px] text-amber-800 dark:text-amber-300">
                         {pickText(evaluation.ruleMessage, lang)}
