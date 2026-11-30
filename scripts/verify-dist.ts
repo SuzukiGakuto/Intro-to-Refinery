@@ -19,6 +19,18 @@ const FORBIDDEN_PATTERNS: Array<{ label: string; regex: RegExp }> = [
 
 const FORBIDDEN_DIST_EXTENSIONS = new Set(['.pdf', '.map']);
 
+const REQUIRED_HEADER_TOKENS = [
+  'Content-Security-Policy:',
+  "default-src 'none'",
+  "script-src 'self'",
+  "font-src 'self'",
+  "frame-ancestors 'none'",
+  'X-Content-Type-Options: nosniff',
+  'X-Frame-Options: DENY',
+  'Referrer-Policy:',
+  'Permissions-Policy:',
+];
+
 function walkFiles(dir: string, out: string[] = []): string[] {
   for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
     const full = path.join(dir, entry.name);
@@ -48,6 +60,52 @@ export function verifyDistDirectory(targetDistDir: string): {
   const targetRedirectsPath = path.join(targetDistDir, '_redirects');
   if (!fs.existsSync(targetRedirectsPath)) {
     errors.push('dist/_redirects file is missing.');
+  } else {
+    const redirectsContent = fs.readFileSync(targetRedirectsPath, 'utf8');
+    const nonCommentLines = redirectsContent
+      .split(/\r?\n/)
+      .map((l) => l.trim())
+      .filter((l) => l.length > 0 && !l.startsWith('#'));
+    for (const line of nonCommentLines) {
+      if (/\/:[A-Za-z0-9_]+/.test(line)) {
+        errors.push(`dist/_redirects must not contain fragile wildcard placeholder rules: ${line}`);
+      }
+      if (/\shttps?:\/\//i.test(line) || /\s\/\/[^\s]/.test(line)) {
+        errors.push(`dist/_redirects contains potential external/open redirect rule: ${line}`);
+      }
+    }
+    if (nonCommentLines[nonCommentLines.length - 1] !== '/* /index.html 200') {
+      errors.push('dist/_redirects must end with SPA fallback rule "/* /index.html 200".');
+    }
+  }
+
+  const targetHeadersPath = path.join(targetDistDir, '_headers');
+  if (!fs.existsSync(targetHeadersPath)) {
+    errors.push('dist/_headers file is missing.');
+  } else {
+    const headersContent = fs.readFileSync(targetHeadersPath, 'utf8');
+    for (const token of REQUIRED_HEADER_TOKENS) {
+      if (!headersContent.includes(token)) {
+        errors.push(`dist/_headers is missing required security header directive: ${token}`);
+      }
+    }
+  }
+
+  const indexHtmlPath = path.join(targetDistDir, 'index.html');
+  if (!fs.existsSync(indexHtmlPath)) {
+    errors.push('dist/index.html file is missing.');
+  } else {
+    const html = fs.readFileSync(indexHtmlPath, 'utf8');
+    if (/fonts\.googleapis\.com|fonts\.gstatic\.com/i.test(html)) {
+      errors.push('dist/index.html still references external Google Fonts.');
+    }
+    const scriptTags = html.match(/<script\b[^>]*>([\s\S]*?)<\/script>/gi) ?? [];
+    for (const tag of scriptTags) {
+      const inner = tag.replace(/^<script\b[^>]*>/i, '').replace(/<\/script>$/i, '').trim();
+      if (inner.length > 0) {
+        errors.push('dist/index.html contains inline <script> content incompatible with strict script-src CSP.');
+      }
+    }
   }
 
   const allFiles = walkFiles(targetDistDir);
@@ -71,12 +129,15 @@ export function verifyDistDirectory(targetDistDir: string): {
   }
 
   const targetAssetsDir = path.join(targetDistDir, 'assets');
-  const jsFiles = fs.existsSync(targetAssetsDir)
-    ? fs.readdirSync(targetAssetsDir).filter((f) => f.endsWith('.js'))
-    : [];
+  const assetFiles = fs.existsSync(targetAssetsDir) ? fs.readdirSync(targetAssetsDir) : [];
+  const jsFiles = assetFiles.filter((f) => f.endsWith('.js'));
+  const fontFiles = assetFiles.filter((f) => f.endsWith('.woff2'));
 
   if (jsFiles.length === 0) {
     errors.push('No compiled JS bundles found in dist/assets/.');
+  }
+  if (fontFiles.length === 0) {
+    errors.push('No self-hosted .woff2 font bundles found in dist/assets/.');
   }
 
   for (const file of jsFiles) {
@@ -107,6 +168,6 @@ if (isCli) {
     process.exit(1);
   }
   console.log(
-    `✅ Verified dist/ (${result.jsCount} JS bundle(s), ${result.fileCount} total file(s), _redirects): zero editor/auth/PDF/map/.env/aistudio artifacts.`
+    `✅ Verified dist/ (${result.jsCount} JS bundle(s), ${result.fileCount} total file(s), _headers, _redirects, self-hosted fonts): all security checks passed.`
   );
 }

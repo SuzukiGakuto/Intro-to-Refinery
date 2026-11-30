@@ -3,6 +3,7 @@ import { BookOpen, CheckCircle2, AlertTriangle, HelpCircle, XCircle, X } from 'l
 import { getReferenceById, i18nByLang } from '../data';
 import type { Lang, VerificationStatus } from '../types/data';
 import type { SpecStatus } from '../utils/model';
+import { isSafeExternalUrl } from '../utils/router';
 
 export function TypicalBadge({ lang }: { lang: Lang }) {
   return (
@@ -182,7 +183,7 @@ export function SourceButton({
               <div className="text-[11px] text-slate-500 dark:text-slate-400">
                 {refItem.license}
               </div>
-              {refItem.url && refItem.url !== 'TODO' && (
+              {refItem.url && isSafeExternalUrl(refItem.url) && (
                 <a
                   href={refItem.url}
                   target="_blank"

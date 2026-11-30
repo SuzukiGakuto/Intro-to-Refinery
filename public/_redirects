@@ -1,5 +1,5 @@
-# Static hosting 301 redirect rules (Netlify / Cloudflare Pages)
-# Duplicate path segment redirects (A1)
+# Static hosting 301 redirect rules (Cloudflare Pages / Netlify)
+# Explicit top-level duplicate path segment redirects (A1 / F1-4: no /:id/:id wildcards)
 /map/map /map/ 301
 /map/map/ /map/ 301
 /chain/chain /chain/ 301
@@ -11,16 +11,7 @@
 /glossary/glossary /glossary/ 301
 /glossary/glossary/ /glossary/ 301
 
-/route/:id/:id /route/:id/ 301
-/route/:id/:id/ /route/:id/ 301
-/unit/:id/:id /unit/:id/ 301
-/unit/:id/:id/ /unit/:id/ 301
-/unit/:id/:id/inside /unit/:id/inside/ 301
-/unit/:id/:id/inside/ /unit/:id/inside/ 301
-/concept/:id/:id /concept/:id/ 301
-/concept/:id/:id/ /concept/:id/ 301
-
-# L0 hierarchy canonicalization: /unit/{L0-id}/ -> /chain/?node={L0-id} (A6)
+# Explicit L0 hierarchy canonicalization: /unit/{L0-id}/ -> /chain/?node={L0-id} (A6)
 /unit/down-refinery /map/ 301
 /unit/down-refinery/ /map/ 301
 /unit/up-explore /chain/?node=up-explore 301
@@ -40,5 +31,5 @@
 /unit/down-demand /chain/?node=down-demand 301
 /unit/down-demand/ /chain/?node=down-demand 301
 
-# SPA fallback
+# SPA fallback (nested duplicate paths such as /route/lube/lube/ are canonicalized client-side)
 /* /index.html 200

@@ -10,7 +10,7 @@ import {
 } from '../data';
 import type { CrudeItem, Lang, NodeItem, UnitDetailSectionKey } from '../types/data';
 import { evaluateSpecFlags, trackEvent } from '../utils/model';
-import type { RouteMatch } from '../utils/router';
+import { isSafeExternalUrl, type RouteMatch } from '../utils/router';
 import { SourceButton, SpecStatusBadge, StatusBadge, TierBadge, UnverifiedSourceBadge } from './MetaBadges';
 import { NodeQuizBlock } from './NodeQuizBlock';
 import { UnitIcon } from './UnitSymbolSvg';
@@ -334,7 +334,7 @@ function NodeDetailSections({
           <ul className="space-y-2">
             {unitArticles.map((article) => (
               <li key={article.id} className="text-xs">
-                {article.status === 'published' && article.url ? (
+                {article.status === 'published' && article.url && isSafeExternalUrl(article.url) ? (
                   <a
                     href={article.url}
                     target="_blank"
@@ -482,7 +482,7 @@ export function ExplanationPanelContent({
                     {spec.reference_standard && (
                       <div className="mt-1 text-[11px] text-slate-600 dark:text-slate-400">
                         <span className="font-semibold">{t.reference_standard_label}: </span>
-                        {spec.reference_standard.url && spec.reference_standard.url !== 'TODO' ? (
+                        {spec.reference_standard.url && isSafeExternalUrl(spec.reference_standard.url) ? (
                           <a
                             href={spec.reference_standard.url}
                             target="_blank"

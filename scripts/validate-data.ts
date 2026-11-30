@@ -20,6 +20,7 @@ import type {
   ScenarioItem,
   SpecItem,
 } from '../src/types/data';
+import { isSafeExternalUrl } from '../src/utils/router';
 
 export interface Dataset {
   nodes: NodeItem[];
@@ -184,6 +185,8 @@ export function validateDataset(dataset: Dataset): ValidationResult {
   for (const ref of dataset.references) {
     if (!ref.url || typeof ref.url !== 'string') {
       errors.push(`references.yaml (${ref.id}): requires "url" (or "TODO")`);
+    } else if (ref.url !== 'TODO' && !isSafeExternalUrl(ref.url)) {
+      errors.push(`references.yaml (${ref.id}): "url" must be an http/https URL or "TODO"`);
     }
     if (!ref.checked || typeof ref.checked !== 'string') {
       errors.push(`references.yaml (${ref.id}): requires "checked" date`);
@@ -318,6 +321,12 @@ export function validateDataset(dataset: Dataset): ValidationResult {
     if (spec.limit?.type === 'grade_dependent') {
       if (!spec.reference_standard || typeof spec.reference_standard.name !== 'string') {
         errors.push(`specs.yaml (${spec.id}): grade_dependent spec requires "reference_standard.name" (or "TODO")`);
+      } else if (
+        spec.reference_standard.url &&
+        spec.reference_standard.url !== 'TODO' &&
+        !isSafeExternalUrl(spec.reference_standard.url)
+      ) {
+        errors.push(`specs.yaml (${spec.id}): reference_standard.url must be an http/https URL or "TODO"`);
       }
     }
   }
@@ -424,6 +433,8 @@ export function validateDataset(dataset: Dataset): ValidationResult {
     if (article.status === 'published') {
       if (!article.url || typeof article.url !== 'string' || article.url.trim() === '') {
         errors.push(`articles.yaml (${article.id}): status "published" requires non-empty "url"`);
+      } else if (!isSafeExternalUrl(article.url)) {
+        errors.push(`articles.yaml (${article.id}): "url" must use http/https protocol`);
       }
     } else if (article.status === 'planned') {
       if (typeof article.planned_day !== 'number' || Number.isNaN(article.planned_day)) {

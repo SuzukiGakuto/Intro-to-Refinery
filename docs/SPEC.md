@@ -298,12 +298,12 @@ rules:
 articles:
   - id: a-overview
     title: 現役エンジニアが解説｜原油はどうやってガソリンとペットボトルになるのか
-    url: https://note.com/oil_kun_eng/n/n66c96b748d07
+    url: "<data/articles.yaml を参照>"
     status: published
     nodes: [down-refinery, cdu, desalter]
   - id: a-benchmarks
     title: 【WTI・ブレント・ドバイ】原油価格の3大指標を、製油所のエンジニアが「中身」から解説
-    url: https://note.com/oil_kun_eng/n/nf69660671f8d
+    url: "<data/articles.yaml を参照>"
     status: published
     nodes: [crude-tank, mid-tanker]
   - id: a-day4

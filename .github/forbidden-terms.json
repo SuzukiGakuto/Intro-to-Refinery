@@ -1,0 +1,24 @@
+{
+  "allowFiles": [
+    "data/articles.yaml"
+  ],
+  "terms": [],
+  "forbiddenPatterns": [
+    {
+      "label": "note.com account URL outside allowlisted article catalog",
+      "regex": "https?://note\\.com/[A-Za-z0-9_-]+"
+    }
+  ],
+  "hashedTerms": [
+    {
+      "label": "Configured pen-name identifier",
+      "length": 5,
+      "sha256": "0cdcfdec43f663deeae23901baa7bfcf0c3bcc0057b0d049b705f274cdab2436"
+    },
+    {
+      "label": "Configured account identifier",
+      "length": 11,
+      "sha256": "6670f4831b2b0fc3b35d509a21141459f5b8fb2e06e9d8127c718cdee85ec958"
+    }
+  ]
+}

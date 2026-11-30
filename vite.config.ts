@@ -1,8 +1,8 @@
 import tailwindcss from '@tailwindcss/vite';
 import react from '@vitejs/plugin-react';
-import path from 'path';
-import {defineConfig, type Plugin} from 'vite';
-import {parse as parseYaml} from 'yaml';
+import path from 'node:path';
+import { defineConfig, type Plugin } from 'vite';
+import { parse as parseYaml } from 'yaml';
 
 function yamlLoaderPlugin(): Plugin {
   return {
@@ -46,6 +46,9 @@ function stripDevEditorModules(): Plugin {
 }
 
 export default defineConfig(() => {
+  const host = process.env.HOST || '127.0.0.1';
+  const port = Number(process.env.PORT) || 3000;
+
   return {
     plugins: [
       stripDevEditorModules(),
@@ -55,7 +58,7 @@ export default defineConfig(() => {
     ],
     resolve: {
       alias: {
-        '@': path.resolve(__dirname, '.'),
+        '@': path.resolve(import.meta.dirname, '.'),
       },
     },
     build: {
@@ -65,8 +68,16 @@ export default defineConfig(() => {
       include: ['yaml'],
     },
     server: {
+      host,
+      port,
+      strictPort: true,
       hmr: process.env.DISABLE_HMR !== 'true',
       watch: process.env.DISABLE_HMR === 'true' ? null : {},
+    },
+    preview: {
+      host,
+      port: Number(process.env.PREVIEW_PORT) || 4173,
+      strictPort: true,
     },
   };
 });

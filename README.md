@@ -27,9 +27,11 @@
 # 1. 依存関係のインストール（lockfile 厳密再現）
 npm ci
 
-# 2. 開発サーバーの起動（既定ポート 3000）
+# 2. 開発サーバーの起動（既定 127.0.0.1:3000）
 npm run dev
 ```
+
+ローカル以外のインターフェースへ一時的に公開する必要がある場合のみ、`HOST=0.0.0.0 npm run dev` のように明示指定してください。
 
 ---
 
@@ -39,19 +41,19 @@ npm run dev
 # YAML データの整合性・出典・TODOゲート検証
 npm run validate:data
 
-# 単体テスト（計算モデル・ルーター・リンク走査・データ検証）
+# 単体テスト（計算モデル・ルーター・リンク走査・データ検証・セキュリティ設定）
 npm run test
 
 # TypeScript 型チェック
 npm run lint
 
-# 秘密情報・メールアドレス混入チェック
+# 秘密情報・メールアドレス・禁止語混入チェック
 npm run scan:secrets
 
 # 本番ビルド（validate:data + Vite 静的バンドル生成）
 npm run build
 
-# 本番配信物（dist/）の検査（開発用コード・PDF・.map・.env 混入なしを確認）
+# 本番配信物（dist/）の検査（開発用コード・PDF・.map・.env 混入なし、_headers/_redirects/セルフホストフォント確認）
 npm run verify:dist
 ```
 
@@ -60,6 +62,20 @@ npm run verify:dist
 - `npm run extract:claims`：各ノード・ルートの主張表（`docs/claims/*.md`）を生成
 - `npm run generate:ledger`：しきい値台帳（`docs/threshold-ledger.md`）を生成
 - `npm run ingest:crude`：原典アッセイからの差分確認・取り込み補助（手順は [docs/SOURCE_INGESTION.md](docs/SOURCE_INGESTION.md)）
+
+### 禁止語・個人情報スキャン（`.github/forbidden-terms.json`）
+
+`npm run scan:secrets`（CI で自動実行）は、`data/articles.yaml` を除く全ファイルに対して以下の混入をチェックします。
+
+1. API キー・秘密鍵・`.env` ファイル・メールアドレス形式（GitHub の汎用 no-reply 等を除く）
+2. `.github/forbidden-terms.json` に設定した禁止語・禁止 URL パターン・SHA-256 ハッシュ済み識別子
+3. 環境変数 `SCAN_FORBIDDEN_TERMS`（カンマ区切り）で追加指定された語句
+
+公開リポジトリに残す `.github/forbidden-terms.json` には**実名・本名・個人連絡先を平文で書かないでください**。次のような項目をハッシュ値（`hashedTerms`：小文字化した文字列の SHA-256 と文字数）または CI のシークレット環境変数 `SCAN_FORBIDDEN_TERMS` として登録して運用します。
+
+- 筆者のペンネームや旧ハンドル名
+- 外部ブログ・SNS・記事サービスのアカウント ID（公開許可した `data/articles.yaml` 以外への誤記防止）
+- 所属企業名・製油所名・社内で使う固有呼称など、公開を意図しない文字列
 
 ---
 
@@ -85,7 +101,7 @@ npm run verify:dist
 
 ---
 
-## 公開手順（静的ビルド）
+## 公開手順（完全静的ビルド）
 
 ```bash
 npm ci
@@ -96,4 +112,4 @@ npm run build
 npm run verify:dist
 ```
 
-ビルド成果物は `dist/` に生成されます。静的ホスティング（Cloudflare Pages / Netlify 等）へ `dist/` を配信してください（次フェーズ F1〜E にて完全静的化・セキュリティヘッダー・SEO ファイルを整備します）。
+ビルド成果物は `dist/` に生成されます。`public/_headers`（CSP 等のセキュリティヘッダー）および `public/_redirects`（静的リダイレクトと SPA フォールバック）を含む `dist/` を、Cloudflare Pages / Netlify 等の静的ホスティングへ配信してください。

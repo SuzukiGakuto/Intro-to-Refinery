@@ -39,9 +39,25 @@ export function getChainNodeHref(nodeId: string): string {
   return `/chain/?node=${encodeURIComponent(nodeId)}`;
 }
 
+export function isSafeExternalUrl(url: string): boolean {
+  const trimmed = url.trim();
+  if (!trimmed || trimmed === 'TODO') return false;
+  try {
+    const parsed = new URL(trimmed);
+    return parsed.protocol === 'https:' || parsed.protocol === 'http:';
+  } catch {
+    return false;
+  }
+}
+
 export function normalizePathname(pathname: string): string {
   const clean = pathname.split('?')[0].split('#')[0] || '/';
-  const collapsed = clean.replace(/\/{2,}/g, '/');
+  // Reject scheme-bearing or backslash-prefixed strings from becoming internal navigation targets
+  if (/^[a-zA-Z][a-zA-Z0-9+.-]*:/.test(clean) || clean.startsWith('\\')) {
+    return '/';
+  }
+  const withLeadingSlash = clean.startsWith('/') ? clean : `/${clean}`;
+  const collapsed = withLeadingSlash.replace(/\/{2,}/g, '/');
   if (collapsed === '/') return '/';
   return collapsed.endsWith('/') ? collapsed : `${collapsed}/`;
 }

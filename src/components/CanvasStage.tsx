@@ -23,7 +23,7 @@ import {
 } from '../data';
 import type { CrudeItem, Lang, ProductColorToken } from '../types/data';
 import { type FractionYieldResult, trackEvent } from '../utils/model';
-import { getChainNodeHref, type RouteMatch } from '../utils/router';
+import { getChainNodeHref, isSafeExternalUrl, type RouteMatch } from '../utils/router';
 import { CduInsideSvg } from './CduInsideSvg';
 import { CrudeCompareView } from './CrudeCompareView';
 import { StatusBadge, TierBadge, TypicalBadge } from './MetaBadges';
@@ -1383,7 +1383,7 @@ export function CanvasStage({
               <ul className="mt-2 space-y-1.5 text-xs">
                 {relatedArticles.map((art) => (
                   <li key={art.id}>
-                    {art.status === 'published' && art.url ? (
+                    {art.status === 'published' && art.url && isSafeExternalUrl(art.url) ? (
                       <a
                         href={art.url}
                         target="_blank"
@@ -1466,7 +1466,7 @@ export function CanvasStage({
                     {article.title}
                   </h2>
                 </div>
-                {article.status === 'published' && article.url ? (
+                {article.status === 'published' && article.url && isSafeExternalUrl(article.url) ? (
                   <a
                     href={article.url}
                     target="_blank"
@@ -1517,7 +1517,7 @@ export function CanvasStage({
                   <span className="font-mono tabular-nums">
                     {ja ? '確認日:' : 'Checked:'} {ref.checked}
                   </span>
-                  {ref.url && ref.url !== 'TODO' && (
+                  {ref.url && isSafeExternalUrl(ref.url) && (
                     <a
                       href={ref.url}
                       target="_blank"

@@ -31,7 +31,20 @@ test('verifyDistDirectory rejects .pdf, .map, .env, and assets/aistudio remnants
   try {
     fs.mkdirSync(path.join(tmpDir, 'assets', 'aistudio'), { recursive: true });
     fs.writeFileSync(path.join(tmpDir, '_redirects'), '/* /index.html 200\n');
+    fs.writeFileSync(
+      path.join(tmpDir, '_headers'),
+      [
+        '/*',
+        "  Content-Security-Policy: default-src 'none'; script-src 'self'; font-src 'self'; frame-ancestors 'none'",
+        '  X-Content-Type-Options: nosniff',
+        '  X-Frame-Options: DENY',
+        '  Referrer-Policy: strict-origin-when-cross-origin',
+        '  Permissions-Policy: camera=()',
+      ].join('\n')
+    );
+    fs.writeFileSync(path.join(tmpDir, 'index.html'), '<!doctype html><html><body><script type="module" src="/assets/index.js"></script></body></html>');
     fs.writeFileSync(path.join(tmpDir, 'assets', 'index.js'), 'console.log("ok");\n');
+    fs.writeFileSync(path.join(tmpDir, 'assets', 'font.woff2'), 'woff2');
     fs.writeFileSync(path.join(tmpDir, 'assets', 'index.js.map'), '{}');
     fs.writeFileSync(path.join(tmpDir, 'assets', 'aistudio', 'spec.pdf'), '%PDF');
     fs.writeFileSync(path.join(tmpDir, '.env'), 'SECRET=1\n');

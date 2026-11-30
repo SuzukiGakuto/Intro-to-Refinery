@@ -3,7 +3,7 @@ import { useContent } from '../context/ContentContext';
 import { getArticleById, i18nByLang, pickText } from '../data';
 import type { Lang } from '../types/data';
 import { trackEvent } from '../utils/model';
-import { getChainNodeHref } from '../utils/router';
+import { getChainNodeHref, isSafeExternalUrl } from '../utils/router';
 import { StatusBadge, TypicalBadge } from './MetaBadges';
 import { NodeQuizBlock } from './NodeQuizBlock';
 import { UnitIcon, UnitSymbolGroup } from './UnitSymbolSvg';
@@ -273,7 +273,7 @@ export function ValueChainView({
                 {ja ? '深掘り記事:' : 'Related Articles:'}{' '}
               </span>
               {selectedArticles.map((art) =>
-                art.status === 'published' && art.url ? (
+                art.status === 'published' && art.url && isSafeExternalUrl(art.url) ? (
                   <a
                     key={art.id}
                     href={art.url}
