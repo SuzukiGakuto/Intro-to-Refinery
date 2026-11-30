@@ -9,7 +9,7 @@ import {
   MAP_NODE_W,
   MAP_VIEW_H,
   MAP_VIEW_W,
-} from '../utils/editorContent';
+} from '../utils/mapGrid';
 import { routeMapEdges } from '../utils/mapRouting';
 import { StatusBadge } from './MetaBadges';
 

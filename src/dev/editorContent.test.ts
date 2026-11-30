@@ -1,3 +1,6 @@
+/**
+ * Dev-only editor unit tests (relocated under src/dev/ matching editorContent.ts).
+ */
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
@@ -207,13 +210,11 @@ test('box grid round-trips coordinates and maps all default units without collis
 
 test('moveUnitToCell moves into empty box and swaps cleanly with occupied box', () => {
   const empty = createEmptyOverrides();
-  // Move cdu (default 2,2) to empty box (2,0)
   const moved = moveUnitToCell(empty, 'cdu', { col: 2, row: 0 }, baseNodes, {});
   const boxMap1 = getUnitBoxMap(baseNodes, moved.unitPositions);
   assert.deepEqual(boxMap1.cdu, { col: 2, row: 0 });
   assert.deepEqual(boxMap1.blender, { col: 5, row: 3 });
 
-  // Swap cdu (now 2,0) onto blender's box (5,3) -> blender moves to (2,0)
   const swapped = moveUnitToCell(moved, 'cdu', { col: 5, row: 3 }, baseNodes, moved.unitPositions);
   const boxMap2 = getUnitBoxMap(baseNodes, swapped.unitPositions);
   assert.deepEqual(boxMap2.cdu, { col: 5, row: 3 });

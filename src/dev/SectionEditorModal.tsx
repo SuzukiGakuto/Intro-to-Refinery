@@ -1,3 +1,7 @@
+/**
+ * Dev-only section editor modal (intentionally kept unsplit inside src/dev/).
+ * Production builds exclude src/dev/ via import.meta.env.DEV and Vite stripDevEditorModules().
+ */
 import { useEffect, useState } from 'react';
 import { ArrowDown, ArrowUp, Plus, Save, Trash2, X } from 'lucide-react';
 import { type SectionEditorTab, useContent } from '../context/ContentContext';
@@ -11,7 +15,7 @@ import {
   updateConceptOverride,
   updateProductOverride,
   updateSectionOverride,
-} from '../utils/editorContent';
+} from './editorContent';
 
 const PAGE_SECTION_LABELS: Record<PageSectionId, { ja: string; en: string }> = {
   hero: { ja: 'トップ紹介セクション（Hero）', en: 'Hero Intro Section' },

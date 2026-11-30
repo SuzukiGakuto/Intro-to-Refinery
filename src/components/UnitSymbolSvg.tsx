@@ -1,3 +1,7 @@
+/**
+ * Line-count exception (~520 lines): kept unsplit because all refinery unit SVG glyphs share
+ * a unified ROLE_PALETTE and single switch(resolvedSymbol) catalog, making one cohesive icon module easier to maintain.
+ */
 import type { RoleId } from '../types/data';
 
 interface UnitSymbolProps {

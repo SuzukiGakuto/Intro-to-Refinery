@@ -15,6 +15,8 @@ const FORBIDDEN_PATTERNS: Array<{ label: string; regex: RegExp }> = [
   { label: 'CDU2 sample string', regex: /CDU2/ },
   { label: 'Dev Editor UI string (開発編集)', regex: /開発編集/ },
   { label: 'Export YAML button string', regex: /YAMLをエクスポート/ },
+  { label: 'Zod runtime leakage (ZodError)', regex: /ZodError/ },
+  { label: 'Zod runtime leakage (zod)', regex: /\bzod\b/ },
 ];
 
 const FORBIDDEN_DIST_EXTENSIONS = new Set(['.pdf', '.map']);
@@ -43,7 +45,10 @@ function walkFiles(dir: string, out: string[] = []): string[] {
   return out;
 }
 
-export function verifyDistDirectory(targetDistDir: string): {
+export function verifyDistDirectory(
+  targetDistDir: string,
+  allowIndexing = process.env.ALLOW_INDEXING === 'true'
+): {
   jsCount: number;
   fileCount: number;
   errors: string[];
@@ -88,6 +93,26 @@ export function verifyDistDirectory(targetDistDir: string): {
       if (!headersContent.includes(token)) {
         errors.push(`dist/_headers is missing required security header directive: ${token}`);
       }
+    }
+    const hasNoindex = /X-Robots-Tag:\s*noindex,\s*nofollow/i.test(headersContent);
+    if (!allowIndexing && !hasNoindex) {
+      errors.push('dist/_headers must include "X-Robots-Tag: noindex, nofollow" unless ALLOW_INDEXING=true.');
+    }
+    if (allowIndexing && hasNoindex) {
+      errors.push('dist/_headers must not include noindex when ALLOW_INDEXING=true.');
+    }
+  }
+
+  const robotsPath = path.join(targetDistDir, 'robots.txt');
+  if (!fs.existsSync(robotsPath)) {
+    errors.push('dist/robots.txt file is missing.');
+  } else {
+    const robots = fs.readFileSync(robotsPath, 'utf8');
+    if (!allowIndexing && !/Disallow:\s*\//i.test(robots)) {
+      errors.push('dist/robots.txt must contain "Disallow: /" unless ALLOW_INDEXING=true.');
+    }
+    if (allowIndexing && /Disallow:\s*\//i.test(robots)) {
+      errors.push('dist/robots.txt must not disallow crawling when ALLOW_INDEXING=true.');
     }
   }
 
@@ -168,6 +193,6 @@ if (isCli) {
     process.exit(1);
   }
   console.log(
-    `✅ Verified dist/ (${result.jsCount} JS bundle(s), ${result.fileCount} total file(s), _headers, _redirects, self-hosted fonts): all security checks passed.`
+    `✅ Verified dist/ (${result.jsCount} JS bundle(s), ${result.fileCount} total file(s), _headers, _redirects, robots.txt, self-hosted fonts): all security checks passed.`
   );
 }

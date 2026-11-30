@@ -71,11 +71,10 @@ npm run verify:dist
 2. `.github/forbidden-terms.json` に設定した禁止語・禁止 URL パターン・SHA-256 ハッシュ済み識別子
 3. 環境変数 `SCAN_FORBIDDEN_TERMS`（カンマ区切り）で追加指定された語句
 
-公開リポジトリに残す `.github/forbidden-terms.json` には**実名・本名・個人連絡先を平文で書かないでください**。次のような項目をハッシュ値（`hashedTerms`：小文字化した文字列の SHA-256 と文字数）または CI のシークレット環境変数 `SCAN_FORBIDDEN_TERMS` として登録して運用します。
+公開リポジトリに残す `.github/forbidden-terms.json` には**実名・本名・個人連絡先を平文で書かないでください**。また、**短い語句・実名・所属組織名の SHA-256 ハッシュも `.github/forbidden-terms.json` には入れないでください**（短い文字列のハッシュは辞書・総当たりで推測照合されうるためです）。
 
-- 筆者のペンネームや旧ハンドル名
-- 外部ブログ・SNS・記事サービスのアカウント ID（公開許可した `data/articles.yaml` 以外への誤記防止）
-- 所属企業名・製油所名・社内で使う固有呼称など、公開を意図しない文字列
+- **CI シークレット環境変数 `SCAN_FORBIDDEN_TERMS` に限って登録すべき語句**：本名・実名・所属企業名・製油所名・個人連絡先など、公開を意図しない文字列
+- **`.github/forbidden-terms.json`（URL パターンや識別子チェック）で管理する語句**：公開許可した `data/articles.yaml` 以外への誤記を防ぎたい外部記事サービス URL パターン等
 
 ---
 
@@ -113,3 +112,12 @@ npm run verify:dist
 ```
 
 ビルド成果物は `dist/` に生成されます。`public/_headers`（CSP 等のセキュリティヘッダー）および `public/_redirects`（静的リダイレクトと SPA フォールバック）を含む `dist/` を、Cloudflare Pages / Netlify 等の静的ホスティングへ配信してください。
+
+### 公開前後の検索エンジン制御（`ALLOW_INDEXING`）
+
+- 既定（`ALLOW_INDEXING` 未設定または `false`）：公開前の検証・確認期間を想定し、`dist/_headers` に `X-Robots-Tag: noindex, nofollow` を付与し、`dist/robots.txt` に `Disallow: /` を出力します。
+- 検索エンジンへの登録を許可して本番公開する場合のみ、`ALLOW_INDEXING=true npm run build && ALLOW_INDEXING=true npm run verify:dist` でビルドしてください（`robots.txt` が `Allow: /` になり、`X-Robots-Tag: noindex, nofollow` が外れます）。
+
+### HTTPS と HSTS（`Strict-Transport-Security`）について
+
+`Strict-Transport-Security`（HSTS）ヘッダーは、ローカルプレビューやカスタムドメインの TLS 設定確定前に誤って固定キャッシュされると危険なため、**意図的に `public/_headers` には含めていません**。本番ドメインで HTTPS 配信が問題なく動作することを確認したうえで、**ホスティング／CDN 側（例：Cloudflare の SSL/TLS → Edge Certificates → HTTP Strict Transport Security (HSTS)、または Netlify のサイト設定）で有効化**してください。

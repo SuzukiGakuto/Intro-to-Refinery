@@ -10,7 +10,7 @@ import {
   MAP_NODE_H,
   MAP_NODE_W,
   MAP_ROW_STEP,
-} from './editorContent';
+} from './mapGrid';
 
 export interface Point {
   x: number;

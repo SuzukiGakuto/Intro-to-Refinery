@@ -4,7 +4,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { parse } from 'yaml';
 import type { EdgeItem, NodeItem } from '../types/data';
-import { getUnitBoxMap } from './editorContent';
+import { getUnitBoxMap } from './mapGrid';
 import { getUnitCardRects, type Point, routeMapEdges, segmentIntersectsCardInterior } from './mapRouting';
 
 const dataDir = path.resolve(process.cwd(), 'data');

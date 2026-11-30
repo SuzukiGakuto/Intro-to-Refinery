@@ -82,3 +82,194 @@ grade_dependent: グレード依存
 reference_standard_label: 参照規格
 educational_rule_badge: 傾向（教育用の仮ルール）
 educational_rule_tooltip: 教育用の仮ルールで、実測に基づく判定ではありません
+
+ui:
+  toolbar:
+    aria_label: 原油・運転条件コントロール
+    basis_wt: '表示単位: 質量％（wt%）'
+    engineer_mode: エンジニアモード
+    switch_lang_aria: 英語表示に切り替え
+    lang_toggle_label: 日本語 / EN
+    crude_feed_selection: 原油（フィード）切替
+    select_crude_aria: 原油タイプ選択
+    residue_label: 残油（>370℃）
+    hdt_duty_label: 脱硫負荷
+    hdt_high_note: 水素・触媒負荷増
+    hdt_normal_note: 硫黄分に応じた目安
+    ui_display_range_fallback: 教育用に選んだ表示範囲であり、規格値・運転範囲ではありません
+    range_rationale_todo: '[スライダー範囲根拠: TODO]'
+    estimated_yields_heading: 留分別歩留まり目安（wt%）
+    fraction_naphtha: ナフサ
+    fraction_kero_jet: 灯油・Jet
+    fraction_diesel: 軽油
+    fraction_residue: 残油（>370℃）
+    freeze_label: '氷点(-47℃):'
+    flash_label: '引火点(38℃):'
+    sulfur_label: '硫黄分:'
+    tab_constraints: 制約スイッチ (F-09)
+    tab_economics: 経済性タイル (F-10)
+    tab_scenarios: ニュースシナリオ (F-13)
+    constraints_empty_hint: 制約スイッチを押すと、該当装置（赤枠）と運転制約の連鎖が表示されます。
+    econ_dir_jet: '方向性: ジェット／灯油留分へ寄せる（↑）'
+    econ_dir_diesel: '方向性: 軽油留分へ寄せる（↓）'
+    econ_dir_neutral: '方向性: 中立（標準カット維持）'
+    normal_state: 通常運転
+  cdu:
+    residue_wt_tpl: '残油 >{temp}℃ · wt%'
+    min_cut_note: 軽め・引火点注意
+    max_cut_note: 重め・氷点注意
+    kero_jet_colon: '灯油・Jet:'
+    diesel_colon: '軽油:'
+    freeze_colon: '氷点:'
+    flash_colon: '引火点:'
+    diagram_heading: CDU（常圧蒸留装置）L2 内部ストリーム図 — 蒸気上昇・還流液下降・灯油側留抜き出し
+    legend_vapor: ↑ 蒸気の上昇
+    legend_reflux: ↓ 液（還流）の下降
+    legend_sidedraw: → 灯油側留カット帯
+    svg_aria_label: CDU内部ストリーム図
+    crude_tank: 原油タンク
+    pump: 原油ポンプ
+    preheat_train: 予熱熱交換器列
+    heat_recovery: 製品との熱回収
+    desalter: 脱塩装置
+    brine_out: 塩水排出
+    hot_preheat: 追加予熱
+    exchangers: 熱交換器
+    fired_heater: 加熱炉
+    primary_heat: 主熱源
+    fired_duty: 燃料燃焼で昇温
+    trays_aria: 塔内トレイ：原理「蒸留」へ
+    naphtha_cut_tpl: 'ナフサ <{temp}°C'
+    kero_cut_tpl: '灯油・Jet ({wt}%)'
+    diesel_cut_tpl: '軽油 {wt}%'
+    l3_dist_aria: 原理「蒸留」カードを開く
+    l3_dist_label: '→ L3: 蒸留の原理'
+    flash_zone_aria: フラッシュゾーン：原理「フラッシュ」へ
+    flash_zone: フラッシュゾーン
+    l3_flash_label: '→ L3: フラッシュ'
+    stripping_steam: ストリッピングスチーム
+    no_bottom_reboiler: （塔底リボイラーなし）
+    atm_residue_tpl: '常圧残油 ({wt}%) → VDUへ'
+    condenser: コンデンサー
+    reflux_drum: 還流ドラム
+    gas_naphtha_tpl: 'ガス・ナフサ ({wt}%)'
+    reflux: 還流
+    sidedraw_aria: サイドストリッパー・側流：原理「水素化精製」へ
+    side_stripper: サイドストリッパー
+    pumparound: ・ポンプアラウンド
+    side_kero_tpl: '灯油: {wt}%'
+    side_diesel_tpl: '軽油: {wt}%'
+    l3_hdt_label: '→ L3: 水素化精製'
+    heat_source_title: '熱源の区別（塔底リボイラーを使わない理由）:'
+    heat_source_body: 常圧蒸留塔（CDU）の熱源は「加熱炉」と塔底からの「ストリッピングスチーム」であり、塔底リボイラーは一般に使われません（塔底温度を過度に上げると熱分解・コーキングを招くため）。リボイラーは安定塔、ナフサスプリッター、一部のサイドストリッパー等で用いられます。
+  panel:
+    d_hook_d1: 'D1: 製品経路（ジェット燃料）を辿る →'
+    d_hook_d2: 'D2: 原油切替と歩留まり変化を比較 →'
+    d_hook_d3: 'D3: 全体図で制約・経済性を操作 →'
+    d_hook_d4: 'D4: 原理カード（L3）で深掘り →'
+    engineer_focus_prefix: 'エンジニア視点: '
+    edit_unit_desc: この装置・説明を編集
+    edit_sections: セクション構成を編集
+    inputs_outputs: 入力と出力
+    input_prefix: '入力:'
+    output_prefix: '出力:'
+    open_cdu_inside: CDUの内部図（L2）を開く
+    related_principles: 関連する原理（L3）
+    deep_dive_articles: 深掘り（記事・出典）
+    step_progress_tpl: '工程 {step} / {total}'
+    keys_hint: ← → キー操作可
+    prev: 前へ
+    next: 次へ
+    product_specs_heading: 製品規格・傾向（モデル連動）
+    selected_unit_l1: 選択中の装置（L1）
+    open_unit_page: 装置ページを開く →
+    empty_intro: 上部の製品タブから製品を選ぶか、中央のプロセス全体図から装置シンボルをクリックすると、役割・入出力・規格チェック・原理・記事リンクが表示されます。
+    principles_l3_heading: 原理カード（L3）
+    close_panel_aria: 解説パネルを閉じる
+  map:
+    default_caption: 装置シンボルをクリックすると詳細パネルが開きます（点線枠は「構成により有無」の装置）。
+    add_unit: 装置追加
+    edit_heading: 見出し編集
+    show_qc_branch: 品質確認（qc-release）分岐を表示
+    drag_new_unit: 新規装置を下の枠へドラッグして追加
+    drag_existing_hint: 既存装置もボックス間でドラッグ＆ドロップして配置を変更・入替できます。
+    role_filter_aria: 役割フィルタ
+    filter_all: すべて
+    svg_aria_label: 製油所の典型構成プロセス図（装置シンボル付き・クリックで詳細を表示）
+    drop_here: ここに配置
+    optional_suffix: 任意構成
+  views:
+    all_units: 全体図（全装置）
+    mobile_region_aria: モバイル向け簡易工程ビュー
+    mobile_wide_hint: 全体プロセス図は大きな画面（900px以上）での閲覧を推奨します。現在の画面幅では製品別の工程ステップ一覧を表示しています。
+    process_steps_suffix: ' の工程ステップ（L1）'
+    open_route_page: 製品ルートページへ →
+    select_step: 選択
+    unit_l1_short: 詳細 (L1)
+    missing_body: 該当するコンテンツは現在準備中です。製油所全体図またはトップページからお選びください。
+    hero_default_desc: 原油が蒸留塔（CDU）や精製・分解装置を経て製品へ変わる流れを、設備シンボルと製品別ルートで体験できます。
+    edit: 編集
+    cta_trace_jet: ジェット燃料の経路を辿る
+    cta_crude_controls: 原油比較・運転条件 (Tier 2)
+    map_page_subtitle: 設備シンボルをクリックすると詳細ガイドが開きます。図下のバーから7製品の個別経路へ切り替えられます。
+    route_title_suffix: の経路（L1）
+    edit_route: 経路・工程を編集
+    route_step_tpl: '工程 {step} / {total}（← → キー）'
+    prev_short: 前
+    next_short: 次
+    details: 詳細を見る
+    ordered_steps_heading: 工程一覧（順序付き）
+    open_unit_page_aria_tpl: '{name}の個別ページ'
+    edit_unit: この装置を編集
+    edit_sections: セクション編集
+    zoom_cdu_inside: CDUの内部図（L2）へズーム
+    related_principles_articles: 関連原理・記事を見る
+    back_to_map: 製油所全体図へ戻る
+    unit_inside_suffix: 装置内部（L2）
+    back_to_unit_l1: 装置ページ（L1）へ戻る
+    concept_card_suffix: 原理カード
+    edit_concept: 原理を編集
+    concept_mechanism_heading: 仕組み（メカニズム）
+    concept_key_takeaway_prefix: '押さえておくポイント: '
+    concept_related_units: 関連する装置（L1）
+    concept_related_articles: 深掘り記事
+    articles_intro: 関連解説記事（note）と、各数値データの出典・ライセンス・確認日の一覧です。
+    read_article_note: noteで読む
+    reference_registry_heading: 出典レジストリ（references.yaml）
+    publisher_colon: '発行:'
+    checked_colon: '確認日:'
+    license_colon: 'ライセンス・権利:'
+    glossary_intro: 石油精製の基本用語と、サイト内の装置・製品・原理ページを横断検索できます。
+    glossary_search_aria: 用語・装置・製品を検索
+    glossary_search_placeholder: 'キーワード検索（例: 蒸留、CDU、硫黄、ジェット、API）'
+    glossary_matching_pages: サイト内ページの一致
+    glossary_no_match: 一致する用語がありませんでした。
+  concept_svg:
+    flashing_aria: フラッシュ分離の概念図
+    hot_feed_title: 加熱炉で昇温
+    hot_feed_sub: 配管内は高圧
+    flash_zone_title: フラッシュゾーン
+    flash_zone_sub: 減圧で一気に気液分離
+    vapor_title: 蒸気（軽質〜中間留分）↑
+    vapor_sub: 塔内トレイで再分離へ
+    liquid_title: 液体（残油分）↓
+    liquid_sub: スチームで軽質分を追出し
+    dist_aria: 蒸留塔と還流の概念図
+    top_cooler: 低温側（塔頂）
+    bottom_hotter: 高温側（塔底）
+    reflux_title: 還流（リフラックス）
+    reflux_sub: 冷えた液を塔頂へ戻す
+    overhead_cut: '塔頂: ガス・ナフサ（低沸点）'
+    sidedraw_cut: '側流: 灯油/ジェット・軽油（中沸点）'
+    bottoms_cut: '塔底: 常圧残油（高沸点）'
+    hdt_aria: 水素化精製の概念図
+    sr_cut_title: 直留留分（S化合物含む）
+    sr_cut_sub: ナフサ / 灯油 / 軽油
+    h2_title: 高圧水素 (H2)
+    h2_sub: 水素製造・改質装置より
+    reactor_title: 触媒反応器
+    reactor_sub: S + H2 → H2S に変換
+    clean_oil_title: 低硫黄精製油
+    clean_oil_sub: 出荷・調合へ
+    h2s_title: H2Sガス → SRUへ
+    h2s_sub: 硫黄として回収

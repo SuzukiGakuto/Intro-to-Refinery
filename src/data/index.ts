@@ -72,6 +72,14 @@ export function pickText(text: LocalizedText | undefined, lang: Lang): string {
   return text.ja;
 }
 
+export function formatText(template: string, vars: Record<string, string | number>): string {
+  let out = template;
+  for (const [k, v] of Object.entries(vars)) {
+    out = out.replaceAll(`{${k}}`, String(v));
+  }
+  return out;
+}
+
 export function getNodeById(id: string): NodeItem | undefined {
   return nodes.find((n) => n.id === id);
 }

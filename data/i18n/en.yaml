@@ -82,3 +82,194 @@ grade_dependent: Grade Dependent
 reference_standard_label: Reference Standard
 educational_rule_badge: Trend (Educational Rule)
 educational_rule_tooltip: Educational heuristic rule; not a measurement-based spec judgment
+
+ui:
+  toolbar:
+    aria_label: Crude & Operating Controls
+    basis_wt: 'Basis: Weight % (wt%)'
+    engineer_mode: Engineer Mode
+    switch_lang_aria: Switch to Japanese
+    lang_toggle_label: EN / 日本語
+    crude_feed_selection: Crude Feed Selection
+    select_crude_aria: Select crude type
+    residue_label: Residue (>370°C)
+    hdt_duty_label: HDT Duty
+    hdt_high_note: Higher H2 & catalyst load
+    hdt_normal_note: From crude sulfur wt%
+    ui_display_range_fallback: Slider display range chosen for educational illustration; not a specification or operating limit.
+    range_rationale_todo: '[Range rationale: TODO]'
+    estimated_yields_heading: Estimated Fraction Yields (wt%)
+    fraction_naphtha: Naphtha
+    fraction_kero_jet: Kero / Jet
+    fraction_diesel: Diesel
+    fraction_residue: Residue (>370°C)
+    freeze_label: 'Freeze:'
+    flash_label: 'Flash:'
+    sulfur_label: 'Sulfur:'
+    tab_constraints: Constraints (F-09)
+    tab_economics: Economics (F-10)
+    tab_scenarios: Scenarios (F-13)
+    constraints_empty_hint: Toggle a constraint above to highlight affected units and the operational turndown chain.
+    econ_dir_jet: 'Direction: Bias toward Jet / Kerosene (↑)'
+    econ_dir_diesel: 'Direction: Bias toward Diesel (↓)'
+    econ_dir_neutral: 'Direction: Balanced standard cut'
+    normal_state: Normal State
+  cdu:
+    residue_wt_tpl: 'Residue >{temp}°C · wt%'
+    min_cut_note: Lighter cut
+    max_cut_note: Heavier cut
+    kero_jet_colon: 'Kero/Jet:'
+    diesel_colon: 'Diesel:'
+    freeze_colon: 'Freeze:'
+    flash_colon: 'Flash:'
+    diagram_heading: CDU (L2) Internal Tower Animation — Vapor Rise, Reflux Descent & Kerosene Side-Draw
+    legend_vapor: ↑ Vapor rise
+    legend_reflux: ↓ Liquid reflux
+    legend_sidedraw: → Kero side-draw
+    svg_aria_label: CDU internal process diagram
+    crude_tank: Crude Tank
+    pump: Pump
+    preheat_train: Preheat Train
+    heat_recovery: Heat recovery
+    desalter: Desalter
+    brine_out: Brine out
+    hot_preheat: Hot Preheat
+    exchangers: Exchangers
+    fired_heater: Fired Heater
+    primary_heat: Primary heat
+    fired_duty: Fired duty
+    trays_aria: 'Tower Trays: Open Distillation Principle'
+    naphtha_cut_tpl: 'Naphtha <{temp}°C'
+    kero_cut_tpl: 'Kero/Jet ({wt}%)'
+    diesel_cut_tpl: 'Diesel {wt}%'
+    l3_dist_aria: Open Distillation L3 Principle
+    l3_dist_label: '→ L3: Distillation'
+    flash_zone_aria: 'Flash Zone: Open Flashing Principle'
+    flash_zone: Flash Zone
+    l3_flash_label: '→ L3: Flashing'
+    stripping_steam: Stripping Steam
+    no_bottom_reboiler: (No bottom reboiler)
+    atm_residue_tpl: 'Atm. Residue ({wt}%) → To VDU'
+    condenser: Condenser
+    reflux_drum: Reflux Drum
+    gas_naphtha_tpl: 'Gas / Naphtha ({wt}%)'
+    reflux: Reflux
+    sidedraw_aria: 'Side-Stripper & Side Draws: Open Hydrotreating Principle'
+    side_stripper: Side-Stripper
+    pumparound: '& Pumparound'
+    side_kero_tpl: 'Kero: {wt}%'
+    side_diesel_tpl: 'Diesel: {wt}%'
+    l3_hdt_label: '→ L3: Hydrotreat'
+    heat_source_title: 'Heat Source Distinction (No Bottom Reboiler):'
+    heat_source_body: An atmospheric crude tower uses a fired heater plus bottom stripping steam rather than a tower-bottom reboiler (avoiding excessive bottom temperatures and coking). Reboilers are instead used on stabilizers, naphtha splitters, and select side-strippers.
+  panel:
+    d_hook_d1: 'D1: Follow Jet Fuel Route →'
+    d_hook_d2: 'D2: Compare Crudes & Yields →'
+    d_hook_d3: 'D3: Explore Constraints & Margin →'
+    d_hook_d4: 'D4: Deep Dive in L3 Principles →'
+    engineer_focus_prefix: 'Engineer Focus: '
+    edit_unit_desc: Edit Unit & Description
+    edit_sections: Edit Sections
+    inputs_outputs: Inputs & Outputs
+    input_prefix: 'In:'
+    output_prefix: 'Out:'
+    open_cdu_inside: Open CDU Internal Diagram (L2)
+    related_principles: Related Principles (L3)
+    deep_dive_articles: Deep Dive (Articles)
+    step_progress_tpl: 'Step {step} / {total}'
+    keys_hint: Keys ← →
+    prev: Prev
+    next: Next
+    product_specs_heading: Product Specs & Trends (Live Model)
+    selected_unit_l1: Selected Unit (L1)
+    open_unit_page: Open Unit Page →
+    empty_intro: Select a product from the top ribbon or click any unit symbol in the schematic to inspect its role, inputs/outputs, spec checks, and references.
+    principles_l3_heading: Principle Cards (L3)
+    close_panel_aria: Close guide panel
+  map:
+    default_caption: Click any unit symbol to open its detailed guide drawer (dashed frames indicate site-optional units).
+    add_unit: Add Unit
+    edit_heading: Edit Heading
+    show_qc_branch: Show QC Release branch
+    drag_new_unit: Drag New Unit onto Any Box
+    drag_existing_hint: Drag any existing unit card to move or swap it between the 7×6 grid boxes.
+    role_filter_aria: Role filter
+    filter_all: All
+    svg_aria_label: Typical refinery process diagram with unit symbols (click any unit to inspect)
+    drop_here: Drop here
+    optional_suffix: optional
+  views:
+    all_units: All Units
+    mobile_region_aria: Compact Product Step View
+    mobile_wide_hint: For the full refinery process diagram, view on a screen 900px or wider. Showing the ordered product step list below.
+    process_steps_suffix: ' Process Steps (L1)'
+    open_route_page: Open Route Page →
+    select_step: Select
+    unit_l1_short: Unit (L1)
+    missing_body: This view is currently in preparation. Explore the Refinery Map or return home.
+    hero_default_desc: Explore how crude oil flows through distillation towers, hydrotreaters, and conversion units across the refinery schematic.
+    edit: Edit
+    cta_trace_jet: Trace Jet Fuel Route
+    cta_crude_controls: Crude & Controls (Tier 2)
+    map_page_subtitle: Click any unit symbol to inspect it in the Guide Drawer, or select a product route below.
+    route_title_suffix: ' Route (L1)'
+    edit_route: Edit Route
+    route_step_tpl: 'Step {step} / {total} (Keys ← →)'
+    prev_short: Prev
+    next_short: Next
+    details: Details
+    ordered_steps_heading: Ordered Process Steps
+    open_unit_page_aria_tpl: Open {name} page
+    edit_unit: Edit Unit
+    edit_sections: Edit Sections
+    zoom_cdu_inside: Zoom to CDU Inside (L2)
+    related_principles_articles: Related Principles & Articles
+    back_to_map: Back to Refinery Map
+    unit_inside_suffix: Internal Schematic (L2)
+    back_to_unit_l1: Back to Unit (L1)
+    concept_card_suffix: Principle Card
+    edit_concept: Edit Concept
+    concept_mechanism_heading: How It Works
+    concept_key_takeaway_prefix: 'Key Takeaway: '
+    concept_related_units: Related Units (L1)
+    concept_related_articles: Related Articles
+    articles_intro: Reference reading articles and the complete registry of public standards, assays, licenses, and verification dates.
+    read_article_note: Read Article
+    reference_registry_heading: Reference Registry (references.yaml)
+    publisher_colon: 'Publisher:'
+    checked_colon: 'Checked:'
+    license_colon: 'License:'
+    glossary_intro: Search refining terminology, units, product routes, and principle cards.
+    glossary_search_aria: Search terms, units, and products
+    glossary_search_placeholder: Search (e.g. distillation, CDU, sulfur, jet, API)
+    glossary_matching_pages: Matching Pages
+    glossary_no_match: No matching glossary entries found.
+  concept_svg:
+    flashing_aria: Flashing separation schematic
+    hot_feed_title: Hot Pressurized Feed
+    hot_feed_sub: High pressure
+    flash_zone_title: Flash Zone
+    flash_zone_sub: Pressure drop split
+    vapor_title: Vapor (Light & Middle Cuts) ↑
+    vapor_sub: Rises to distillation trays
+    liquid_title: Liquid (Residue) ↓
+    liquid_sub: Steam-stripped at bottom
+    dist_aria: Distillation trays and reflux schematic
+    top_cooler: Cooler (Top)
+    bottom_hotter: Hotter (Bottom)
+    reflux_title: Cooled Reflux
+    reflux_sub: Liquid descends trays
+    overhead_cut: 'Overhead: Gas & Naphtha (Low BP)'
+    sidedraw_cut: 'Side Draws: Kero/Jet & Diesel'
+    bottoms_cut: 'Bottoms: Atm. Residue (High BP)'
+    hdt_aria: Hydrotreating schematic
+    sr_cut_title: Straight-Run Cut (with S)
+    sr_cut_sub: Naphtha / Kero / Diesel
+    h2_title: Hydrogen (H2)
+    h2_sub: From H2 / Reformer
+    reactor_title: Catalyst Reactor
+    reactor_sub: Converts S + H2 → H2S
+    clean_oil_title: Clean Hydrotreated Oil
+    clean_oil_sub: To Blending / Drying
+    h2s_title: H2S Gas → To SRU
+    h2s_sub: Recovered as solid sulfur

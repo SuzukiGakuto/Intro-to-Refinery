@@ -1,5 +1,6 @@
 import tailwindcss from '@tailwindcss/vite';
 import react from '@vitejs/plugin-react';
+import fs from 'node:fs';
 import path from 'node:path';
 import { defineConfig, type Plugin } from 'vite';
 import { parse as parseYaml } from 'yaml';
@@ -26,11 +27,15 @@ function stripDevEditorModules(): Plugin {
     name: 'strip-dev-editor-modules',
     apply: 'build',
     resolveId(source) {
+      const normalized = source.replaceAll('\\', '/');
       if (
-        source.endsWith('DevEditorShell') ||
-        source.endsWith('DevEditorShell.tsx') ||
-        source.endsWith('DevContentProvider') ||
-        source.endsWith('DevContentProvider.tsx')
+        normalized.includes('/src/dev/') ||
+        normalized.startsWith('./dev/') ||
+        normalized.startsWith('../dev/') ||
+        normalized.endsWith('DevEditorShell') ||
+        normalized.endsWith('DevEditorShell.tsx') ||
+        normalized.endsWith('DevContentProvider') ||
+        normalized.endsWith('DevContentProvider.tsx')
       ) {
         return virtualId;
       }
@@ -45,6 +50,39 @@ function stripDevEditorModules(): Plugin {
   };
 }
 
+function indexingProtectionPlugin(): Plugin {
+  return {
+    name: 'indexing-protection',
+    apply: 'build',
+    closeBundle() {
+      const distDir = path.resolve(import.meta.dirname, 'dist');
+      if (!fs.existsSync(distDir)) return;
+
+      const allowIndexing = process.env.ALLOW_INDEXING === 'true';
+      const robotsContent = allowIndexing
+        ? 'User-agent: *\nAllow: /\n'
+        : 'User-agent: *\nDisallow: /\n';
+      fs.writeFileSync(path.join(distDir, 'robots.txt'), robotsContent, 'utf8');
+
+      const headersPath = path.join(distDir, '_headers');
+      if (fs.existsSync(headersPath)) {
+        const raw = fs.readFileSync(headersPath, 'utf8');
+        const cleanedLines = raw
+          .split(/\r?\n/)
+          .filter((line) => !/^\s*X-Robots-Tag:/i.test(line));
+        if (!allowIndexing) {
+          // Trim trailing blank lines before appending X-Robots-Tag under /*
+          while (cleanedLines.length > 0 && cleanedLines[cleanedLines.length - 1].trim() === '') {
+            cleanedLines.pop();
+          }
+          cleanedLines.push('  X-Robots-Tag: noindex, nofollow');
+        }
+        fs.writeFileSync(headersPath, `${cleanedLines.join('\n')}\n`, 'utf8');
+      }
+    },
+  };
+}
+
 export default defineConfig(() => {
   const host = process.env.HOST || '127.0.0.1';
   const port = Number(process.env.PORT) || 3000;
@@ -55,6 +93,7 @@ export default defineConfig(() => {
       yamlLoaderPlugin(),
       react(),
       tailwindcss(),
+      indexingProtectionPlugin(),
     ],
     resolve: {
       alias: {

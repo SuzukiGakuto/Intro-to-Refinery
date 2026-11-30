@@ -1,3 +1,7 @@
+/**
+ * Dev-only ContentProvider implementation (relocated under src/dev/).
+ * Production builds exclude src/dev/ via import.meta.env.DEV and Vite stripDevEditorModules().
+ */
 import { useCallback, useMemo, useState } from 'react';
 import type { ReactNode } from 'react';
 import { stringify as stringifyYaml } from 'yaml';
@@ -15,14 +19,14 @@ import {
   moveUnitToCell,
   positionToCell,
   sanitizeOverrides,
-} from '../utils/editorContent';
+} from './editorContent';
 import {
   ContentContext,
   type ContentContextValue,
   type SectionEditorState,
   type SectionEditorTab,
   type UnitEditorState,
-} from './ContentContext';
+} from '../context/ContentContext';
 
 const DEV_OVERRIDES_STORAGE_KEY = 'refinery-dev-editor-overrides-v1';
 

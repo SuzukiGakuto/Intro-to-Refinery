@@ -1,3 +1,7 @@
+/**
+ * Dev-only unit editor modal (intentionally kept unsplit inside src/dev/).
+ * Production builds exclude src/dev/ via import.meta.env.DEV and Vite stripDevEditorModules().
+ */
 import { useEffect, useMemo, useState } from 'react';
 import { Crosshair, GripVertical, Save, Trash2, X } from 'lucide-react';
 import { useContent } from '../context/ContentContext';
@@ -17,8 +21,8 @@ import {
   positionToCell,
   slugifyUnitId,
   upsertUnitOverride,
-} from '../utils/editorContent';
-import { UnitIcon } from './UnitSymbolSvg';
+} from './editorContent';
+import { UnitIcon } from '../components/UnitSymbolSvg';
 
 const ALL_ROLES: RoleId[] = [
   'separate',

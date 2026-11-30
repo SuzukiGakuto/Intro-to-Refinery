@@ -1,3 +1,7 @@
+/**
+ * Dev-only editor toolbar component (intentionally kept unsplit inside src/dev/).
+ * Production builds exclude src/dev/ via import.meta.env.DEV and Vite stripDevEditorModules().
+ */
 import { useState } from 'react';
 import {
   Check,

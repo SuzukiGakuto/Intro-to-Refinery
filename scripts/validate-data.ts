@@ -21,6 +21,7 @@ import type {
   SpecItem,
 } from '../src/types/data';
 import { isSafeExternalUrl } from '../src/utils/router';
+import { DatasetSchema } from './schemas';
 
 export interface Dataset {
   nodes: NodeItem[];
@@ -158,9 +159,45 @@ function collectTodoPaths(value: unknown, trail: string, out: string[] = []): st
   return out;
 }
 
+function collectKeyPaths(obj: unknown, prefix = ''): string[] {
+  if (obj === null || typeof obj !== 'object' || Array.isArray(obj)) {
+    return prefix ? [prefix] : [];
+  }
+  const paths: string[] = [];
+  for (const key of Object.keys(obj as Record<string, unknown>).sort()) {
+    const nextPrefix = prefix ? `${prefix}.${key}` : key;
+    const val = (obj as Record<string, unknown>)[key];
+    if (val !== null && typeof val === 'object' && !Array.isArray(val)) {
+      paths.push(...collectKeyPaths(val, nextPrefix));
+    } else {
+      paths.push(nextPrefix);
+    }
+  }
+  return paths;
+}
+
 export function validateDataset(dataset: Dataset): ValidationResult {
   const errors: string[] = [];
   const todos: string[] = [];
+
+  const schemaCheck = DatasetSchema.safeParse(dataset);
+  if (!schemaCheck.success) {
+    for (const issue of schemaCheck.error.issues) {
+      const loc = issue.path.length > 0 ? issue.path.join('.') : 'root';
+      errors.push(`schema (${loc}): ${issue.message}`);
+    }
+  }
+
+  const jaKeys = collectKeyPaths(dataset.i18nJa);
+  const enKeys = collectKeyPaths(dataset.i18nEn);
+  const jaSet = new Set(jaKeys);
+  const enSet = new Set(enKeys);
+  for (const k of jaKeys) {
+    if (!enSet.has(k)) errors.push(`i18n parity: key "${k}" exists in ja.yaml but is missing in en.yaml`);
+  }
+  for (const k of enKeys) {
+    if (!jaSet.has(k)) errors.push(`i18n parity: key "${k}" exists in en.yaml but is missing in ja.yaml`);
+  }
 
   const nodeIds = collectDuplicateIds(dataset.nodes, 'nodes.yaml', errors);
   collectDuplicateIds(dataset.edges, 'edges.yaml', errors);

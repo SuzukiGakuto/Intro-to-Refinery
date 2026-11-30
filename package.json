@@ -14,7 +14,7 @@
     "generate:ledger": "tsx scripts/generate-threshold-ledger.ts",
     "ingest:crude": "tsx scripts/ingest-crude-assay.ts",
     "scan:secrets": "tsx scripts/scan-secrets.ts",
-    "test": "tsx --test scripts/validate-data.test.ts scripts/phaseBScripts.test.ts scripts/phaseF0Scripts.test.ts scripts/phaseF1Security.test.ts src/utils/router.test.ts src/utils/linkAudit.test.ts src/utils/model.test.ts src/utils/sankeyModel.test.ts src/utils/editorContent.test.ts src/utils/mapRouting.test.ts",
+    "test": "tsx --test scripts/validate-data.test.ts scripts/phaseBScripts.test.ts scripts/phaseF0Scripts.test.ts scripts/phaseF1Security.test.ts scripts/phaseF2Quality.test.ts src/utils/router.test.ts src/utils/linkAudit.test.ts src/utils/appCharacterization.test.ts src/utils/model.test.ts src/utils/sankeyModel.test.ts src/dev/editorContent.test.ts src/utils/mapRouting.test.ts",
     "audit:links": "tsx scripts/audit-live-links.ts",
     "verify:dist": "tsx scripts/verify-dist.ts",
     "preview": "vite preview",
@@ -39,6 +39,7 @@
     "@types/react-dom": "^19.3.0",
     "tailwindcss": "^4.3.3",
     "tsx": "^4.21.0",
-    "typescript": "^7.0.2"
+    "typescript": "^7.0.2",
+    "zod": "^4.6.7"
   }
 }

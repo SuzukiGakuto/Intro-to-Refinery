@@ -20,7 +20,7 @@ import {
   DEFAULT_UNIT_SECTION_ORDER,
   DEFAULT_UNIT_SECTION_TITLES,
   type MergedCatalog,
-} from '../utils/editorContent';
+} from '../utils/mapGrid';
 
 export type SectionEditorTab = 'sections' | 'routes' | 'unit-sections' | 'concepts';
 
@@ -93,7 +93,7 @@ export function isLocalDevEditorHost(): boolean {
 }
 
 const LazyDevContentProvider = import.meta.env.DEV
-  ? lazy(() => import('./DevContentProvider'))
+  ? lazy(() => import('../dev/DevContentProvider'))
   : null;
 
 const noopAsync = async () => false;
