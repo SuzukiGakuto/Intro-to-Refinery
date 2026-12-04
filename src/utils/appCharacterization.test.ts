@@ -23,6 +23,7 @@ test('characterization: key routes render expected headings, badges, links, and 
       { ExplanationPanel },
       { MobileBottomSheet },
       { SettingsModal },
+      { GuidedTourWorkspace },
       { calculateFractionYields },
       dataMod,
     ] = await Promise.all([
@@ -34,6 +35,7 @@ test('characterization: key routes render expected headings, badges, links, and 
       vite.ssrLoadModule('/src/components/ExplanationPanel.tsx'),
       vite.ssrLoadModule('/src/components/MobileBottomSheet.tsx'),
       vite.ssrLoadModule('/src/components/SettingsModal.tsx'),
+      vite.ssrLoadModule('/src/components/home/GuidedTourWorkspace.tsx'),
       vite.ssrLoadModule('/src/utils/model.ts'),
       vite.ssrLoadModule('/src/data/index.ts'),
     ]);
@@ -125,16 +127,98 @@ test('characterization: key routes render expected headings, badges, links, and 
       return renderToStaticMarkup(element);
     };
 
-    // 1. Home (/)
+    // 1. Redesigned Home (/) & 6-Step Guided Tour
     const homeJa = renderPage('/', 'ja', { selectedMapUnitId: 'cdu' });
     assert.ok(homeJa.includes('製油所・石油産業 インタラクティブ学習サイト'));
+    assert.ok(homeJa.includes('原油はどうやって、ガソリンやジェット燃料になるのか？'));
+    assert.ok(homeJa.includes('3分で製油所を探検する'));
+    assert.ok(homeJa.includes('製油所の全体図を見る'));
     assert.ok(homeJa.includes('典型（製油所により構成は異なります）'));
+    assert.ok(homeJa.includes('A. 製品から学ぶ'));
+    assert.ok(homeJa.includes('B. 装置から学ぶ'));
+    assert.ok(homeJa.includes('C. 製油所全体を見る'));
+    assert.ok(homeJa.includes('D. 用語・原理を学ぶ'));
     assert.ok(homeJa.includes('/route/jet/'));
+    assert.ok(homeJa.includes('/unit/cdu/'));
+    assert.ok(homeJa.includes('/map/'));
+    assert.ok(homeJa.includes('/chain/'));
+    assert.ok(homeJa.includes('/crude/'));
+    assert.ok(homeJa.includes('/concept/distillation/'));
+    assert.ok(homeJa.includes('/unit/cdu/inside/'));
+    assert.ok(homeJa.includes('/glossary/'));
+    assert.ok(homeJa.includes(dataMod.publication.author.ja));
+    assert.ok(homeJa.includes(dataMod.publication.url));
+    assert.ok(homeJa.includes('href="/about/"'));
+    assert.ok(homeJa.includes('href="/articles/"'));
     assert.ok(homeJa.includes('教育目的の概念モデルです。設計・運転の判断には使用できません。'));
 
     const homeEn = renderPage('/', 'en', { selectedMapUnitId: 'cdu' });
     assert.ok(homeEn.includes('Oil Refinery &amp; Petroleum Learning Explorer'));
+    assert.ok(homeEn.includes('How Does Crude Oil Become Gasoline and Jet Fuel?'));
+    assert.ok(homeEn.includes('Explore the Refinery in 3 Minutes'));
+    assert.ok(homeEn.includes('A. Learn by Product'));
+    assert.ok(homeEn.includes('D. Concepts &amp; Terminology'));
+    assert.ok(homeEn.includes(dataMod.publication.author.en));
     assert.ok(homeEn.includes('This is an educational conceptual model and must not be used for design or operational decisions.'));
+
+    const tourStep1Html = renderToStaticMarkup(
+      React.createElement(
+        ContentProvider,
+        null,
+        React.createElement(GuidedTourWorkspace, {
+          lang: 'ja',
+          isWideScreen: true,
+          stepIndex: 0,
+          selectedMapUnitId: null,
+          affectedNodes: new Set(),
+          yields,
+          keroEndPoint: defaultKnob.range.default,
+          showQcBranch: true,
+          onToggleQcBranch: () => {},
+          onSelectMapUnitId: () => {},
+          onSelectStep: () => {},
+          onRestart: () => {},
+          onSkip: () => {},
+          onNavigate: () => {},
+        })
+      )
+    );
+    assert.ok(tourStep1Html.includes('製油所は、原油をさまざまな石油製品に変える場所'));
+    assert.ok(tourStep1Html.includes('role="progressbar"'));
+    assert.ok(tourStep1Html.includes('ツアーをスキップ'));
+    assert.ok(tourStep1Html.includes('id="arrow-backbone"'));
+
+    const tourStep6Html = renderToStaticMarkup(
+      React.createElement(
+        ContentProvider,
+        null,
+        React.createElement(GuidedTourWorkspace, {
+          lang: 'ja',
+          isWideScreen: false,
+          stepIndex: 5,
+          selectedMapUnitId: null,
+          affectedNodes: new Set(),
+          yields,
+          keroEndPoint: defaultKnob.range.default,
+          showQcBranch: true,
+          onToggleQcBranch: () => {},
+          onSelectMapUnitId: () => {},
+          onSelectStep: () => {},
+          onRestart: () => {},
+          onSkip: () => {},
+          onNavigate: () => {},
+        })
+      )
+    );
+    assert.ok(tourStep6Html.includes('イントロツアー完了'));
+    assert.ok(tourStep6Html.includes('製油所の全体図を見てみよう'));
+    assert.ok(tourStep6Html.includes('href="/map/"'));
+    assert.ok(tourStep6Html.includes('最初からやり直す'));
+
+    // 1b. Refinery Map (/map/)
+    const mapJa = renderPage('/map/', 'ja', { selectedMapUnitId: 'cdu' });
+    assert.ok(mapJa.includes('製油所全体図'));
+    assert.ok(mapJa.includes('/route/jet/'));
 
     // 2. Route (/route/jet/)
     const jetJa = renderPage('/route/jet/', 'ja');
@@ -278,10 +362,10 @@ test('characterization: key routes render expected headings, badges, links, and 
     assert.ok(dockedHtml.includes('固定を解除'));
 
     // 8. Process diagram arrows are consistent (markerUnits="userSpaceOnUse", uniform stroke-width="2")
-    assert.ok(homeJa.includes('markerUnits="userSpaceOnUse"'));
-    assert.ok(homeJa.includes('id="arrow-backbone"'));
-    assert.equal(homeJa.includes('markerWidth="4.8"'), false);
-    assert.equal(homeJa.includes('markerWidth="5.5"'), false);
+    assert.ok(mapJa.includes('markerUnits="userSpaceOnUse"'));
+    assert.ok(mapJa.includes('id="arrow-backbone"'));
+    assert.equal(mapJa.includes('markerWidth="4.8"'), false);
+    assert.equal(mapJa.includes('markerWidth="5.5"'), false);
 
     // 9. SettingsModal omits Reduce Motion toggle in both ja and en
     const settingsJa = renderToStaticMarkup(

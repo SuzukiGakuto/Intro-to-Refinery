@@ -103,8 +103,8 @@ export function getPageMetadata(
     case 'home':
       return makeMeta(
         siteTitle,
-        siteDesc,
-        [t.site.subtitle, siteDesc, t.site.footer_disclaimer],
+        t.ui.home.hero_description || siteDesc,
+        [t.ui.home.hero_headline, t.ui.home.hero_description, t.site.footer_disclaimer],
         true
       );
     case 'map':

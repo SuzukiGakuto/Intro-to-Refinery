@@ -184,7 +184,10 @@ export type AnalyticsEventName =
   | 'route_selected'
   | 'crude_changed'
   | 'slider_changed'
-  | 'article_clicked';
+  | 'article_clicked'
+  | 'tour_started'
+  | 'tour_restarted'
+  | 'tour_skipped';
 
 export interface AnalyticsRecord {
   event: AnalyticsEventName;

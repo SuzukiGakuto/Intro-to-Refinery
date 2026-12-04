@@ -1,3 +1,12 @@
+publication:
+  url: https://note.com/oil_kun_eng
+  author:
+    ja: オイルくん
+    en: Oil-kun
+  bio:
+    ja: 現役の石油精製プロセスエンジニア。製油所の現場や装置の仕組み、石油製品ができるまでの流れを、初めての方にもイメージしやすい図解と解説で発信しています。
+    en: Practicing petroleum refining engineer sharing accessible guides on refinery units, process flows, and everyday fuels.
+
 articles:
   - id: a-overview
     title: 現役エンジニアが解説｜原油はどうやってガソリンとペットボトルになるのか

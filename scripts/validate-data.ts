@@ -14,6 +14,7 @@ import type {
   KnobItem,
   NodeItem,
   ProductItem,
+  PublicationInfo,
   QuizItem,
   ReferenceItem,
   RuleItem,
@@ -32,6 +33,7 @@ export interface Dataset {
   knobs: KnobItem[];
   rules: RuleItem[];
   concepts: ConceptItem[];
+  publication?: PublicationInfo;
   articles: ArticleItem[];
   references: ReferenceItem[];
   glossary: GlossaryItem[];
@@ -65,7 +67,9 @@ export function loadDatasetFromDir(dataDir: string): Dataset {
   const knobsDoc = readYamlFile<{ knobs?: KnobItem[] }>(path.join(dataDir, 'knobs.yaml'));
   const rulesDoc = readYamlFile<{ rules?: RuleItem[] }>(path.join(dataDir, 'rules.yaml'));
   const conceptsDoc = readYamlFile<{ concepts?: ConceptItem[] }>(path.join(dataDir, 'concepts.yaml'));
-  const articlesDoc = readYamlFile<{ articles?: ArticleItem[] }>(path.join(dataDir, 'articles.yaml'));
+  const articlesDoc = readYamlFile<{ publication?: PublicationInfo; articles?: ArticleItem[] }>(
+    path.join(dataDir, 'articles.yaml')
+  );
   const referencesDoc = readYamlFile<{ references?: ReferenceItem[] }>(path.join(dataDir, 'references.yaml'));
   const glossaryDoc = readYamlFile<{ glossary?: GlossaryItem[] }>(path.join(dataDir, 'glossary.yaml'));
   const constraintsDoc = readYamlFile<{ constraints?: ConstraintItem[] }>(path.join(dataDir, 'constraints.yaml'));
@@ -99,6 +103,7 @@ export function loadDatasetFromDir(dataDir: string): Dataset {
     knobs: knobsDoc?.knobs ?? [],
     rules: rulesDoc?.rules ?? [],
     concepts: conceptsDoc?.concepts ?? [],
+    publication: articlesDoc?.publication,
     articles: articlesDoc?.articles ?? [],
     references: referencesDoc?.references ?? [],
     glossary: glossaryDoc?.glossary ?? [],
@@ -465,7 +470,10 @@ export function validateDataset(dataset: Dataset): ValidationResult {
     }
   }
 
-  // 9. Articles
+  // 9. Articles & Publication
+  if (dataset.publication?.url && !isSafeExternalUrl(dataset.publication.url)) {
+    errors.push('articles.yaml (publication): "url" must use http/https protocol');
+  }
   for (const article of dataset.articles) {
     if (article.status === 'published') {
       if (!article.url || typeof article.url !== 'string' || article.url.trim() === '') {

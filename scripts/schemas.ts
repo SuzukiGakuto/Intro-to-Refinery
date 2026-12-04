@@ -195,6 +195,12 @@ export const ArticleItemSchema = z.object({
   nodes: z.array(z.string()),
 });
 
+export const PublicationInfoSchema = z.object({
+  url: z.string().min(1),
+  author: LocalizedTextSchema,
+  bio: LocalizedTextSchema,
+});
+
 export const ReferenceItemSchema = z.object({
   id: z.string().min(1),
   type: z.enum(['data', 'course', 'gov', 'standard', 'book']),
@@ -370,6 +376,7 @@ export const DatasetSchema = z.object({
   knobs: z.array(KnobItemSchema),
   rules: z.array(RuleItemSchema),
   concepts: z.array(ConceptItemSchema),
+  publication: PublicationInfoSchema.optional(),
   articles: z.array(ArticleItemSchema),
   references: z.array(ReferenceItemSchema),
   glossary: z.array(GlossaryItemSchema),

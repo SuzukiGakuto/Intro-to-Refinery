@@ -1,4 +1,7 @@
 import type { RoleId } from './data';
+import type { HomeI18nStrings } from './homeI18n';
+
+export type { HomeI18nStrings };
 
 export interface I18nUiStrings {
   toolbar: {
@@ -249,6 +252,7 @@ export interface I18nUiStrings {
     h2s_title: string;
     h2s_sub: string;
   };
+  home: HomeI18nStrings;
 }
 
 export interface I18nStrings {

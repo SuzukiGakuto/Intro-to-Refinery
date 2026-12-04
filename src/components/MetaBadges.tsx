@@ -5,9 +5,12 @@ import type { Lang, VerificationStatus } from '../types/data';
 import type { SpecStatus } from '../utils/model';
 import { isSafeExternalUrl } from '../utils/router';
 
-export function TypicalBadge({ lang }: { lang: Lang }) {
+export function TypicalBadge({ lang, darkSurface = false }: { lang: Lang; darkSurface?: boolean }) {
+  const cls = darkSurface
+    ? 'border-slate-700 bg-slate-900 text-slate-200'
+    : 'border-slate-300 bg-slate-100 text-slate-800 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200';
   return (
-    <span className="inline-flex items-center border border-slate-300 bg-slate-100 px-2.5 py-1 text-xs font-medium text-slate-800 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200">
+    <span className={`inline-flex items-center border px-2.5 py-1 text-xs font-medium ${cls}`}>
       {i18nByLang[lang].site.typical_badge}
     </span>
   );

@@ -72,6 +72,9 @@ export function ExplanationPanelContent({
     }
   }
 
+  const isHomeEmpty = route.kind === 'home';
+  const h = t.ui.home;
+
   return (
     <div className="space-y-5 text-sm">
       <div>
@@ -79,8 +82,20 @@ export function ExplanationPanelContent({
           {t.layout.panel_heading}
         </h3>
         <p className="mt-2 leading-relaxed text-slate-600 dark:text-slate-300">
-          {p.empty_intro}
+          {isHomeEmpty ? h.entry_lead : p.empty_intro}
         </p>
+        {isHomeEmpty && (
+          <a
+            href="/map/"
+            onClick={(e) => {
+              e.preventDefault();
+              onNavigate('/map/');
+            }}
+            className="mt-2 inline-flex min-h-[36px] items-center text-xs font-semibold text-sky-700 hover:underline dark:text-sky-400"
+          >
+            {h.cta_open_map} →
+          </a>
+        )}
       </div>
 
       <div className="space-y-2 border-t border-slate-200 pt-4 dark:border-slate-800">

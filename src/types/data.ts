@@ -203,6 +203,12 @@ export interface ArticleItem {
   nodes: string[];
 }
 
+export interface PublicationInfo {
+  url: string;
+  author: LocalizedText;
+  bio: LocalizedText;
+}
+
 export interface ReferenceItem {
   id: string;
   type: 'data' | 'course' | 'gov' | 'standard' | 'book';

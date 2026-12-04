@@ -33,6 +33,7 @@ import type {
   LocalizedText,
   NodeItem,
   ProductItem,
+  PublicationInfo,
   QuizItem,
   ReferenceItem,
   RuleItem,
@@ -53,7 +54,29 @@ export const crudes: CrudeItem[] = [
 export const knobs = (knobsRaw as unknown as { knobs: KnobItem[] }).knobs;
 export const rules = (rulesRaw as unknown as { rules: RuleItem[] }).rules;
 export const concepts = (conceptsRaw as unknown as { concepts: ConceptItem[] }).concepts;
-export const articles = (articlesRaw as unknown as { articles: ArticleItem[] }).articles;
+const parsedArticlesDoc = articlesRaw as unknown as {
+  publication?: PublicationInfo;
+  articles: ArticleItem[];
+};
+export const articles = parsedArticlesDoc.articles;
+
+function derivePublicationUrl(items: ArticleItem[]): string {
+  const firstPublished = items.find((a) => a.status === 'published' && a.url);
+  if (!firstPublished?.url) return '';
+  try {
+    const parsed = new URL(firstPublished.url);
+    const authorSlug = parsed.pathname.split('/').filter(Boolean)[0];
+    return authorSlug ? `${parsed.origin}/${authorSlug}` : parsed.origin;
+  } catch {
+    return '';
+  }
+}
+
+export const publication: PublicationInfo = parsedArticlesDoc.publication ?? {
+  url: derivePublicationUrl(articles),
+  author: { ja: 'Oil-kun', en: 'Oil-kun' },
+  bio: { ja: '', en: '' },
+};
 export const references = (referencesRaw as unknown as { references: ReferenceItem[] }).references;
 export const glossary = (glossaryRaw as unknown as { glossary: GlossaryItem[] }).glossary;
 export const constraints = (constraintsRaw as unknown as { constraints: ConstraintItem[] }).constraints;

@@ -329,3 +329,119 @@ ui:
     clean_oil_sub: To Blending / Drying
     h2s_title: H2S Gas → To SRU
     h2s_sub: Recovered as solid sulfur
+  home:
+    hero_eyebrow: REFINERY LEARNING ATLAS · PHASE 1 GUIDE
+    hero_headline: How Does Crude Oil Become Gasoline and Jet Fuel?
+    hero_description: Explore how a refinery turns raw crude into everyday fuels—from the plant-wide flow to individual units and blending.
+    cta_start_tour: Explore the Refinery in 3 Minutes
+    cta_resume_tour: Resume Guided Tour
+    cta_restart_tour: Restart Guided Tour
+    cta_open_map: View Full Refinery Map
+    plate_title: Refinery Process Backbone (4 Core Stages)
+    plate_caption: Continuous flow converting a single crude feed into multiple specification fuels and feedstocks
+    stage_receive: 1. Receiving & Desalting
+    stage_separate: 2. Boiling-Range Separation
+    stage_upgrade: 3. Treating & Conversion
+    stage_blend: 4. Blending & Release
+    cut_strip_label: Boiling Range (Light ← → Heavy)
+    entry_heading: Four Ways to Start Learning
+    entry_lead: Start from everyday petroleum products, individual refining units, the whole plant flow, or core engineering principles.
+    entry_a_num: '01'
+    entry_a_title: A. Learn by Product
+    entry_a_desc: Trace how everyday products like gasoline, jet fuel, kerosene, and diesel travel step by step through the refinery.
+    entry_a_all_link: Browse all 7 product routes
+    entry_b_num: '02'
+    entry_b_title: B. Learn by Equipment
+    entry_b_desc: Inspect major refinery units—CDU, VDU, hydrotreaters, and crackers—to see why each exists and what engineers control.
+    entry_b_all_link: Explore all units on the map
+    entry_c_num: '03'
+    entry_c_title: C. See the Whole Refinery
+    entry_c_desc: Open the plant-wide L1 process flow, step back to the L0 petroleum value chain, or compare yields across crude types.
+    entry_c_cta_map: Refinery Map (L1)
+    entry_c_cta_chain: Value Chain (L0)
+    entry_c_cta_crude: Crude Compare & Yields
+    entry_d_num: '04'
+    entry_d_title: D. Concepts & Terminology
+    entry_d_desc: Build intuition on distillation, flashing, cut points, reflux, crude assays, and hydrotreating without heavy math.
+    entry_d_glossary_link: Open glossary & cross-search
+    tag_principle: Principle
+    tag_inside: Inside View
+    tag_crude: Crude Compare
+    tag_glossary: Glossary
+    term_crude_assay_title: Crude Assay
+    term_crude_assay_desc: Data comparing crude density (API), sulfur content, and distillation yield curves
+    term_cut_point_title: Cut Point
+    term_cut_point_desc: Boiling temperature boundary separating naphtha, kerosene, and diesel draws
+    term_reflux_title: Reflux
+    term_reflux_desc: Returning cooled overhead liquid down the column to sharpen boiling-cut separation
+    author_heading: About This Project & Author
+    author_role: Petroleum Refining Engineer · Educational Project
+    author_project_note: This interactive learning platform helps newcomers visualize how oil refineries and petroleum supply chains operate, pairing interactive schematics with accessible engineering writing.
+    author_read_note: Read articles on note
+    author_articles_link: Browse articles & sources
+    footer_nav_heading: Learning Sections
+    footer_note_label: note Publication
+    tour_badge: 3-Minute Guided Tour
+    tour_duration: ~3 min read
+    tour_step_counter_tpl: 'Step {step} of {total}'
+    tour_progress_aria: Guided tour progress
+    tour_prev: Previous
+    tour_next: Next
+    tour_finish: View Completion
+    tour_skip: Skip tour
+    tour_restart: Restart tour
+    tour_close_complete: Close tour
+    tour_completed_badge: Intro Tour Completed
+    tour_completed_title: You Have Explored the Core Refinery Flow
+    tour_completed_body: Now that you know how crude moves through receiving, distillation, treating/conversion, and blending, explore the interactive refinery map or follow a specific fuel route.
+    tour_cta_map: Explore the Refinery Map
+    tour_cta_jet: Follow Jet Fuel Route
+    tour_mobile_flow_label: Key units in this step
+    tour_map_label: Where this happens on the Refinery Map
+    tour_map_click_hint: Click any highlighted unit to inspect its role in the Guide Panel.
+    tour_announced_step_tpl: 'Step {step} of {total}: {headline}'
+    tour_announced_complete: Reached the final step—introductory refinery tour completed.
+    tour_announced_skipped: Guided tour closed. Returned to the homepage overview.
+    tour_key_point_label: Key Takeaway
+    step_1_nav: 1. Refinery Overview
+    step_1_headline: A refinery transforms raw crude oil into everyday petroleum products
+    step_1_body: Crude oil pumped from underground is a complex mixture of hundreds of hydrocarbons ranging from light gases to heavy tar-like residue. Because raw crude cannot power cars or aircraft directly, a refinery separates, purifies, converts, and blends it into safe, useful products.
+    step_1_p1: Crude oil is not a single uniform liquid—it is a blend of light to very heavy molecules.
+    step_1_p2: Refineries work through four coordinated stages—Separation, Treating, Conversion, and Blending.
+    step_1_p3: In this 6-step tour, you will follow crude oil from arrival all the way to finished fuels.
+    step_1_takeaway: A refinery turns one complex dark feed into dozens of tightly specified fuels and feedstocks.
+    step_2_nav: 2. Crude Arrival
+    step_2_headline: Crude oil arrives at the refinery and is washed before heating
+    step_2_body: Crude delivered by tanker or pipeline does not enter the distillation column immediately. It first passes through storage and preparation so water, sediment, and corrosive salts do not damage downstream equipment.
+    step_2_p1: Crude Tank—buffers incoming shipments and lets settled water and solids separate out.
+    step_2_p2: Desalter—uses wash water and an electrostatic field to strip out salts that would form corrosive acids when heated.
+    step_2_p3: Preheat Exchangers—warm the cleaned crude using heat recovered from hot unit streams before distillation.
+    step_2_takeaway: Washing out water and salts upfront protects the entire refinery from corrosion and fouling.
+    step_3_nav: 3. Separation (CDU)
+    step_3_headline: Heating and boiling-point separation inside the Crude Distillation Unit
+    step_3_body: Heated near 350°C in a fired heater, crude enters the Crude Distillation Unit (CDU). Because the tower is cooler toward the top and hotter at the bottom, lighter fractions rise higher while heavier oils condense lower—splitting crude by boiling range.
+    step_3_p1: Overhead gas & naphtha leave near the top for LPG, gasoline, or petrochemical use.
+    step_3_p2: Middle cuts (kerosene/jet and diesel fractions) are drawn from the middle sections of the tower.
+    step_3_p3: Unvaporized heavy bottoms leave as atmospheric residue for further processing.
+    step_3_takeaway: Straight-run fractions leaving the CDU still contain sulfur or lack final performance—they are not finished fuels yet.
+    step_4_nav: 4. Treating & Conversion
+    step_4_headline: Treating impurities and converting heavy streams into lighter fuels
+    step_4_body: Intermediate streams from the CDU go to downstream units tailored to each boiling range. Rather than memorizing chemistry, remember two goals—polishing away impurities and transforming heavy low-value oil into lighter fuels.
+    step_4_p1: Vacuum Distillation (VDU)—lowers pressure so heavy atmospheric residue boils at safer temperatures without scorching.
+    step_4_p2: Hydrotreating (HDT)—uses hydrogen and catalysts to strip out sulfur and protect engines and downstream catalysts.
+    step_4_p3: Conversion (FCC / Reformer)—cracks large molecules into gasoline or upgrades naphtha octane.
+    step_4_takeaway: Distillation alone rarely matches market demand; treating and conversion reshape both quality and product mix.
+    step_5_nav: 5. Blending & Release
+    step_5_headline: Blending treated intermediate streams into finished specification products
+    step_5_body: Streams leaving hydrotreaters and conversion units are intermediate blendstocks—not final products on their own. Blending combines multiple components and precision additives so every batch passes strict lab certification.
+    step_5_p1: Intermediate stream—a purified refinery component that still needs other components to meet every spec simultaneously.
+    step_5_p2: Blending & Additives—balances octane, freeze point, flash point, and conductivity to target grades.
+    step_5_p3: QC Release & Loading—only certified tanks are released to marine berths, trucks, or pipelines.
+    step_5_takeaway: Distinguishing intermediate blendstocks from certified finished products makes refinery diagrams easy to read.
+    step_6_nav: 6. Explore Map
+    step_6_headline: Explore the interactive Refinery Map on your own
+    step_6_body: You have completed the 3-minute tour covering receiving, CDU separation, treating/conversion, and finished blending. Now use the interactive map and product routes to inspect any unit in detail.
+    step_6_p1: Refinery Map (L1)—click any unit symbol to inspect why it is needed, control points, and common troubles.
+    step_6_p2: Product Routes—follow gasoline, jet fuel, kerosene, or diesel step by step across the schematic.
+    step_6_p3: Crude Compare & CDU Inside—adjust crude types and cut points to see how yields shift.
+    step_6_takeaway: Select the button below to open the full interactive Refinery Map and start exploring.
