@@ -17,19 +17,23 @@ test('characterization: key routes render expected headings, badges, links, and 
     const [
       { ContentProvider },
       { Header },
+      { MobileNavMenu },
       { CanvasStage },
       { Footer },
       { ExplanationPanel },
       { MobileBottomSheet },
+      { SettingsModal },
       { calculateFractionYields },
       dataMod,
     ] = await Promise.all([
       vite.ssrLoadModule('/src/context/ContentContext.tsx'),
       vite.ssrLoadModule('/src/components/Header.tsx'),
+      vite.ssrLoadModule('/src/components/MobileNavMenu.tsx'),
       vite.ssrLoadModule('/src/components/CanvasStage.tsx'),
       vite.ssrLoadModule('/src/components/Footer.tsx'),
       vite.ssrLoadModule('/src/components/ExplanationPanel.tsx'),
       vite.ssrLoadModule('/src/components/MobileBottomSheet.tsx'),
+      vite.ssrLoadModule('/src/components/SettingsModal.tsx'),
       vite.ssrLoadModule('/src/utils/model.ts'),
       vite.ssrLoadModule('/src/data/index.ts'),
     ]);
@@ -96,7 +100,6 @@ test('characterization: key routes render expected headings, badges, links, and 
             onSelectMapUnitId: () => {},
             selectedChainNodeId,
             onOpenInspector: () => {},
-            reduceMotion: false,
             showQcBranch: true,
             onToggleQcBranch: () => {},
             onNavigate: () => {},
@@ -110,6 +113,7 @@ test('characterization: key routes render expected headings, badges, links, and 
           React.createElement(MobileBottomSheet, {
             route,
             ctx,
+            onOpenSettings: () => {},
           }),
           React.createElement(Footer, {
             lang,
@@ -153,22 +157,193 @@ test('characterization: key routes render expected headings, badges, links, and 
     const chainJa = renderPage('/chain/', 'ja', { search: '?node=up-explore' });
     assert.ok(chainJa.includes('探鉱・開発'));
 
-    // 5. Crude Compare (/crude/)
+    // 5. Crude Compare (/crude/) — no longer embeds Constraints/Economics/Scenarios
     const crudeJa = renderPage('/crude/', 'ja');
     assert.ok(crudeJa.includes('WTI Light'));
     assert.ok(crudeJa.includes('Arabian Heavy'));
     assert.ok(crudeJa.includes('出典未確認'));
+    assert.ok(crudeJa.includes('data-testid="yield-sankey-svg"'));
+    assert.equal(crudeJa.includes('min-w-[660px]'), false);
+    assert.equal(crudeJa.includes('制約スイッチ (F-09)'), false);
+    assert.equal(crudeJa.includes('経済性タイル (F-10)'), false);
+    assert.equal(crudeJa.includes('ニュースシナリオ (F-13)'), false);
 
     const crudeEn = renderPage('/crude/', 'en');
     assert.ok(crudeEn.includes('Source Unverified'));
+    assert.equal(crudeEn.includes('Constraints (F-09)'), false);
 
-    // 6. Articles (/articles/) & Glossary (/glossary/)
+    // 5b. Dedicated Constraints, Economics & Scenarios (/scenarios/)
+    const scenariosJa = renderPage('/scenarios/', 'ja');
+    assert.ok(scenariosJa.includes('制約・経済・シナリオ'));
+    assert.ok(scenariosJa.includes('制約スイッチ (F-09)'));
+    assert.ok(scenariosJa.includes('経済性タイル (F-10)'));
+    assert.ok(scenariosJa.includes('ニュースシナリオ (F-13)'));
+    assert.ok(scenariosJa.includes('id="econ-spread-slider"'));
+    assert.ok(scenariosJa.includes('href="/scenarios/"'));
+
+    const scenariosEn = renderPage('/scenarios/', 'en');
+    assert.ok(scenariosEn.includes('Constraints &amp; Scenarios'));
+    assert.ok(scenariosEn.includes('Constraints (F-09)'));
+    assert.ok(scenariosEn.includes('Economics (F-10)'));
+    assert.ok(scenariosEn.includes('Scenarios (F-13)'));
+
+    // 6. Articles (/articles/), Glossary (/glossary/), & About (/about/)
     const articlesJa = renderPage('/articles/', 'ja');
     assert.ok(articlesJa.includes('noteで読む'));
+    assert.ok(!articlesJa.includes('準備中（Day 4）'));
+    assert.ok(!articlesJa.includes('準備中（Day 5）'));
+    assert.ok(articlesJa.includes('準備中（Day 6）'));
     assert.ok(articlesJa.includes('references.yaml'));
 
     const glossaryJa = renderPage('/glossary/', 'ja');
     assert.ok(glossaryJa.includes('用語集'));
+
+    const aboutJa = renderPage('/about/', 'ja');
+    assert.ok(aboutJa.includes('このサイトの使い方と限界'));
+    assert.ok(aboutJa.includes('refinery-edu-prefs-v1'));
+    assert.ok(aboutJa.includes('出典未確認'));
+
+    const aboutEn = renderPage('/about/', 'en');
+    assert.ok(aboutEn.includes('How to Use This Site &amp; Its Limitations'));
+    assert.ok(aboutEn.includes('refinery-edu-prefs-v1'));
+
+    // 7. Guide Panel docked vs overlay mode & panel width clamping
+    const appStateMod = await vite.ssrLoadModule('/src/utils/appState.ts');
+    assert.equal(appStateMod.clampPanelWidth(200), appStateMod.MIN_PANEL_WIDTH);
+    assert.equal(appStateMod.clampPanelWidth(900), appStateMod.MAX_PANEL_WIDTH);
+    assert.equal(appStateMod.clampPanelWidth(600, 900), 460);
+    assert.equal(appStateMod.clampPanelWidth(Number.NaN), appStateMod.DEFAULT_PANEL_WIDTH);
+
+    const ctxDockTest = {
+      lang: 'ja' as const,
+      engineerMode: false,
+      selectedCrude: defaultCrude,
+      keroEndPoint: defaultKnob.range.default,
+      selectedMapUnitId: 'cdu',
+      routeStepIndex: 0,
+      onChangeRouteStep: () => {},
+      onNavigate: () => {},
+    };
+
+    const overlayHtml = renderToStaticMarkup(
+      React.createElement(
+        ContentProvider,
+        null,
+        React.createElement(ExplanationPanel, {
+          open: true,
+          onClose: () => {},
+          route: parseRoute('/map/'),
+          ctx: ctxDockTest,
+          docked: false,
+          onToggleDocked: () => {},
+        })
+      )
+    );
+    assert.ok(overlayHtml.includes('data-panel-mode="overlay"'));
+    assert.ok(overlayHtml.includes('aria-modal="true"'));
+    assert.ok(overlayHtml.includes('bg-slate-950/35'));
+    assert.ok(overlayHtml.includes('右側に固定'));
+
+    const dockedHtml = renderToStaticMarkup(
+      React.createElement(
+        ContentProvider,
+        null,
+        React.createElement(ExplanationPanel, {
+          open: true,
+          onClose: () => {},
+          route: parseRoute('/map/'),
+          ctx: ctxDockTest,
+          docked: true,
+          onToggleDocked: () => {},
+          widthPx: 460,
+          onChangeWidth: () => {},
+        })
+      )
+    );
+    assert.ok(dockedHtml.includes('data-panel-mode="docked"'));
+    assert.equal(dockedHtml.includes('aria-modal="true"'), false);
+    assert.equal(dockedHtml.includes('bg-slate-950/35'), false);
+    assert.ok(dockedHtml.includes('role="separator"'));
+    assert.ok(dockedHtml.includes('aria-valuenow="460"'));
+    assert.ok(dockedHtml.includes('固定を解除'));
+
+    // 8. Process diagram arrows are consistent (markerUnits="userSpaceOnUse", uniform stroke-width="2")
+    assert.ok(homeJa.includes('markerUnits="userSpaceOnUse"'));
+    assert.ok(homeJa.includes('id="arrow-backbone"'));
+    assert.equal(homeJa.includes('markerWidth="4.8"'), false);
+    assert.equal(homeJa.includes('markerWidth="5.5"'), false);
+
+    // 9. SettingsModal omits Reduce Motion toggle in both ja and en
+    const settingsJa = renderToStaticMarkup(
+      React.createElement(SettingsModal, {
+        open: true,
+        lang: 'ja',
+        onChangeLang: () => {},
+        engineerMode: false,
+        onToggleEngineerMode: () => {},
+        prefs: { largeText: false, darkMode: false },
+        onChange: () => {},
+        onClose: () => {},
+      })
+    );
+    assert.equal(settingsJa.includes('動きを減らす'), false);
+
+    const settingsEn = renderToStaticMarkup(
+      React.createElement(SettingsModal, {
+        open: true,
+        lang: 'en',
+        onChangeLang: () => {},
+        engineerMode: false,
+        onToggleEngineerMode: () => {},
+        prefs: { largeText: false, darkMode: false },
+        onChange: () => {},
+        onClose: () => {},
+      })
+    );
+    assert.equal(settingsEn.includes('Reduce Motion'), false);
+
+    // 10. Smartphone navigation: Header has hamburger toggle, MobileBottomSheet has Guide Panel + Display Settings without study menu tab, MobileNavMenu renders study links
+    assert.ok(homeJa.includes('aria-controls="mobile-nav-drawer"'));
+    assert.ok(homeJa.includes('メニューを開く'));
+    assert.equal(homeJa.includes('メニュー・製品'), false);
+    assert.equal(homeEn.includes('Menu &amp; Products'), false);
+
+    const mobileSheetJa = renderToStaticMarkup(
+      React.createElement(
+        ContentProvider,
+        null,
+        React.createElement(MobileBottomSheet, {
+          route: parseRoute('/chain/'),
+          ctx: ctxDockTest,
+          onOpenSettings: () => {},
+        })
+      )
+    );
+    assert.ok(mobileSheetJa.includes('解説パネル'));
+    assert.ok(mobileSheetJa.includes('aria-label="表示設定"'));
+    assert.equal(mobileSheetJa.includes('/chain/'), false);
+
+    const mobileDrawerJa = renderToStaticMarkup(
+      React.createElement(
+        ContentProvider,
+        null,
+        React.createElement(MobileNavMenu, {
+          open: true,
+          lang: 'ja',
+          currentPath: '/chain/',
+          route: parseRoute('/chain/'),
+          onNavigate: () => {},
+          onClose: () => {},
+        })
+      )
+    );
+    assert.ok(mobileDrawerJa.includes('id="mobile-nav-drawer"'));
+    assert.ok(mobileDrawerJa.includes('学習メニュー'));
+    assert.ok(mobileDrawerJa.includes('/chain/'));
+    assert.ok(mobileDrawerJa.includes('/crude/'));
+    assert.ok(mobileDrawerJa.includes('/scenarios/'));
+    assert.ok(mobileDrawerJa.includes('aria-current="page"'));
+    assert.ok(mobileDrawerJa.includes('/route/jet/'));
   } finally {
     await vite.close();
   }

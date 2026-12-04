@@ -6,11 +6,13 @@ import type { RouteMatch } from '../utils/router';
 import { CrudeCompareView } from './CrudeCompareView';
 import { SimulationToolbar } from './SimulationToolbar';
 import { ValueChainView } from './ValueChainView';
+import { AboutView } from './views/AboutView';
 import { ArticlesView } from './views/ArticlesView';
 import { ConceptDetailView } from './views/ConceptDetailView';
 import { GlossaryView } from './views/GlossaryView';
 import { HomeView, MapView } from './views/HomeAndMapViews';
 import { ProductRouteView } from './views/ProductRouteView';
+import { ScenariosView } from './views/ScenariosView';
 import { UnitDetailView, UnitInsideView } from './views/UnitViews';
 import { MissingDataCard, useIsWideScreen } from './views/viewShared';
 
@@ -37,7 +39,6 @@ interface CanvasStageProps {
   onSelectMapUnitId: (unitId: string) => void;
   selectedChainNodeId?: string | null;
   onOpenInspector: () => void;
-  reduceMotion: boolean;
   showQcBranch: boolean;
   onToggleQcBranch: () => void;
   onNavigate: (path: string) => void;
@@ -66,7 +67,6 @@ export function CanvasStage({
   onSelectMapUnitId,
   selectedChainNodeId,
   onOpenInspector,
-  reduceMotion,
   showQcBranch,
   onToggleQcBranch,
   onNavigate,
@@ -103,7 +103,6 @@ export function CanvasStage({
         affectedNodes={affectedNodes}
         yields={yields}
         keroEndPoint={keroEndPoint}
-        reduceMotion={reduceMotion}
         showQcBranch={showQcBranch}
         onToggleQcBranch={onToggleQcBranch}
         onSelectMapUnitId={onSelectMapUnitId}
@@ -124,7 +123,6 @@ export function CanvasStage({
         affectedNodes={affectedNodes}
         yields={yields}
         keroEndPoint={keroEndPoint}
-        reduceMotion={reduceMotion}
         showQcBranch={showQcBranch}
         onToggleQcBranch={onToggleQcBranch}
         onSelectMapUnitId={onSelectMapUnitId}
@@ -159,7 +157,6 @@ export function CanvasStage({
         activeScenario={activeScenario}
         yields={yields}
         keroEndPoint={keroEndPoint}
-        reduceMotion={reduceMotion}
         showQcBranch={showQcBranch}
         onToggleQcBranch={onToggleQcBranch}
         onOpenInspector={onOpenInspector}
@@ -177,7 +174,6 @@ export function CanvasStage({
         affectedNodes={affectedNodes}
         yields={yields}
         keroEndPoint={keroEndPoint}
-        reduceMotion={reduceMotion}
         showQcBranch={showQcBranch}
         onToggleQcBranch={onToggleQcBranch}
         onOpenInspector={onOpenInspector}
@@ -195,7 +191,6 @@ export function CanvasStage({
         keroEndPoint={keroEndPoint}
         onChangeKeroEndPoint={onChangeKeroEndPoint}
         yields={yields}
-        reduceMotion={reduceMotion}
         showQcBranch={showQcBranch}
         onOpenInspector={onOpenInspector}
         onNavigate={onNavigate}
@@ -219,7 +214,6 @@ export function CanvasStage({
         lang={lang}
         selectedCrude={selectedCrude}
         keroEndPoint={keroEndPoint}
-        reduceMotion={reduceMotion}
         onSelectCrude={onSelectCrude}
         onNavigate={onNavigate}
         simulationToolbar={
@@ -233,14 +227,24 @@ export function CanvasStage({
             keroEndPoint={keroEndPoint}
             onChangeKeroEndPoint={onChangeKeroEndPoint}
             yields={yields}
-            activeConstraints={activeConstraints}
-            onToggleConstraint={onToggleConstraint}
-            econSpread={econSpread}
-            onChangeEconSpread={onChangeEconSpread}
-            activeScenarioId={activeScenarioId}
-            onSelectScenario={onSelectScenario}
           />
         }
+      />
+    );
+  }
+
+  if (route.kind === 'scenarios') {
+    return (
+      <ScenariosView
+        lang={lang}
+        activeConstraints={activeConstraints}
+        onToggleConstraint={onToggleConstraint}
+        econSpread={econSpread}
+        onChangeEconSpread={onChangeEconSpread}
+        activeScenarioId={activeScenarioId}
+        onSelectScenario={onSelectScenario}
+        affectedNodes={affectedNodes}
+        onNavigate={onNavigate}
       />
     );
   }
@@ -258,6 +262,10 @@ export function CanvasStage({
         onNavigate={onNavigate}
       />
     );
+  }
+
+  if (route.kind === 'about') {
+    return <AboutView lang={lang} onNavigate={onNavigate} />;
   }
 
   return <MissingDataCard lang={lang} onNavigate={onNavigate} />;

@@ -1,13 +1,8 @@
-import { useState } from 'react';
 import { Languages, Wrench } from 'lucide-react';
 import { crudes, i18nByLang, knobs, pickText, rules } from '../data';
 import type { CrudeItem, Lang } from '../types/data';
 import { evaluateHydrotreatingLoad, type FractionYieldResult } from '../utils/model';
 import { SourceButton, TierBadge, UnverifiedSourceBadge } from './MetaBadges';
-import {
-  ConstraintEconomicsDrawer,
-  type ExtraToolbarPanel,
-} from './toolbar/ConstraintEconomicsDrawer';
 import { YieldBreakdownPanel } from './toolbar/YieldBreakdownPanel';
 
 interface SimulationToolbarProps {
@@ -20,12 +15,6 @@ interface SimulationToolbarProps {
   keroEndPoint: number;
   onChangeKeroEndPoint: (val: number) => void;
   yields: FractionYieldResult;
-  activeConstraints: string[];
-  onToggleConstraint: (id: string) => void;
-  econSpread: number;
-  onChangeEconSpread: (val: number) => void;
-  activeScenarioId: string | null;
-  onSelectScenario: (id: string | null) => void;
 }
 
 export function SimulationToolbar({
@@ -38,14 +27,7 @@ export function SimulationToolbar({
   keroEndPoint,
   onChangeKeroEndPoint,
   yields,
-  activeConstraints,
-  onToggleConstraint,
-  econSpread,
-  onChangeEconSpread,
-  activeScenarioId,
-  onSelectScenario,
 }: SimulationToolbarProps) {
-  const [extraPanel, setExtraPanel] = useState<ExtraToolbarPanel>('none');
   const t = i18nByLang[lang];
   const tb = t.ui.toolbar;
   const knob = knobs[0];
@@ -112,12 +94,27 @@ export function SimulationToolbar({
             role="radiogroup"
             aria-label={tb.select_crude_aria}
             className="grid grid-cols-2 gap-1.5"
+            onKeyDown={(e) => {
+              if (!['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown'].includes(e.key)) return;
+              e.preventDefault();
+              const idx = crudes.findIndex((c) => c.id === selectedCrude.id);
+              const delta = e.key === 'ArrowRight' || e.key === 'ArrowDown' ? 1 : -1;
+              const nextIdx = (idx + delta + crudes.length) % crudes.length;
+              const nextCrude = crudes[nextIdx];
+              if (!nextCrude) return;
+              onSelectCrude(nextCrude.id);
+              const btn = e.currentTarget.querySelector<HTMLButtonElement>(
+                `[data-crude-id="${nextCrude.id}"]`
+              );
+              btn?.focus();
+            }}
           >
             {crudes.map((crude) => {
               const active = crude.id === selectedCrude.id;
               return (
                 <button
                   key={crude.id}
+                  data-crude-id={crude.id}
                   type="button"
                   role="radio"
                   aria-checked={active}
@@ -176,18 +173,6 @@ export function SimulationToolbar({
           yields={yields}
         />
       </div>
-
-      <ConstraintEconomicsDrawer
-        lang={lang}
-        extraPanel={extraPanel}
-        onChangeExtraPanel={setExtraPanel}
-        activeConstraints={activeConstraints}
-        onToggleConstraint={onToggleConstraint}
-        econSpread={econSpread}
-        onChangeEconSpread={onChangeEconSpread}
-        activeScenarioId={activeScenarioId}
-        onSelectScenario={onSelectScenario}
-      />
     </section>
   );
 }

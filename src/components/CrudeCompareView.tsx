@@ -10,7 +10,6 @@ interface CrudeCompareViewProps {
   lang: Lang;
   selectedCrude: CrudeItem;
   keroEndPoint: number;
-  reduceMotion: boolean;
   onSelectCrude: (id: string) => void;
   onNavigate: (path: string) => void;
   simulationToolbar?: ReactNode;
@@ -20,7 +19,6 @@ export function CrudeCompareView({
   lang,
   selectedCrude,
   keroEndPoint,
-  reduceMotion,
   onSelectCrude,
   onNavigate,
   simulationToolbar,
@@ -52,8 +50,8 @@ export function CrudeCompareView({
         </h1>
         <p className="mt-1 text-sm text-slate-600 dark:text-slate-400">
           {ja
-            ? `4油種の性状や灯油終点カット（現在 ${keroEndPoint}℃）、制約・経済性・ニュースシナリオを切り替えて留分別歩留まり（質量％）を比較できます。`
-            : `Switch among 4 benchmark crudes, adjust the ${keroEndPoint}°C cut point, and explore constraints, economics, and scenarios alongside distillation yields (wt%).`}
+            ? `4油種の性状や灯油終点カット（現在 ${keroEndPoint}℃）を切り替えて、留分別歩留まり（質量％）やサンキー図を比較できます。`
+            : `Switch among 4 benchmark crudes and adjust the ${keroEndPoint}°C cut point to compare distillation fraction yields (wt%) and the yield Sankey diagram.`}
         </p>
       </div>
 
@@ -66,7 +64,6 @@ export function CrudeCompareView({
         selectedCrude={selectedCrude}
         keroEndPoint={keroEndPoint}
         yields={yieldsA}
-        reduceMotion={reduceMotion}
         onNavigate={onNavigate}
       />
 

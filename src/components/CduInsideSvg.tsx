@@ -12,7 +12,6 @@ interface CduInsideSvgProps {
   keroEndPoint: number;
   onChangeKeroEndPoint: (val: number) => void;
   yields: FractionYieldResult;
-  reduceMotion: boolean;
   onNavigate: (path: string) => void;
 }
 
@@ -22,7 +21,6 @@ export function CduInsideSvg({
   keroEndPoint,
   onChangeKeroEndPoint,
   yields,
-  reduceMotion,
   onNavigate,
 }: CduInsideSvgProps) {
   const c = i18nByLang[lang].ui.cdu;
@@ -40,7 +38,7 @@ export function CduInsideSvg({
         yields={yields}
       />
 
-      {/* Main L2 CDU Internal Tower Schematic with Animated Vapor / Liquid / Side-Draw */}
+      {/* Main L2 CDU Internal Tower Schematic */}
       <div className="overflow-x-auto rounded-xl border border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-slate-900">
         <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
           <h2 className="text-sm font-bold text-slate-900 dark:text-slate-100">
@@ -73,10 +71,11 @@ export function CduInsideSvg({
             <marker
               id="cdu-arrow"
               viewBox="0 0 10 10"
-              refX="8"
+              refX="8.5"
               refY="5"
-              markerWidth="6"
-              markerHeight="6"
+              markerUnits="userSpaceOnUse"
+              markerWidth="9"
+              markerHeight="9"
               orient="auto-start-reverse"
             >
               <path d="M 0 1 L 10 5 L 0 9 z" fill="#0369a1" />
@@ -84,10 +83,11 @@ export function CduInsideSvg({
             <marker
               id="cdu-arrow-teal"
               viewBox="0 0 10 10"
-              refX="8"
+              refX="8.5"
               refY="5"
-              markerWidth="6"
-              markerHeight="6"
+              markerUnits="userSpaceOnUse"
+              markerWidth="9"
+              markerHeight="9"
               orient="auto-start-reverse"
             >
               <path d="M 0 1 L 10 5 L 0 9 z" fill="#0f766e" />
@@ -95,10 +95,11 @@ export function CduInsideSvg({
             <marker
               id="cdu-arrow-amber"
               viewBox="0 0 10 10"
-              refX="8"
+              refX="8.5"
               refY="5"
-              markerWidth="6"
-              markerHeight="6"
+              markerUnits="userSpaceOnUse"
+              markerWidth="9"
+              markerHeight="9"
               orient="auto-start-reverse"
             >
               <path d="M 0 1 L 10 5 L 0 9 z" fill="#b45309" />
@@ -114,7 +115,6 @@ export function CduInsideSvg({
             lang={lang}
             cutGeo={cutGeo}
             yields={yields}
-            reduceMotion={reduceMotion}
             onNavigate={onNavigate}
           />
         </svg>

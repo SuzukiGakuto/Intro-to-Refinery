@@ -1,11 +1,11 @@
-import { useEffect, useRef } from 'react';
+import { useRef } from 'react';
 import { X } from 'lucide-react';
 import { i18nByLang } from '../data';
 import type { Lang } from '../types/data';
+import { useDialogFocusTrap } from '../utils/dialogFocus';
 
 export interface AccessibilityPrefs {
   largeText: boolean;
-  reduceMotion: boolean;
   darkMode: boolean;
 }
 
@@ -30,22 +30,12 @@ export function SettingsModal({
   onChange,
   onClose,
 }: SettingsModalProps) {
+  const dialogRef = useRef<HTMLDivElement>(null);
   const closeBtnRef = useRef<HTMLButtonElement>(null);
   const ja = lang === 'ja';
   const t = i18nByLang[lang];
 
-  useEffect(() => {
-    if (!open) return;
-    closeBtnRef.current?.focus();
-
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') {
-        onClose();
-      }
-    };
-    window.addEventListener('keydown', handleKeyDown);
-    return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [open, onClose]);
+  useDialogFocusTrap(open, dialogRef, closeBtnRef, onClose);
 
   if (!open) return null;
 
@@ -58,6 +48,7 @@ export function SettingsModal({
       }}
     >
       <div
+        ref={dialogRef}
         role="dialog"
         aria-modal="true"
         aria-labelledby="settings-dialog-title"
@@ -149,24 +140,6 @@ export function SettingsModal({
               type="checkbox"
               checked={prefs.largeText}
               onChange={(e) => onChange({ ...prefs, largeText: e.target.checked })}
-              className="h-5 w-5 accent-sky-700"
-            />
-          </label>
-
-          {/* Reduce motion (F-17) */}
-          <label className="flex min-h-[44px] cursor-pointer items-center justify-between gap-4 rounded-lg border border-slate-200 px-3.5 py-2.5 dark:border-slate-800">
-            <div>
-              <span className="block text-sm font-medium text-slate-900 dark:text-slate-100">
-                {ja ? '動きを減らす' : 'Reduce Motion'}
-              </span>
-              <span className="block text-xs text-slate-500 dark:text-slate-400">
-                {ja ? '流れの粒子アニメ等を停止します' : 'Pause animated flow particles & transitions'}
-              </span>
-            </div>
-            <input
-              type="checkbox"
-              checked={prefs.reduceMotion}
-              onChange={(e) => onChange({ ...prefs, reduceMotion: e.target.checked })}
               className="h-5 w-5 accent-sky-700"
             />
           </label>

@@ -18,7 +18,6 @@ interface UnitDetailViewProps {
   affectedNodes: Set<string>;
   yields: FractionYieldResult;
   keroEndPoint: number;
-  reduceMotion: boolean;
   showQcBranch: boolean;
   onToggleQcBranch: () => void;
   onOpenInspector: () => void;
@@ -32,7 +31,6 @@ export function UnitDetailView({
   affectedNodes,
   yields,
   keroEndPoint,
-  reduceMotion,
   showQcBranch,
   onToggleQcBranch,
   onOpenInspector,
@@ -186,7 +184,6 @@ export function UnitDetailView({
           affectedNodes={affectedNodes}
           yields={yields}
           keroEndPoint={keroEndPoint}
-          reduceMotion={reduceMotion}
           showQcBranch={showQcBranch}
           onToggleQcBranch={onToggleQcBranch}
           onSelectUnit={(id) => onNavigate(`/unit/${id}/`)}
@@ -203,7 +200,6 @@ interface UnitInsideViewProps {
   keroEndPoint: number;
   onChangeKeroEndPoint: (val: number) => void;
   yields: FractionYieldResult;
-  reduceMotion: boolean;
   showQcBranch: boolean;
   onOpenInspector: () => void;
   onNavigate: (path: string) => void;
@@ -216,7 +212,6 @@ export function UnitInsideView({
   keroEndPoint,
   onChangeKeroEndPoint,
   yields,
-  reduceMotion,
   showQcBranch,
   onOpenInspector,
   onNavigate,
@@ -272,7 +267,6 @@ export function UnitInsideView({
           keroEndPoint={keroEndPoint}
           onChangeKeroEndPoint={onChangeKeroEndPoint}
           yields={yields}
-          reduceMotion={reduceMotion}
           onNavigate={onNavigate}
         />
       ) : (

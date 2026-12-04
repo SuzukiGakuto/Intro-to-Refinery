@@ -32,14 +32,18 @@ test('public/_headers defines strict CSP and browser security headers', () => {
   assert.match(content, /Permissions-Policy:/);
 });
 
-test('public/_redirects avoids fragile /:id/:id wildcards and open redirects', () => {
+test('public/_redirects avoids fragile /:id/:id wildcards, open redirects, and /* /index.html 200 catch-all', () => {
   const redirectsPath = path.resolve(process.cwd(), 'public', '_redirects');
   const content = fs.readFileSync(redirectsPath, 'utf8');
   const lines = content
     .split(/\r?\n/)
     .map((l) => l.trim())
     .filter((l) => l.length > 0 && !l.startsWith('#'));
-  assert.equal(lines[lines.length - 1], '/* /index.html 200');
+  assert.equal(
+    lines.some((l) => /^\/\*\s+\/index\.html\s+200\b/.test(l)),
+    false,
+    'public/_redirects must not contain /* /index.html 200'
+  );
   for (const line of lines) {
     assert.equal(/\/:[A-Za-z0-9_]+/.test(line), false);
     assert.equal(/\shttps?:\/\//i.test(line), false);
@@ -130,6 +134,8 @@ test('verifyDistDirectory rejects Google Fonts, inline scripts, missing _headers
     assert.ok(result.errors.some((e) => e.includes('Google Fonts')));
     assert.ok(result.errors.some((e) => e.includes('inline <script>')));
     assert.ok(result.errors.some((e) => e.includes('wildcard placeholder rules')));
+    assert.ok(result.errors.some((e) => e.includes('/* /index.html 200')));
+    assert.ok(result.errors.some((e) => e.includes('dist/404.html is missing')));
     assert.ok(result.errors.some((e) => e.includes('.woff2')));
   } finally {
     fs.rmSync(tmpDir, { recursive: true, force: true });

@@ -75,6 +75,7 @@ export function LeftNavSidebar({ lang, route, onNavigate }: LeftNavSidebarProps)
     { href: '/map/', label: t.nav.map },
     { href: '/chain/', label: t.nav.chain },
     { href: '/crude/', label: t.nav.crude },
+    { href: '/scenarios/', label: t.nav.scenarios },
     { href: '/articles/', label: t.nav.articles },
     { href: '/glossary/', label: t.nav.glossary },
   ];

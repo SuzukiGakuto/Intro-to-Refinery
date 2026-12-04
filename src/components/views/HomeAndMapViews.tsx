@@ -18,7 +18,6 @@ interface SharedMapViewProps {
   affectedNodes: Set<string>;
   yields: FractionYieldResult;
   keroEndPoint: number;
-  reduceMotion: boolean;
   showQcBranch: boolean;
   onToggleQcBranch: () => void;
   onSelectMapUnitId: (unitId: string) => void;
@@ -35,7 +34,6 @@ export function HomeView({
   affectedNodes,
   yields,
   keroEndPoint,
-  reduceMotion,
   showQcBranch,
   onToggleQcBranch,
   onSelectMapUnitId,
@@ -112,7 +110,6 @@ export function HomeView({
             affectedNodes={affectedNodes}
             yields={yields}
             keroEndPoint={keroEndPoint}
-            reduceMotion={reduceMotion}
             showQcBranch={showQcBranch}
             showTypicalBadge={false}
             onToggleQcBranch={onToggleQcBranch}
@@ -165,7 +162,6 @@ export function MapView({
   affectedNodes,
   yields,
   keroEndPoint,
-  reduceMotion,
   showQcBranch,
   onToggleQcBranch,
   onSelectMapUnitId,
@@ -195,7 +191,6 @@ export function MapView({
             affectedNodes={affectedNodes}
             yields={yields}
             keroEndPoint={keroEndPoint}
-            reduceMotion={reduceMotion}
             showQcBranch={showQcBranch}
             onToggleQcBranch={onToggleQcBranch}
             onSelectUnit={(id) => onSelectMapUnitId(id)}

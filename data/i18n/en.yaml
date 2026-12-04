@@ -1,18 +1,22 @@
 site:
   title: Oil Refinery & Petroleum Learning Explorer
   subtitle: Educational Conceptual Model
+  description: An interactive educational conceptual model for exploring how crude oil flows through refining units into everyday fuels and feedstocks.
   footer_disclaimer: This is an educational conceptual model and must not be used for design or operational decisions.
   typical_badge: Typical (Configurations vary by refinery)
   updated_label: Last Updated
   sources_link: Articles & Sources
+  about_link: Guide & Limitations
 
 nav:
   home: Home
   map: Refinery Map
   chain: Value Chain
   crude: Crude Compare
+  scenarios: Constraints & Scenarios
   articles: Articles & Sources
   glossary: Glossary
+  about: Guide & Limits
   settings: Display Settings
 
 breadcrumbs:
@@ -165,7 +169,7 @@ ui:
   panel:
     d_hook_d1: 'D1: Follow Jet Fuel Route →'
     d_hook_d2: 'D2: Compare Crudes & Yields →'
-    d_hook_d3: 'D3: Explore Constraints & Margin →'
+    d_hook_d3: 'D3: Explore Constraints, Margin & Scenarios →'
     d_hook_d4: 'D4: Deep Dive in L3 Principles →'
     engineer_focus_prefix: 'Engineer Focus: '
     edit_unit_desc: Edit Unit & Description
@@ -186,6 +190,9 @@ ui:
     empty_intro: Select a product from the top ribbon or click any unit symbol in the schematic to inspect its role, inputs/outputs, spec checks, and references.
     principles_l3_heading: Principle Cards (L3)
     close_panel_aria: Close guide panel
+    dock_panel: Pin to right
+    undock_panel: Unpin
+    resize_panel_aria: Resize guide panel width (drag or left/right arrow keys)
   map:
     default_caption: Click any unit symbol to open its detailed guide drawer (dashed frames indicate site-optional units).
     add_unit: Add Unit
@@ -210,7 +217,7 @@ ui:
     hero_default_desc: Explore how crude oil flows through distillation towers, hydrotreaters, and conversion units across the refinery schematic.
     edit: Edit
     cta_trace_jet: Trace Jet Fuel Route
-    cta_crude_controls: Crude & Controls (Tier 2)
+    cta_crude_controls: Crude Compare & Yields (Tier 2)
     map_page_subtitle: Click any unit symbol to inspect it in the Guide Drawer, or select a product route below.
     route_title_suffix: ' Route (L1)'
     edit_route: Edit Route
@@ -234,6 +241,7 @@ ui:
     concept_related_units: Related Units (L1)
     concept_related_articles: Related Articles
     articles_intro: Reference reading articles and the complete registry of public standards, assays, licenses, and verification dates.
+    article_external_hint: External link (opens in new tab)
     read_article_note: Read Article
     reference_registry_heading: Reference Registry (references.yaml)
     publisher_colon: 'Publisher:'
@@ -244,6 +252,54 @@ ui:
     glossary_search_placeholder: Search (e.g. distillation, CDU, sulfur, jet, API)
     glossary_matching_pages: Matching Pages
     glossary_no_match: No matching glossary entries found.
+    scenarios_intro: Explore plant operating constraints, conceptual jet-vs-diesel margin spreads, and news scenarios—with live highlights synced across the Refinery Map and Value Chain.
+    scenarios_impact_heading: Live Impact on Refinery & Value Chain
+    scenarios_impact_none: No constraint or scenario is active. Toggle a constraint or select a scenario below to highlight affected units across the Refinery Map and Value Chain.
+    scenarios_affected_units: Affected Units & Steps
+    scenarios_affected_products: Affected Product Routes
+    scenarios_open_map: Inspect on Refinery Map
+    scenarios_open_chain: Inspect on Value Chain
+    scenarios_normal_hint: Currently in Normal State. Select a news scenario above to view how supply disruptions or demand shifts impact refinery units and product routes.
+    scenarios_econ_thresholds_tpl: 'Directional guide: ≥ +{jet} favors Jet/Kero, ≤ {diesel} favors Diesel (current: {val})'
+  about:
+    title: How to Use This Site & Its Limitations
+    intro: This site is an educational conceptual model designed to help learners understand the petroleum value chain and refinery units interactively. Below is a plain guide to the labels used across screens and how privacy and public data are handled.
+    disclaimer_title: Intended Scope & Disclaimer
+    disclaimer_body: All diagrams and figures use publicly available information only. They do not represent any specific company or facility configuration and must not be used for engineering design, plant operation, or investment decisions.
+    badges_heading: Meaning of Badges & Labels
+    tier_title: Tier (Data Evidence Level)
+    tier1_desc: 'Tier 1 (Public Assay Estimate): Values traced and reconciled directly against a published crude assay or distillation cut table.'
+    tier2_desc: 'Tier 2 (Conceptual Benchmark Value): Representative educational benchmarks whose values have not yet been reconciled against an original assay file.'
+    tier3_desc: 'Tier 3 (Simplified Educational Model): Simplified rules showing directional behavior when adjusting cut points or sulfur levels.'
+    status_title: verified / draft (Review Status)
+    verified_desc: 'Verified: Content, figures, and citations have been reviewed and confirmed (shown with verification date).'
+    draft_desc: 'Draft (Under Review): Content and sources are currently undergoing staged verification.'
+    unverified_title: Source Unverified Badge
+    unverified_desc: Shown on crude assays or numbers that have not yet been cross-checked against original source files (PDF/spreadsheets). Crudes move to verified Tier 1 once reconciled.
+    heuristic_title: Trend (Educational Rule) Indicators
+    heuristic_desc: Status flags (Margin OK / Watch / Exceeds) triggered by sliders reflect simplified educational heuristics for directional learning, not measurement-based product certification.
+    privacy_heading: Privacy, Cookies & Browser Storage
+    privacy_no_collection: This site uses zero analytics and zero cookies. No personal data, account details, or browsing logs are collected or sent to any server.
+    storage_intro: To remember your display preferences between visits, only the following UI settings are saved locally in your browser via localStorage (key refinery-edu-prefs-v1). Nothing leaves your device, and you can clear browser storage anytime.
+    storage_col_key: Key
+    storage_col_item: Setting
+    storage_col_values: Stored Value
+    storage_item_lang: Display Language
+    storage_val_lang: ja (Japanese) or en (English)
+    storage_item_engineer: Engineer Mode
+    storage_val_engineer: true / false (show detailed monitoring notes)
+    storage_item_large_text: Larger Text Size
+    storage_val_large_text: true / false (accessibility text scale)
+    storage_item_dark_mode: Dark Mode
+    storage_val_dark_mode: true / false (color theme)
+    storage_item_panel_docked: Dock Guide Panel to Right
+    storage_val_panel_docked: true / false (pinned right sidebar mode)
+    storage_item_panel_width: Guide Panel Width
+    storage_val_panel_width: Number in px (default 380)
+    sources_heading: Public Data Sources & Licensing
+    sources_body: Public government publications, open courses, standard summaries, and reference books are recorded with publisher, verification date, and license notes in the Articles & Sources registry. External materials remain subject to their respective publishers' terms.
+    open_articles_btn: View Articles & Sources
+    back_home_btn: Back to Home
   concept_svg:
     flashing_aria: Flashing separation schematic
     hot_feed_title: Hot Pressurized Feed

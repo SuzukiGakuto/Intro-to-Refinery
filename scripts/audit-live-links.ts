@@ -13,6 +13,7 @@ async function main() {
     '/map/',
     '/chain/',
     '/crude/',
+    '/scenarios/',
     '/articles/',
     '/glossary/',
     '/route/jet/',

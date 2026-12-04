@@ -26,7 +26,7 @@ export function DHookCallout({
       : hook === 'D2'
         ? { href: '/crude/', label: p.d_hook_d2 }
         : hook === 'D3'
-          ? { href: '/map/', label: p.d_hook_d3 }
+          ? { href: '/scenarios/', label: p.d_hook_d3 }
           : { href: '/concept/distillation/', label: p.d_hook_d4 };
 
   return (

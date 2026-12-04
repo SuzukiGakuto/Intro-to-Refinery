@@ -13,14 +13,14 @@ articles:
 
   - id: a-day4
     title: 減圧蒸留装置（VDU）
-    status: planned
-    planned_day: 4
+    url: https://note.com/oil_kun_eng/n/n3e4692623843
+    status: published
     nodes: [vdu]
 
   - id: a-day5
     title: 水素化精製
-    status: planned
-    planned_day: 5
+    url: https://note.com/oil_kun_eng/n/nf0376ba475b0
+    status: published
     nodes: [naphtha-hdt, kero-hdt, diesel-hdt]
 
   - id: a-day6

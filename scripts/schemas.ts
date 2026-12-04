@@ -272,18 +272,22 @@ export const I18nStringsSchema = z.object({
   site: z.object({
     title: z.string().min(1),
     subtitle: z.string().min(1),
+    description: z.string().min(1),
     footer_disclaimer: z.string().min(1),
     typical_badge: z.string().min(1),
     updated_label: z.string().min(1),
     sources_link: z.string().min(1),
+    about_link: z.string().min(1),
   }),
   nav: z.object({
     home: z.string().min(1),
     map: z.string().min(1),
     chain: z.string().min(1),
     crude: z.string().min(1),
+    scenarios: z.string().min(1),
     articles: z.string().min(1),
     glossary: z.string().min(1),
+    about: z.string().min(1),
     settings: z.string().min(1),
   }),
   breadcrumbs: z.object({

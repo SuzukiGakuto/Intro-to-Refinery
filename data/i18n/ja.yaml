@@ -1,18 +1,22 @@
 site:
   title: 製油所・石油産業 インタラクティブ学習サイト
   subtitle: 教育目的の概念モデル
+  description: 石油産業（上流〜下流、特に製油所）の仕組みを、クリックと操作で段階的に学べる教育目的の概念モデルサイトです。
   footer_disclaimer: 教育目的の概念モデルです。設計・運転の判断には使用できません。
   typical_badge: 典型（製油所により構成は異なります）
   updated_label: 最終更新日
   sources_link: 記事・出典一覧
+  about_link: このサイトの使い方と限界
 
 nav:
   home: トップ
   map: 製油所全体図
   chain: バリューチェン
   crude: 原油比較
+  scenarios: 制約・経済・シナリオ
   articles: 記事・出典
   glossary: 用語集
+  about: 使い方と限界
   settings: 表示設定
 
 breadcrumbs:
@@ -165,7 +169,7 @@ ui:
   panel:
     d_hook_d1: 'D1: 製品経路（ジェット燃料）を辿る →'
     d_hook_d2: 'D2: 原油切替と歩留まり変化を比較 →'
-    d_hook_d3: 'D3: 全体図で制約・経済性を操作 →'
+    d_hook_d3: 'D3: 制約・経済性・シナリオを操作 →'
     d_hook_d4: 'D4: 原理カード（L3）で深掘り →'
     engineer_focus_prefix: 'エンジニア視点: '
     edit_unit_desc: この装置・説明を編集
@@ -186,6 +190,9 @@ ui:
     empty_intro: 上部の製品タブから製品を選ぶか、中央のプロセス全体図から装置シンボルをクリックすると、役割・入出力・規格チェック・原理・記事リンクが表示されます。
     principles_l3_heading: 原理カード（L3）
     close_panel_aria: 解説パネルを閉じる
+    dock_panel: 右側に固定
+    undock_panel: 固定を解除
+    resize_panel_aria: 解説パネルの幅を調整（ドラッグまたは左右矢印キー）
   map:
     default_caption: 装置シンボルをクリックすると詳細パネルが開きます（点線枠は「構成により有無」の装置）。
     add_unit: 装置追加
@@ -210,7 +217,7 @@ ui:
     hero_default_desc: 原油が蒸留塔（CDU）や精製・分解装置を経て製品へ変わる流れを、設備シンボルと製品別ルートで体験できます。
     edit: 編集
     cta_trace_jet: ジェット燃料の経路を辿る
-    cta_crude_controls: 原油比較・運転条件 (Tier 2)
+    cta_crude_controls: 原油比較・歩留まり (Tier 2)
     map_page_subtitle: 設備シンボルをクリックすると詳細ガイドが開きます。図下のバーから7製品の個別経路へ切り替えられます。
     route_title_suffix: の経路（L1）
     edit_route: 経路・工程を編集
@@ -234,6 +241,7 @@ ui:
     concept_related_units: 関連する装置（L1）
     concept_related_articles: 深掘り記事
     articles_intro: 関連解説記事（note）と、各数値データの出典・ライセンス・確認日の一覧です。
+    article_external_hint: 外部リンク（新しいタブ）
     read_article_note: noteで読む
     reference_registry_heading: 出典レジストリ（references.yaml）
     publisher_colon: '発行:'
@@ -244,6 +252,54 @@ ui:
     glossary_search_placeholder: 'キーワード検索（例: 蒸留、CDU、硫黄、ジェット、API）'
     glossary_matching_pages: サイト内ページの一致
     glossary_no_match: 一致する用語がありませんでした。
+    scenarios_intro: 製品タンク満杯・バース停止などの運転制約、製品間スプレッドの経済性イメージ、ニュースシナリオ別の影響範囲（全体図やバリューチェンの赤枠連動）をまとめて操作できます。
+    scenarios_impact_heading: 現在の選択による製油所・経路への影響
+    scenarios_impact_none: 現在アクティブな制約スイッチやニュースシナリオはありません。下の項目を選択すると、製油所全体図やバリューチェンの該当箇所が強調表示されます。
+    scenarios_affected_units: 影響を受ける装置・工程
+    scenarios_affected_products: 影響を受ける製品ルート
+    scenarios_open_map: 製油所全体図で確認
+    scenarios_open_chain: バリューチェンで確認
+    scenarios_normal_hint: 通常運転の状態です。ニュースシナリオを選ぶと、供給や需要の変化によって影響を受ける工程・製品と解説が表示されます。
+    scenarios_econ_thresholds_tpl: '方向性の目安: +{jet} 以上でジェット／灯油寄り、{diesel} 以下で軽油寄り（現在: {val}）'
+  about:
+    title: このサイトの使い方と限界
+    intro: 本サイトは、石油産業（上流〜下流）と製油所の仕組みを視覚的に学ぶための教育目的の概念モデルです。画面に表示されるラベル・数値の意味と、プライバシー・データの扱いをご案内します。
+    disclaimer_title: 重要な前提（利用範囲）
+    disclaimer_body: 本サイトは公開情報のみをもとにした教育用の概念モデルです。特定の企業・製油所の実際の構成や運転条件・設計値は扱っておらず、設計・運転・投資などの実務判断には使用できません。
+    badges_heading: 画面上のバッジとラベルの意味
+    tier_title: Tier（データの根拠レベル）
+    tier1_desc: 'Tier 1（公開アッセイに基づく概算）: 公開されている原典アッセイや蒸留カット表に遡って照合できた値に付与します。'
+    tier2_desc: 'Tier 2（概念ベンチマーク値）: 教育用の代表的なベンチマーク値であり、原典アッセイへの遡及照合が未完了の数値を含みます。'
+    tier3_desc: 'Tier 3（教育用の簡易計算）: カット点や硫黄分に応じて変化の方向性を示す教育用の簡易モデルです。'
+    status_title: verified / draft（検証ステータス）
+    verified_desc: '確認済み（verified）: 記載内容・数値・出典の照合が完了したページやデータに表示します（確認日付き）。'
+    draft_desc: 'ドラフト（確認中 / draft）: 内容・出典の精査や確認を順次進めている段階のページ・データに表示します。'
+    unverified_title: 出典未確認バッジ
+    unverified_desc: 原典ファイル（PDF・表データ等）や公式規格表との突合が未完了の原油データ・数値に表示します。原典との照合が済み次第、確認済み・Tier 1 へ更新します。
+    heuristic_title: 「傾向（教育用の仮ルール）」の意味
+    heuristic_desc: スライダー操作時に表示される「余裕あり / 要注意 / 超過」は、蒸留カット点の変化による性質の向き（軽め・重め等）を学ぶための教育用の仮ルールであり、実測に基づく製品規格の合否判定ではありません。
+    privacy_heading: 個人情報・Cookie・ブラウザ保存について
+    privacy_no_collection: 本サイトはアクセス解析ツールを使用せず、Cookie も一切使用しません。氏名・メールアドレス・行動履歴などの個人情報を収集・送信することはありません。
+    storage_intro: 画面の表示設定を次回アクセス時も保つため、お使いのブラウザ内の localStorage（キー名 refinery-edu-prefs-v1）に以下の表示設定のみを保存します。外部サーバーへは送信されず、ブラウザの設定からいつでも削除できます。
+    storage_col_key: 保存キー
+    storage_col_item: 内容
+    storage_col_values: 保存される値
+    storage_item_lang: 表示言語
+    storage_val_lang: ja（日本語）または en（英語）
+    storage_item_engineer: エンジニアモード
+    storage_val_engineer: true / false（詳細注記の表示切替）
+    storage_item_large_text: 文字サイズ拡大
+    storage_val_large_text: true / false（表示設定）
+    storage_item_dark_mode: ダークモード
+    storage_val_dark_mode: true / false（配色切替）
+    storage_item_panel_docked: 解説パネルの右側固定
+    storage_val_panel_docked: true / false（右固定サイドバー表示の切替）
+    storage_item_panel_width: 解説パネルの幅
+    storage_val_panel_width: 数値（px、既定 380）
+    sources_heading: 使用している公開データの出典と利用条件
+    sources_body: 各数値・規格・背景解説は、公開されている行政資料・オープンコース・規格概要・書籍等を参照し、発行元・確認日・ライセンス区分を記事・出典一覧ページに記録しています。引用元・リンク先資料の著作権や利用条件は各発行元の規定に従います。
+    open_articles_btn: 記事・出典一覧を見る
+    back_home_btn: トップページへ戻る
   concept_svg:
     flashing_aria: フラッシュ分離の概念図
     hot_feed_title: 加熱炉で昇温

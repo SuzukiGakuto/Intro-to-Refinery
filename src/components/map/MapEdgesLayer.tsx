@@ -1,7 +1,8 @@
 import type { EdgeItem } from '../../types/data';
 import type { RoutedEdge } from '../../utils/mapRouting';
-import type { FractionYieldResult } from '../../utils/model';
-import { BACKBONE_FLOW_EDGES, getStreamThickness } from './mapConstants';
+import { BACKBONE_FLOW_EDGES } from './mapConstants';
+
+const UNIFORM_EDGE_STROKE_WIDTH = 2;
 
 interface MapEdgesLayerProps {
   l1Edges: EdgeItem[];
@@ -9,8 +10,6 @@ interface MapEdgesLayerProps {
   showQcBranch: boolean;
   highlightRoute?: string[];
   activeStreamColor: string;
-  yields: FractionYieldResult;
-  reduceMotion: boolean;
 }
 
 export function MapEdgesLayer({
@@ -19,8 +18,6 @@ export function MapEdgesLayer({
   showQcBranch,
   highlightRoute,
   activeStreamColor,
-  yields,
-  reduceMotion,
 }: MapEdgesLayerProps) {
   const routeSet = highlightRoute ? new Set(highlightRoute) : null;
 
@@ -46,8 +43,6 @@ export function MapEdgesLayer({
         const highlighted = isEdgeHighlighted(edge.from, edge.to);
         const isOverviewBackbone = !routeSet && BACKBONE_FLOW_EDGES.has(edge.id);
         const dimmed = Boolean(routeSet && !highlighted);
-        const baseWidth = getStreamThickness(edge.from, edge.to, yields);
-        const strokeWidth = highlighted ? baseWidth + 0.6 : isOverviewBackbone ? baseWidth : 1.7;
 
         return (
           <g key={edge.id} opacity={dimmed ? 0.2 : 1}>
@@ -56,7 +51,7 @@ export function MapEdgesLayer({
                 d={pathD}
                 fill="none"
                 stroke="#bae6fd"
-                strokeWidth={strokeWidth + 4}
+                strokeWidth={UNIFORM_EDGE_STROKE_WIDTH + 4}
                 strokeLinecap="round"
               />
             )}
@@ -64,32 +59,16 @@ export function MapEdgesLayer({
               d={pathD}
               fill="none"
               stroke={highlighted ? activeStreamColor : isOverviewBackbone ? '#64748b' : '#94a3b8'}
-              strokeWidth={strokeWidth}
+              strokeWidth={UNIFORM_EDGE_STROKE_WIDTH}
               strokeDasharray={edge.optional ? '6 4' : undefined}
-              markerEnd={highlighted ? 'url(#arrow-active)' : 'url(#arrow-muted)'}
+              markerEnd={
+                highlighted
+                  ? 'url(#arrow-active)'
+                  : isOverviewBackbone
+                    ? 'url(#arrow-backbone)'
+                    : 'url(#arrow-muted)'
+              }
             />
-            {(highlighted || isOverviewBackbone) && !reduceMotion && !edge.optional && (
-              <path
-                d={pathD}
-                fill="none"
-                stroke={highlighted ? '#ffffff' : '#bae6fd'}
-                strokeOpacity={highlighted ? 0.9 : 0.75}
-                strokeWidth={Math.max(1.2, strokeWidth * 0.42)}
-                strokeDasharray="6 8"
-                className="animate-stream-flow"
-              />
-            )}
-            {highlighted && !reduceMotion && (
-              <circle
-                r={Math.min(4.5, Math.max(3, strokeWidth * 0.72))}
-                fill={activeStreamColor}
-                stroke="#ffffff"
-                strokeWidth="1.2"
-                data-testid={`particle-${edge.id}`}
-              >
-                <animateMotion dur="1.7s" repeatCount="indefinite" path={pathD} />
-              </circle>
-            )}
           </g>
         );
       })}

@@ -105,6 +105,9 @@ export interface I18nUiStrings {
     empty_intro: string;
     principles_l3_heading: string;
     close_panel_aria: string;
+    dock_panel: string;
+    undock_panel: string;
+    resize_panel_aria: string;
   };
   map: {
     default_caption: string;
@@ -155,6 +158,7 @@ export interface I18nUiStrings {
     concept_related_units: string;
     concept_related_articles: string;
     articles_intro: string;
+    article_external_hint: string;
     read_article_note: string;
     reference_registry_heading: string;
     publisher_colon: string;
@@ -165,6 +169,55 @@ export interface I18nUiStrings {
     glossary_search_placeholder: string;
     glossary_matching_pages: string;
     glossary_no_match: string;
+    scenarios_intro: string;
+    scenarios_impact_heading: string;
+    scenarios_impact_none: string;
+    scenarios_affected_units: string;
+    scenarios_affected_products: string;
+    scenarios_open_map: string;
+    scenarios_open_chain: string;
+    scenarios_normal_hint: string;
+    scenarios_econ_thresholds_tpl: string;
+  };
+  about: {
+    title: string;
+    intro: string;
+    disclaimer_title: string;
+    disclaimer_body: string;
+    badges_heading: string;
+    tier_title: string;
+    tier1_desc: string;
+    tier2_desc: string;
+    tier3_desc: string;
+    status_title: string;
+    verified_desc: string;
+    draft_desc: string;
+    unverified_title: string;
+    unverified_desc: string;
+    heuristic_title: string;
+    heuristic_desc: string;
+    privacy_heading: string;
+    privacy_no_collection: string;
+    storage_intro: string;
+    storage_col_key: string;
+    storage_col_item: string;
+    storage_col_values: string;
+    storage_item_lang: string;
+    storage_val_lang: string;
+    storage_item_engineer: string;
+    storage_val_engineer: string;
+    storage_item_large_text: string;
+    storage_val_large_text: string;
+    storage_item_dark_mode: string;
+    storage_val_dark_mode: string;
+    storage_item_panel_docked: string;
+    storage_val_panel_docked: string;
+    storage_item_panel_width: string;
+    storage_val_panel_width: string;
+    sources_heading: string;
+    sources_body: string;
+    open_articles_btn: string;
+    back_home_btn: string;
   };
   concept_svg: {
     flashing_aria: string;
@@ -202,18 +255,22 @@ export interface I18nStrings {
   site: {
     title: string;
     subtitle: string;
+    description: string;
     footer_disclaimer: string;
     typical_badge: string;
     updated_label: string;
     sources_link: string;
+    about_link: string;
   };
   nav: {
     home: string;
     map: string;
     chain: string;
     crude: string;
+    scenarios: string;
     articles: string;
     glossary: string;
+    about: string;
     settings: string;
   };
   breadcrumbs: {

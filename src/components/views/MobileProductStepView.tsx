@@ -48,12 +48,27 @@ export function MobileProductStepView({
           role="tablist"
           aria-label={t.layout.product_selector_heading}
           className="flex flex-wrap gap-1.5"
+          onKeyDown={(e) => {
+            if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
+            e.preventDefault();
+            const idx = catalog.products.findIndex((p) => p.id === product.id);
+            const delta = e.key === 'ArrowRight' ? 1 : -1;
+            const nextIdx = (idx + delta + catalog.products.length) % catalog.products.length;
+            const nextProd = catalog.products[nextIdx];
+            if (!nextProd) return;
+            onSelectProduct(nextProd.id);
+            const tabBtn = e.currentTarget.querySelector<HTMLButtonElement>(
+              `[data-product-tab="${nextProd.id}"]`
+            );
+            tabBtn?.focus();
+          }}
         >
           {catalog.products.map((item) => {
             const active = item.id === product.id;
             return (
               <button
                 key={item.id}
+                data-product-tab={item.id}
                 type="button"
                 role="tab"
                 aria-selected={active}

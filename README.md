@@ -100,7 +100,7 @@ npm run verify:dist
 
 ---
 
-## 公開手順（完全静的ビルド）
+## 公開手順（Cloudflare Pages 向け完全静的ビルド）
 
 ```bash
 npm ci
@@ -111,13 +111,45 @@ npm run build
 npm run verify:dist
 ```
 
-ビルド成果物は `dist/` に生成されます。`public/_headers`（CSP 等のセキュリティヘッダー）および `public/_redirects`（静的リダイレクトと SPA フォールバック）を含む `dist/` を、Cloudflare Pages / Netlify 等の静的ホスティングへ配信してください。
+ビルド成果物は `dist/` に生成されます。全有効ルートごとの静的 HTML（`.../index.html`）、`dist/404.html`、`dist/_headers`、`dist/_redirects`、`dist/robots.txt`（および `SITE_URL` 指定時のみ `dist/sitemap.xml`）が出力されます。解析スクリプトや Cookie は一切使用しません。
 
-### 公開前後の検索エンジン制御（`ALLOW_INDEXING`）
+### Cloudflare Pages の基本設定
 
-- 既定（`ALLOW_INDEXING` 未設定または `false`）：公開前の検証・確認期間を想定し、`dist/_headers` に `X-Robots-Tag: noindex, nofollow` を付与し、`dist/robots.txt` に `Disallow: /` を出力します。
-- 検索エンジンへの登録を許可して本番公開する場合のみ、`ALLOW_INDEXING=true npm run build && ALLOW_INDEXING=true npm run verify:dist` でビルドしてください（`robots.txt` が `Allow: /` になり、`X-Robots-Tag: noindex, nofollow` が外れます）。
+| 設定項目 | 値 / 方針 |
+| --- | --- |
+| Build command | `npm run build` |
+| Build output directory | `dist` |
+| Node.js バージョン | `22`（[.nvmrc](.nvmrc) / `NODE_VERSION=22`） |
+| プレビューデプロイ用環境変数 | `ALLOW_INDEXING` は未設定（既定 `noindex`）、`SITE_URL` も未設定可 |
+| 本番公開時の環境変数 | `SITE_URL=https://your-domain.example`、`ALLOW_INDEXING=true` |
+
+- **ドメインとサイト名**：`SITE_URL` 環境変数が設定されたときのみ `<link rel="canonical">`、`og:url`、`dist/sitemap.xml` を出力します。未設定時は警告のみを出してスキップします。サイト名・説明文は `data/i18n/{ja,en}.yaml` の `site.*` を単一参照元とします。
+- **404 とリダイレクトの挙動**：`public/_redirects` には `/* /index.html 200` のフォールバックを置かず、既知の重複 URL の 301 転送のみを明示記載しています。全有効ルートの静的 HTML を生成済みのため、存在しない URL へアクセスした場合は Cloudflare Pages の仕様により `dist/404.html` が HTTP 404 で返却されます。
+- **`_headers` と検索エンジン制御（`ALLOW_INDEXING`）**：既定（`ALLOW_INDEXING` 未設定または `false`）では `dist/_headers` に `X-Robots-Tag: noindex, nofollow`、`dist/robots.txt` に `Disallow: /` が出力されます。CI にも `ALLOW_INDEXING=true` は設定しません。検索登録を許可して本番公開するときだけ、本番環境の環境変数で `ALLOW_INDEXING=true` を設定してビルドしてください。
 
 ### HTTPS と HSTS（`Strict-Transport-Security`）について
 
-`Strict-Transport-Security`（HSTS）ヘッダーは、ローカルプレビューやカスタムドメインの TLS 設定確定前に誤って固定キャッシュされると危険なため、**意図的に `public/_headers` には含めていません**。本番ドメインで HTTPS 配信が問題なく動作することを確認したうえで、**ホスティング／CDN 側（例：Cloudflare の SSL/TLS → Edge Certificates → HTTP Strict Transport Security (HSTS)、または Netlify のサイト設定）で有効化**してください。
+`Strict-Transport-Security`（HSTS）ヘッダーは、ローカルプレビューやカスタムドメインの TLS 設定確定前に誤って固定キャッシュされると危険なため、**意図的に `public/_headers` には含めていません**。本番ドメインで HTTPS 配信が問題なく動作することを確認したうえで、**Cloudflare 側（SSL/TLS → Edge Certificates → HTTP Strict Transport Security (HSTS)）で有効化**してください。
+
+---
+
+## 公開前チェックリスト
+
+本番環境へ `ALLOW_INDEXING=true` で公開する前に、以下を順番に確認してください。
+
+- [ ] **TLS / HTTPS 確認**：独自ドメインで HTTPS 証明書が有効になり、HTTP → HTTPS リダイレクトと表示が正常であることを確認した後に HSTS を有効化する。
+- [ ] **プレビュー URL の非公開維持**：Cloudflare Pages の Preview（`*.pages.dev` ブランチプレビュー）環境では `ALLOW_INDEXING` を設定せず、`X-Robots-Tag: noindex, nofollow` と `robots.txt` の `Disallow: /` が効いていることを確認する。
+- [ ] **秘密情報・禁止語スキャン**：CI および手元で `npm run scan:secrets`（必要に応じて `SCAN_FORBIDDEN_TERMS` 指定）がエラー 0 で通ることを確認する。
+- [ ] **依存パッケージ監査**：`npm audit --omit=dev` を実行し、本番依存に重大・高リスクの未対処脆弱性がないことを確認する。
+- [ ] **静的配信物検査**：公開設定でビルド後、`ALLOW_INDEXING=true SITE_URL=https://... npm run verify:dist` が通り、意図した全ルート HTML と `404.html`・`sitemap.xml` が出力されていることを確認する。
+
+---
+
+## ロールバック手順
+
+公開後に問題が見つかった場合は、Cloudflare Pages 管理画面から即時切り戻しを行えます。
+
+1. **即時切り戻し（UI）**：Cloudflare Dashboard → **Workers & Pages** → 対象プロジェクト → **Deployments** から直前の安定デプロイを開き、**Rollback to this deployment** を実行する（数秒でエッジ配信が切り替わります）。
+2. **インデックス緊急停止が必要な場合**：本番環境の環境変数 `ALLOW_INDEXING` を削除（または `false` に変更）して再デプロイすると、全応答に `X-Robots-Tag: noindex, nofollow` と `Disallow: /` が即座に復活します。
+3. **Git 側の修正**：問題のあるコミットを `git revert <commit>` で打ち消して再ビルド・再検証（`npm run test && npm run lint && npm run build && npm run verify:dist`）し、新しいデプロイへ進めます。
+

@@ -19,6 +19,17 @@ export function Footer({ lang, onNavigate }: FooterProps) {
 
         <div className="flex flex-wrap items-center gap-3 text-slate-600 dark:text-slate-400">
           <a
+            href="/about/"
+            onClick={(e) => {
+              e.preventDefault();
+              onNavigate('/about/');
+            }}
+            className="font-medium text-sky-700 hover:underline dark:text-sky-400"
+          >
+            {t.site.about_link}
+          </a>
+          <span aria-hidden="true">·</span>
+          <a
             href="/articles/"
             onClick={(e) => {
               e.preventDefault();

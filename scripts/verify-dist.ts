@@ -1,5 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
+import { getAllValidRoutes } from '../src/utils/pageMeta';
+import { loadStaticCatalog, normalizeSiteUrl } from './staticSiteGenerator';
 
 const distDir = path.resolve(process.cwd(), 'dist');
 
@@ -45,19 +47,35 @@ function walkFiles(dir: string, out: string[] = []): string[] {
   return out;
 }
 
+export interface VerifyDistOptions {
+  allowIndexing?: boolean;
+  siteUrl?: string;
+  dataDir?: string;
+}
+
 export function verifyDistDirectory(
   targetDistDir: string,
-  allowIndexing = process.env.ALLOW_INDEXING === 'true'
+  allowIndexingOrOptions: boolean | VerifyDistOptions = process.env.ALLOW_INDEXING === 'true'
 ): {
   jsCount: number;
   fileCount: number;
+  routeCount: number;
   errors: string[];
 } {
+  const opts: VerifyDistOptions =
+    typeof allowIndexingOrOptions === 'boolean'
+      ? { allowIndexing: allowIndexingOrOptions }
+      : allowIndexingOrOptions;
+  const allowIndexing = opts.allowIndexing ?? process.env.ALLOW_INDEXING === 'true';
+  const dataDir = opts.dataDir ?? path.resolve(process.cwd(), 'data');
+  const siteUrl = normalizeSiteUrl(opts.siteUrl ?? process.env.SITE_URL, []);
+
   const errors: string[] = [];
   if (!fs.existsSync(targetDistDir)) {
     return {
       jsCount: 0,
       fileCount: 0,
+      routeCount: 0,
       errors: ['dist/ directory does not exist. Run npm run build first.'],
     };
   }
@@ -78,9 +96,9 @@ export function verifyDistDirectory(
       if (/\shttps?:\/\//i.test(line) || /\s\/\/[^\s]/.test(line)) {
         errors.push(`dist/_redirects contains potential external/open redirect rule: ${line}`);
       }
-    }
-    if (nonCommentLines[nonCommentLines.length - 1] !== '/* /index.html 200') {
-      errors.push('dist/_redirects must end with SPA fallback rule "/* /index.html 200".');
+      if (/^\/\*\s+\/index\.html\s+200\b/.test(line)) {
+        errors.push('dist/_redirects must NOT contain catch-all "/* /index.html 200" so unknown URLs return 404.');
+      }
     }
   }
 
@@ -133,6 +151,64 @@ export function verifyDistDirectory(
     }
   }
 
+  // Verify 404.html and all static route HTML files
+  const notFoundHtmlPath = path.join(targetDistDir, '404.html');
+  if (!fs.existsSync(notFoundHtmlPath)) {
+    errors.push('dist/404.html is missing.');
+  } else {
+    const html404 = fs.readFileSync(notFoundHtmlPath, 'utf8');
+    if (!/name="robots"\s+content="noindex,\s*nofollow"/i.test(html404)) {
+      errors.push('dist/404.html must include <meta name="robots" content="noindex, nofollow" />.');
+    }
+  }
+
+  let routeCount = 0;
+  if (fs.existsSync(dataDir)) {
+    const { catalog } = loadStaticCatalog(dataDir);
+    const expectedRoutes = getAllValidRoutes(catalog);
+    routeCount = expectedRoutes.length;
+
+    for (const routePath of expectedRoutes) {
+      const htmlPath =
+        routePath === '/'
+          ? path.join(targetDistDir, 'index.html')
+          : path.join(targetDistDir, routePath.replace(/^\/+|\/+$/g, ''), 'index.html');
+
+      if (!fs.existsSync(htmlPath)) {
+        errors.push(`Missing pre-rendered static HTML for valid route ${routePath}`);
+        continue;
+      }
+
+      const html = fs.readFileSync(htmlPath, 'utf8');
+      if (!/<title>[^<]+<\/title>/i.test(html)) {
+        errors.push(`Static HTML for ${routePath} is missing <title>`);
+      }
+      if (!/<meta\s+name="description"\s+content="[^"]+"/i.test(html)) {
+        errors.push(`Static HTML for ${routePath} is missing meta description`);
+      }
+      if (!/<meta\s+property="og:title"\s+content="[^"]+"/i.test(html)) {
+        errors.push(`Static HTML for ${routePath} is missing og:title`);
+      }
+      if (!/<div\s+id="root"><main\b[^>]*><h1\b[^>]*>[^<]+<\/h1>/i.test(html)) {
+        errors.push(`Static HTML for ${routePath} is missing static summary inside #root`);
+      }
+      if (siteUrl && !html.includes(`<link rel="canonical" href="${siteUrl}${routePath}"`)) {
+        errors.push(`Static HTML for ${routePath} is missing canonical link for SITE_URL`);
+      }
+      if (!siteUrl && /<link\s+rel="canonical"/i.test(html)) {
+        errors.push(`Static HTML for ${routePath} must not include canonical link when SITE_URL is unset`);
+      }
+    }
+  }
+
+  const sitemapPath = path.join(targetDistDir, 'sitemap.xml');
+  if (siteUrl && !fs.existsSync(sitemapPath)) {
+    errors.push('dist/sitemap.xml must be generated when SITE_URL is set.');
+  }
+  if (!siteUrl && fs.existsSync(sitemapPath)) {
+    errors.push('dist/sitemap.xml must not exist when SITE_URL is unset.');
+  }
+
   const allFiles = walkFiles(targetDistDir);
   for (const fullPath of allFiles) {
     const rel = path.relative(targetDistDir, fullPath).replaceAll('\\', '/');
@@ -175,7 +251,7 @@ export function verifyDistDirectory(
     }
   }
 
-  return { jsCount: jsFiles.length, fileCount: allFiles.length, errors };
+  return { jsCount: jsFiles.length, fileCount: allFiles.length, routeCount, errors };
 }
 
 const isCli =
@@ -193,6 +269,6 @@ if (isCli) {
     process.exit(1);
   }
   console.log(
-    `✅ Verified dist/ (${result.jsCount} JS bundle(s), ${result.fileCount} total file(s), _headers, _redirects, robots.txt, self-hosted fonts): all security checks passed.`
+    `✅ Verified dist/ (${result.routeCount} static route HTML(s), 404.html, ${result.jsCount} JS bundle(s), ${result.fileCount} total file(s), _headers, _redirects, robots.txt, self-hosted fonts): all checks passed.`
   );
 }

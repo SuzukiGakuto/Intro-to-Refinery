@@ -8,7 +8,6 @@ interface CduTowerLayerProps {
   lang: Lang;
   cutGeo: CduTowerCutGeometry;
   yields: FractionYieldResult;
-  reduceMotion: boolean;
   onNavigate: (path: string) => void;
 }
 
@@ -16,15 +15,11 @@ export function CduTowerLayer({
   lang,
   cutGeo,
   yields,
-  reduceMotion,
   onNavigate,
 }: CduTowerLayerProps) {
   const c = i18nByLang[lang].ui.cdu;
-  const transitionCfg = reduceMotion
-    ? { duration: 0 }
-    : { duration: 0.28, ease: [0.16, 1, 0.3, 1] as const };
+  const transitionCfg = { duration: 0.28, ease: [0.16, 1, 0.3, 1] as const };
 
-  const sideDrawThickness = Math.max(2, Math.min(5.5, yields.keroJetWt / 4.2));
   const keroDrawPath = `M 846 ${cutGeo.keroDrawY} L 878 ${cutGeo.keroDrawY}`;
   const dieselDrawPath = `M 846 ${cutGeo.dieselDrawY} L 878 ${cutGeo.dieselDrawY}`;
 
@@ -132,21 +127,10 @@ export function CduTowerLayer({
         stroke="#0284c7"
         strokeWidth="1.8"
         strokeDasharray="5 4"
-        className={!reduceMotion ? 'animate-stream-flow' : undefined}
       />
-      {reduceMotion ? (
-        <text x="726" y="160" textAnchor="middle" fontSize="10" fontWeight="700" fill="#0284c7">
-          ↑
-        </text>
-      ) : (
-        <g data-testid="cdu-vapor-motion">
-          {[0, 0.7, 1.4].map((delay) => (
-            <circle key={delay} r="3.2" fill="#0284c7" stroke="#ffffff" strokeWidth="0.9">
-              <animateMotion dur="2.1s" begin={`${delay}s`} repeatCount="indefinite" path="M 726 238 L 726 76" />
-            </circle>
-          ))}
-        </g>
-      )}
+      <text x="726" y="160" textAnchor="middle" fontSize="10" fontWeight="700" fill="#0284c7">
+        ↑
+      </text>
 
       {/* Descending Reflux Liquid Stream (Dedicated Right Channel inside column, clear of tray labels) */}
       <path
@@ -156,21 +140,10 @@ export function CduTowerLayer({
         stroke="#4338ca"
         strokeWidth="1.6"
         strokeDasharray="4 4"
-        className={!reduceMotion ? 'animate-stream-flow' : undefined}
       />
-      {reduceMotion ? (
-        <text x="834" y="160" textAnchor="middle" fontSize="10" fontWeight="700" fill="#4338ca">
-          ↓
-        </text>
-      ) : (
-        <g data-testid="cdu-reflux-motion">
-          {[0, 0.8].map((delay) => (
-            <circle key={delay} r="2.8" fill="#4338ca" stroke="#ffffff" strokeWidth="0.8">
-              <animateMotion dur="2.2s" begin={`${delay}s`} repeatCount="indefinite" path="M 834 82 L 834 226" />
-            </circle>
-          ))}
-        </g>
-      )}
+      <text x="834" y="160" textAnchor="middle" fontSize="10" fontWeight="700" fill="#4338ca">
+        ↓
+      </text>
 
       {/* L3 Principle Link Callout */}
       <a
@@ -213,7 +186,7 @@ export function CduTowerLayer({
         {c.condenser}
       </text>
 
-      <line x1="933" y1="42" x2="933" y2="62" stroke="#0369a1" strokeWidth="1.8" markerEnd="url(#cdu-arrow)" />
+      <line x1="933" y1="42" x2="933" y2="62" stroke="#0369a1" strokeWidth="2" markerEnd="url(#cdu-arrow)" />
       <rect x="878" y="62" width="110" height="36" rx="6" fill="#f0f9ff" stroke="#0369a1" strokeWidth="1.5" />
       <text x="933" y="78" textAnchor="middle" fontSize="9.5" fontWeight="600" fill="#0f172a">
         {c.reflux_drum}
@@ -223,7 +196,7 @@ export function CduTowerLayer({
       </text>
 
       {/* Reflux return line */}
-      <path d="M 878 80 L 846 80" fill="none" stroke="#4338ca" strokeWidth="1.8" markerEnd="url(#cdu-arrow)" />
+      <path d="M 878 80 L 846 80" fill="none" stroke="#4338ca" strokeWidth="2" markerEnd="url(#cdu-arrow)" />
       <text x="862" y="73" textAnchor="middle" fontSize="8" fontWeight="600" fill="#4338ca">
         {c.reflux}
       </text>
@@ -233,24 +206,19 @@ export function CduTowerLayer({
         d={keroDrawPath}
         fill="none"
         stroke="#0f766e"
-        strokeWidth={sideDrawThickness}
+        strokeWidth={2}
         markerEnd="url(#cdu-arrow-teal)"
         initial={false}
         animate={{ d: keroDrawPath }}
         transition={transitionCfg}
       />
-      {!reduceMotion && (
-        <circle r="3" fill="#0d9488" stroke="#ffffff" strokeWidth="0.9" data-testid="cdu-sidedraw-motion">
-          <animateMotion dur="1.4s" repeatCount="indefinite" path={keroDrawPath} />
-        </circle>
-      )}
 
       {/* Diesel Side-Draw Stream */}
       <m.path
         d={dieselDrawPath}
         fill="none"
         stroke="#d97706"
-        strokeWidth={1.8}
+        strokeWidth={2}
         markerEnd="url(#cdu-arrow-amber)"
         initial={false}
         animate={{ d: dieselDrawPath }}

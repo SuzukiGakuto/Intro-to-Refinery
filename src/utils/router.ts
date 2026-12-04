@@ -7,8 +7,10 @@ export type RouteMatch =
   | { kind: 'unit-inside'; path: string; unitId: string }
   | { kind: 'concept'; path: string; conceptId: string }
   | { kind: 'crude'; path: '/crude/' }
+  | { kind: 'scenarios'; path: '/scenarios/' }
   | { kind: 'articles'; path: '/articles/' }
   | { kind: 'glossary'; path: '/glossary/' }
+  | { kind: 'about'; path: '/about/' }
   | { kind: 'not-found'; path: string };
 
 export interface BreadcrumbItem {
@@ -128,8 +130,10 @@ export function parseRoute(pathname: string): RouteMatch {
   if (normalized === '/map/') return { kind: 'map', path: '/map/' };
   if (normalized === '/chain/') return { kind: 'chain', path: '/chain/' };
   if (normalized === '/crude/') return { kind: 'crude', path: '/crude/' };
+  if (normalized === '/scenarios/') return { kind: 'scenarios', path: '/scenarios/' };
   if (normalized === '/articles/') return { kind: 'articles', path: '/articles/' };
   if (normalized === '/glossary/') return { kind: 'glossary', path: '/glossary/' };
+  if (normalized === '/about/') return { kind: 'about', path: '/about/' };
 
   const routeMatch = /^\/route\/([^/]+)\/$/.exec(normalized);
   if (routeMatch) {
@@ -180,8 +184,10 @@ export interface BreadcrumbContext {
     map: string;
     chain: string;
     crude: string;
+    scenarios: string;
     articles: string;
     glossary: string;
+    about: string;
     inside: string;
   };
 }
@@ -206,10 +212,14 @@ export function buildBreadcrumbs(route: RouteMatch, ctx: BreadcrumbContext): Bre
       return [...items, { label: ctx.labels.chain, href: '/chain/', current: true }];
     case 'crude':
       return [...items, { label: ctx.labels.crude, href: '/crude/', current: true }];
+    case 'scenarios':
+      return [...items, { label: ctx.labels.scenarios, href: '/scenarios/', current: true }];
     case 'articles':
       return [...items, { label: ctx.labels.articles, href: '/articles/', current: true }];
     case 'glossary':
       return [...items, { label: ctx.labels.glossary, href: '/glossary/', current: true }];
+    case 'about':
+      return [...items, { label: ctx.labels.about, href: '/about/', current: true }];
     case 'route':
       return [
         ...items,

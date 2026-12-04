@@ -55,3 +55,28 @@ test('raising keroEndPoint reallocates weight from diesel to kero-jet and expand
   assert.ok(cduHigh.dieselBandHeight < cduLow.dieselBandHeight);
   assert.equal(cduHigh.keroEndC, knob.range.max);
 });
+
+test('responsive Sankey layout auto-adjusts cleanly across phone, mid-size, and desktop widths', () => {
+  const dataset = loadDatasetFromDir(dataDir);
+  const knob = dataset.knobs[0];
+
+  for (const crude of dataset.crudes) {
+    const yields = calculateFractionYields(crude, knob.range.default, knob);
+    for (const width of [324, 560, 640, 940]) {
+      const responsive = buildYieldSankeyLayout(crude, yields, knob.range.default, knob, width);
+      assert.equal(responsive.viewBoxWidth, width);
+      assert.equal(responsive.showSideFeed, width >= 620);
+      assert.ok(responsive.viewBoxHeight <= 270);
+      assert.ok(responsive.targetX > responsive.sourceX + responsive.sourceWidth + 60);
+      assert.equal(responsive.bands.length, 5);
+      for (let i = 1; i < responsive.bands.length; i += 1) {
+        const prev = responsive.bands[i - 1];
+        const curr = responsive.bands[i];
+        assert.ok(
+          curr.midYRight - prev.midYRight >= 24,
+          `Expected >= 24px label spacing at width ${width} on ${crude.id}, got ${curr.midYRight - prev.midYRight}`
+        );
+      }
+    }
+  }
+});

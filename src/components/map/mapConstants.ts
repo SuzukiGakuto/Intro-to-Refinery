@@ -1,5 +1,4 @@
 import type { GridCell, Lang, ProductColorToken, RoleId } from '../../types/data';
-import type { FractionYieldResult } from '../../utils/model';
 
 export const SCHEMATIC_SHORT_LABELS: Record<string, { ja: string; en: string }> = {
   'kero-hdt': { ja: '灯油・Jet水素化精製', en: 'Kero / Jet HDT' },
@@ -53,22 +52,6 @@ export const BACKBONE_FLOW_EDGES = new Set([
   'e-cdu-naphtha',
   'e-cdu-vdu',
 ]);
-
-export function getStreamThickness(from: string, to: string, yields: FractionYieldResult): number {
-  if (from === 'cdu' && to === 'kero-hdt') {
-    return Math.max(2.2, Math.min(6, yields.keroJetWt / 3.8));
-  }
-  if (from === 'cdu' && to === 'diesel-hdt') {
-    return Math.max(2.2, Math.min(6, yields.dieselWt / 4.5));
-  }
-  if (from === 'cdu' && to === 'naphtha-hdt') {
-    return Math.max(2.2, Math.min(6, yields.naphthaWt / 6.5));
-  }
-  if (from === 'cdu' && to === 'vdu') {
-    return Math.max(2.2, Math.min(6.5, yields.residueWt / 8.5));
-  }
-  return 2.6;
-}
 
 export interface PointerDragState {
   unitId: string;

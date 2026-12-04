@@ -79,7 +79,7 @@ export function GlossaryView({
           onChange={(e) => onChangeQuery(e.target.value)}
           aria-label={v.glossary_search_aria}
           placeholder={v.glossary_search_placeholder}
-          className="min-h-[44px] w-full rounded-xl border border-slate-300 bg-white pl-10 pr-4 text-sm text-slate-900 placeholder:text-slate-400 focus:border-sky-600 focus:outline-none dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100"
+          className="min-h-[44px] w-full rounded-xl border border-slate-300 bg-white pl-10 pr-4 text-sm text-slate-900 placeholder:text-slate-400 focus:border-sky-700 focus:ring-2 focus:ring-sky-600/30 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100"
         />
       </div>
 

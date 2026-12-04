@@ -6,21 +6,25 @@ import path from 'node:path';
 import test from 'node:test';
 import { DatasetSchema } from './schemas';
 import { loadForbiddenTermsConfig, scanContentForSecrets } from './scan-secrets';
+import { generateStaticSite } from './staticSiteGenerator';
 import { loadDatasetFromDir, validateDataset } from './validate-data';
 import { verifyDistDirectory } from './verify-dist';
 
 const ROOT_DIR = path.resolve(process.cwd());
 const DATA_DIR = path.join(ROOT_DIR, 'data');
 
-function createBaseDistFixture(robotsBody: string, headersBody: string): string {
+function createBaseDistFixture(allowIndexing: boolean, headersBody: string): string {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'f2-dist-'));
   fs.mkdirSync(path.join(dir, 'assets'), { recursive: true });
-  fs.writeFileSync(path.join(dir, 'index.html'), '<!doctype html><html><head><title>App</title></head><body></body></html>');
-  fs.writeFileSync(path.join(dir, '_redirects'), '/* /index.html 200\n');
+  fs.writeFileSync(
+    path.join(dir, 'index.html'),
+    '<!doctype html><html lang="ja"><head><title>App</title><meta name="description" content="desc" /><meta property="og:title" content="App" /><meta property="og:description" content="desc" /></head><body><div id="root"></div></body></html>'
+  );
+  fs.writeFileSync(path.join(dir, '_redirects'), '/map/map /map/ 301\n');
   fs.writeFileSync(path.join(dir, '_headers'), headersBody);
-  fs.writeFileSync(path.join(dir, 'robots.txt'), robotsBody);
   fs.writeFileSync(path.join(dir, 'assets', 'index-test.js'), 'console.log("ok");\n');
   fs.writeFileSync(path.join(dir, 'assets', 'font-test.woff2'), 'woff2');
+  generateStaticSite(dir, DATA_DIR, { allowIndexing, siteUrl: '', warn: () => {} });
   return dir;
 }
 
@@ -120,20 +124,14 @@ test('verifyDistDirectory enforces ALLOW_INDEXING=false by default and ALLOW_IND
     '  Permissions-Policy: camera=()',
   ].join('\n');
 
-  const privateDir = createBaseDistFixture(
-    'User-agent: *\nDisallow: /\n',
-    `${baseHeaders}\n  X-Robots-Tag: noindex, nofollow\n`
-  );
-  assert.deepEqual(verifyDistDirectory(privateDir, false).errors, []);
-  assert.ok(verifyDistDirectory(privateDir, true).errors.length > 0);
+  const privateDir = createBaseDistFixture(false, baseHeaders);
+  assert.deepEqual(verifyDistDirectory(privateDir, { allowIndexing: false, siteUrl: '' }).errors, []);
+  assert.ok(verifyDistDirectory(privateDir, { allowIndexing: true, siteUrl: '' }).errors.length > 0);
   fs.rmSync(privateDir, { recursive: true, force: true });
 
-  const publicDir = createBaseDistFixture(
-    'User-agent: *\nAllow: /\n',
-    `${baseHeaders}\n`
-  );
-  assert.deepEqual(verifyDistDirectory(publicDir, true).errors, []);
-  assert.ok(verifyDistDirectory(publicDir, false).errors.length > 0);
+  const publicDir = createBaseDistFixture(true, baseHeaders);
+  assert.deepEqual(verifyDistDirectory(publicDir, { allowIndexing: true, siteUrl: '' }).errors, []);
+  assert.ok(verifyDistDirectory(publicDir, { allowIndexing: false, siteUrl: '' }).errors.length > 0);
   fs.rmSync(publicDir, { recursive: true, force: true });
 });
 

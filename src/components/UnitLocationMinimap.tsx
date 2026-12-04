@@ -151,7 +151,7 @@ export function UnitLocationMinimap({
                       width={MAP_NODE_W}
                       height={MAP_NODE_H}
                       rx={10}
-                      fill={isCurrent ? '#0284c7' : isNeighbor ? '#e0f2fe' : '#ffffff'}
+                      fill={isCurrent ? '#0369a1' : isNeighbor ? '#e0f2fe' : '#ffffff'}
                       stroke={isCurrent ? '#0c4a6e' : isNeighbor ? '#0284c7' : '#94a3b8'}
                       strokeWidth={isCurrent ? 4 : isNeighbor ? 2.5 : 1.5}
                     />

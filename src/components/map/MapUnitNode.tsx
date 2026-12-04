@@ -52,7 +52,9 @@ export function MapUnitNode({
 }: MapUnitNodeProps) {
   const m = i18nByLang[lang].ui.map;
   const pos = cell ? cellToPosition(cell) : { x: 748, y: 198 };
-  const opacity = isBeingDragged ? 0.35 : inRoute && roleMatched ? 1 : 0.22;
+  const isHighlighted = inRoute && roleMatched;
+  const frameOpacity = isBeingDragged ? 0.35 : isHighlighted ? 1 : 0.45;
+  const labelOpacity = isBeingDragged ? 0.45 : isHighlighted ? 1 : 0.92;
   const roleStyle = ROLE_COLORS[node.role];
   const label = pickText(node.name, lang);
   const shortOverride = SCHEMATIC_SHORT_LABELS[node.id]?.[lang];
@@ -82,9 +84,10 @@ export function MapUnitNode({
       }}
       className={`${
         editorActive && !pickingMapPosition ? 'cursor-grab active:cursor-grabbing' : 'cursor-pointer'
-      } focus:outline-none`}
+      } focus-visible:outline-2 focus-visible:outline-sky-700`}
     >
-      <g opacity={opacity}>
+      <g>
+        <g opacity={frameOpacity}>
         {isActiveStep && (
           <rect
             x={pos.x - 4}
@@ -191,14 +194,17 @@ export function MapUnitNode({
           </g>
         )}
 
-        {/* Unit Title */}
+        </g>
+
+        {/* Unit Title (kept legible even when dimmed for >=4.5:1 WCAG contrast) */}
         <text
           x={pos.x + MAP_NODE_W / 2}
           y={pos.y + 49}
           textAnchor="middle"
           fontSize={10.2}
           fontWeight={700}
-          fill="#0f172a"
+          fill={isHighlighted ? '#0f172a' : '#334155'}
+          opacity={labelOpacity}
         >
           {shortLabel}
         </text>
@@ -211,6 +217,7 @@ export function MapUnitNode({
           fontSize={8.2}
           fontWeight={500}
           fill="#475569"
+          opacity={labelOpacity}
         >
           {node.optional ? `${node.role} · ${m.optional_suffix}` : node.role}
         </text>

@@ -64,10 +64,11 @@ export function ValueChainView({
             <marker
               id="vc-arrow"
               viewBox="0 0 10 10"
-              refX="8"
+              refX="8.5"
               refY="5"
-              markerWidth="6"
-              markerHeight="6"
+              markerUnits="userSpaceOnUse"
+              markerWidth="9"
+              markerHeight="9"
               orient="auto-start-reverse"
             >
               <path d="M 0 1 L 10 5 L 0 9 z" fill="#0369a1" />
@@ -91,7 +92,7 @@ export function ValueChainView({
           <path d="M 254 152 C 272 152, 272 184, 290 184" fill="none" stroke="#0369a1" strokeWidth="2" markerEnd="url(#vc-arrow)" />
           <path d="M 412 86 C 430 86, 430 120, 448 120" fill="none" stroke="#0369a1" strokeWidth="2" markerEnd="url(#vc-arrow)" />
           <path d="M 412 184 C 430 184, 430 152, 448 152" fill="none" stroke="#0369a1" strokeWidth="2" markerEnd="url(#vc-arrow)" />
-          <path d="M 570 136 L 604 136" fill="none" stroke="#0369a1" strokeWidth="2.5" markerEnd="url(#vc-arrow)" />
+          <path d="M 570 136 L 604 136" fill="none" stroke="#0369a1" strokeWidth="2" markerEnd="url(#vc-arrow)" />
           <path d="M 744 120 C 762 120, 762 86, 780 86" fill="none" stroke="#0369a1" strokeWidth="2" markerEnd="url(#vc-arrow)" />
           <path d="M 744 152 C 762 152, 762 184, 780 184" fill="none" stroke="#0369a1" strokeWidth="2" markerEnd="url(#vc-arrow)" />
           <path d="M 902 184 L 936 184" fill="none" stroke="#0369a1" strokeWidth="2" markerEnd="url(#vc-arrow)" />

@@ -31,7 +31,6 @@ interface RefineryMapSvgProps {
   affectedNodes?: Set<string>;
   yields: FractionYieldResult;
   keroEndPoint?: number;
-  reduceMotion: boolean;
   showQcBranch: boolean;
   showTypicalBadge?: boolean;
   onToggleQcBranch: () => void;
@@ -47,7 +46,6 @@ export function RefineryMapSvg({
   affectedNodes,
   yields,
   keroEndPoint = 240,
-  reduceMotion,
   showQcBranch,
   showTypicalBadge = true,
   onToggleQcBranch,
@@ -222,21 +220,35 @@ export function RefineryMapSvg({
             <marker
               id="arrow-muted"
               viewBox="0 0 10 10"
-              refX="8"
+              refX="8.5"
               refY="5"
-              markerWidth="4.8"
-              markerHeight="4.8"
+              markerUnits="userSpaceOnUse"
+              markerWidth="9"
+              markerHeight="9"
               orient="auto-start-reverse"
             >
               <path d="M 0 1 L 10 5 L 0 9 z" fill="#94a3b8" />
             </marker>
             <marker
+              id="arrow-backbone"
+              viewBox="0 0 10 10"
+              refX="8.5"
+              refY="5"
+              markerUnits="userSpaceOnUse"
+              markerWidth="9"
+              markerHeight="9"
+              orient="auto-start-reverse"
+            >
+              <path d="M 0 1 L 10 5 L 0 9 z" fill="#64748b" />
+            </marker>
+            <marker
               id="arrow-active"
               viewBox="0 0 10 10"
-              refX="8"
+              refX="8.5"
               refY="5"
-              markerWidth="5.5"
-              markerHeight="5.5"
+              markerUnits="userSpaceOnUse"
+              markerWidth="9"
+              markerHeight="9"
               orient="auto-start-reverse"
             >
               <path d="M 0 1 L 10 5 L 0 9 z" fill={activeStreamColor} />
@@ -262,8 +274,6 @@ export function RefineryMapSvg({
             showQcBranch={showQcBranch}
             highlightRoute={highlightRoute}
             activeStreamColor={activeStreamColor}
-            yields={yields}
-            reduceMotion={reduceMotion}
           />
 
           {l1Nodes.map((node) => {

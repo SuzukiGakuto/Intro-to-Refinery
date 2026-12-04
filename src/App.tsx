@@ -1,4 +1,4 @@
-import { lazy, Suspense, useCallback, useEffect, useMemo, useState } from 'react';
+import { type CSSProperties, lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { LazyMotion, m, MotionConfig } from 'motion/react';
 import { CanvasStage } from './components/CanvasStage';
 import { type ExplanationContext, ExplanationPanel } from './components/ExplanationPanel';
@@ -7,16 +7,11 @@ import { Header } from './components/Header';
 import { MobileBottomSheet } from './components/MobileBottomSheet';
 import { type AccessibilityPrefs, SettingsModal } from './components/SettingsModal';
 import { ContentProvider, useContent } from './context/ContentContext';
-import {
-  crudes,
-  economics,
-  getCrudeById,
-  i18nByLang,
-  knobs,
-  pickText,
-} from './data';
+import { crudes, economics, getCrudeById, i18nByLang, knobs } from './data';
 import type { Lang } from './types/data';
 import {
+  computeAppBreadcrumbs,
+  getDockedPanelCssValue,
   getRouteDepth,
   loadInitialSettings,
   type LocationState,
@@ -24,7 +19,8 @@ import {
   saveStoredSettings,
 } from './utils/appState';
 import { calculateFractionYields, trackEvent } from './utils/model';
-import { buildBreadcrumbs, extractQueryParam, parseRoute } from './utils/router';
+import { syncClientHeadMetadata } from './utils/pageMeta';
+import { extractQueryParam, parseRoute } from './utils/router';
 
 const loadMotionFeatures = () => import('./utils/motionFeatures').then((mod) => mod.default);
 
@@ -52,6 +48,10 @@ function AppInner() {
   const [zoomDirection, setZoomDirection] = useState<'in' | 'out' | 'neutral'>('neutral');
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [inspectorOpen, setInspectorOpen] = useState(false);
+  const [panelDocked, setPanelDocked] = useState<boolean>(initial.panelDocked);
+  const [panelWidth, setPanelWidth] = useState<number>(initial.panelWidth);
+  const panelDockedRef = useRef(panelDocked);
+  panelDockedRef.current = panelDocked;
   const [prefs, setPrefs] = useState<AccessibilityPrefs>(initial.prefs);
   const [lang, setLang] = useState<Lang>(initial.lang);
   const [engineerMode, setEngineerMode] = useState<boolean>(initial.engineerMode);
@@ -84,7 +84,9 @@ function AppInner() {
         return { pathname: resolved.pathname, search: resolved.search };
       });
       setRouteStepIndex(0);
-      setInspectorOpen(false);
+      if (!panelDockedRef.current) {
+        setInspectorOpen(false);
+      }
     };
 
     const current = `${window.location.pathname}${window.location.search}`;
@@ -113,18 +115,20 @@ function AppInner() {
     const root = document.documentElement;
     root.lang = lang;
     root.classList.toggle('text-lg-mode', prefs.largeText);
-    root.classList.toggle('reduce-motion', prefs.reduceMotion);
     root.classList.toggle('dark', prefs.darkMode);
-    document.title = t.site.title;
 
-    saveStoredSettings({ prefs, lang, engineerMode });
-  }, [prefs, lang, engineerMode, t.site.title]);
+    saveStoredSettings({ prefs, lang, engineerMode, panelDocked, panelWidth });
+  }, [prefs, lang, engineerMode, panelDocked, panelWidth]);
 
   const route = useMemo(() => parseRoute(locationState.pathname), [locationState.pathname]);
   const selectedChainNodeId = useMemo(
     () => (route.kind === 'chain' ? extractQueryParam(locationState.search, 'node') : null),
     [route.kind, locationState.search]
   );
+
+  useEffect(() => {
+    syncClientHeadMetadata(route.path, lang, catalog, i18nByLang);
+  }, [route.path, lang, catalog]);
 
   const navigate = useCallback(
     (nextPath: string) => {
@@ -142,7 +146,9 @@ function AppInner() {
       });
       setRouteStepIndex(0);
       setSelectedMapUnitId(null);
-      setInspectorOpen(false);
+      if (!panelDockedRef.current) {
+        setInspectorOpen(false);
+      }
 
       if (nextParsed.kind === 'route') {
         trackEvent('route_selected', { product: nextParsed.productId });
@@ -207,44 +213,18 @@ function AppInner() {
     setInspectorOpen(true);
   }, []);
 
-  const breadcrumbs = useMemo(() => {
-    const productName =
-      route.kind === 'route'
-        ? pickText(getProductById(route.productId)?.name, lang)
-        : undefined;
-    const unitName =
-      route.kind === 'unit' || route.kind === 'unit-inside'
-        ? pickText(getNodeById(route.unitId)?.name, lang)
-        : undefined;
-    const conceptName =
-      route.kind === 'concept'
-        ? pickText(getConceptById(route.conceptId)?.name, lang)
-        : undefined;
-    const chainNode =
-      route.kind === 'chain' && selectedChainNodeId
-        ? getNodeById(selectedChainNodeId)
-        : undefined;
-    const chainNodeName =
-      chainNode && chainNode.layer === 'L0'
-        ? pickText(chainNode.name, lang)
-        : undefined;
-
-    return buildBreadcrumbs(route, {
-      productName,
-      unitName,
-      conceptName,
-      chainNodeName,
-      labels: {
-        l0: t.breadcrumbs.l0,
-        map: t.nav.map,
-        chain: t.nav.chain,
-        crude: t.nav.crude,
-        articles: t.nav.articles,
-        glossary: t.nav.glossary,
-        inside: t.breadcrumbs.inside,
-      },
-    });
-  }, [route, selectedChainNodeId, lang, t, getProductById, getNodeById, getConceptById]);
+  const breadcrumbs = useMemo(
+    () =>
+      computeAppBreadcrumbs({
+        route,
+        selectedChainNodeId,
+        lang,
+        getProductById,
+        getNodeById,
+        getConceptById,
+      }),
+    [route, selectedChainNodeId, lang, getProductById, getNodeById, getConceptById]
+  );
 
   const explanationContext: ExplanationContext = {
     lang,
@@ -257,10 +237,20 @@ function AppInner() {
     onNavigate: navigate,
   };
 
+  const dockedAndOpen = inspectorOpen && panelDocked;
+  const dockedShellStyle = dockedAndOpen
+    ? ({ '--panel-width': getDockedPanelCssValue(panelWidth) } as CSSProperties)
+    : undefined;
+
   return (
-    <MotionConfig reducedMotion={prefs.reduceMotion ? 'always' : 'user'}>
+    <MotionConfig reducedMotion="user">
       <LazyMotion features={loadMotionFeatures}>
-        <div className="flex min-h-screen flex-col bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100">
+        <div
+          style={dockedShellStyle}
+          className={`flex min-h-screen flex-col bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 ${
+            dockedAndOpen ? 'md:pr-[var(--panel-width)]' : ''
+          }`}
+        >
           <a
             href="#main-content"
             className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-lg focus:bg-sky-700 focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-white"
@@ -283,6 +273,7 @@ function AppInner() {
             breadcrumbs={breadcrumbs}
             onNavigate={navigate}
             onOpenSettings={() => setSettingsOpen(true)}
+            compactLayout={dockedAndOpen}
           />
 
           {import.meta.env.DEV && LazyDevEditorShell && canUseDevEditor && (
@@ -299,22 +290,16 @@ function AppInner() {
             >
               <m.div
                 key={route.path}
-                data-zoom-transition={prefs.reduceMotion ? 'static' : zoomDirection}
+                data-zoom-transition={zoomDirection}
                 initial={
-                  prefs.reduceMotion
-                    ? false
-                    : zoomDirection === 'in'
-                      ? { opacity: 0.72, scale: 0.96 }
-                      : zoomDirection === 'out'
-                        ? { opacity: 0.72, scale: 1.04 }
-                        : { opacity: 0.9, scale: 1 }
+                  zoomDirection === 'in'
+                    ? { opacity: 0.72, scale: 0.96 }
+                    : zoomDirection === 'out'
+                      ? { opacity: 0.72, scale: 1.04 }
+                      : { opacity: 0.9, scale: 1 }
                 }
                 animate={{ opacity: 1, scale: 1 }}
-                transition={
-                  prefs.reduceMotion
-                    ? { duration: 0 }
-                    : { duration: 0.24, ease: [0.16, 1, 0.3, 1] }
-                }
+                transition={{ duration: 0.24, ease: [0.16, 1, 0.3, 1] }}
                 style={{ transformOrigin: '50% 24%' }}
               >
                 <CanvasStage
@@ -340,7 +325,6 @@ function AppInner() {
                   onSelectMapUnitId={handleSelectMapUnit}
                   selectedChainNodeId={selectedChainNodeId}
                   onOpenInspector={() => setInspectorOpen(true)}
-                  reduceMotion={prefs.reduceMotion}
                   showQcBranch={showQcBranch}
                   onToggleQcBranch={() => setShowQcBranch((v) => !v)}
                   onNavigate={navigate}
@@ -354,13 +338,21 @@ function AppInner() {
             onClose={() => setInspectorOpen(false)}
             route={route}
             ctx={explanationContext}
+            docked={panelDocked}
+            onToggleDocked={() => setPanelDocked((v) => !v)}
+            widthPx={panelWidth}
+            onChangeWidth={setPanelWidth}
           />
 
           <div className="pb-24 md:pb-0">
             <Footer lang={lang} onNavigate={navigate} />
           </div>
 
-          <MobileBottomSheet route={route} ctx={explanationContext} />
+          <MobileBottomSheet
+            route={route}
+            ctx={explanationContext}
+            onOpenSettings={() => setSettingsOpen(true)}
+          />
 
           <SettingsModal
             open={settingsOpen}

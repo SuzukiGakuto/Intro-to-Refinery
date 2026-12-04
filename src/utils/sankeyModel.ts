@@ -24,6 +24,8 @@ export interface SankeyBand {
   textColor: string;
 }
 
+export type SankeyLayoutVariant = 'wide' | 'compact';
+
 export interface SankeyLayout {
   viewBoxWidth: number;
   viewBoxHeight: number;
@@ -34,6 +36,7 @@ export interface SankeyLayout {
   targetX: number;
   targetWidth: number;
   totalWt: number;
+  showSideFeed: boolean;
   bands: SankeyBand[];
 }
 
@@ -129,17 +132,63 @@ export function buildYieldSankeyLayout(
   crude: CrudeItem,
   yields: FractionYieldResult,
   keroEndPointC: number,
-  knob: KnobItem
+  knob: KnobItem,
+  variantOrWidth: SankeyLayoutVariant | number = 'wide'
 ): SankeyLayout {
-  const viewBoxWidth = 940;
-  const viewBoxHeight = 270;
-  const sourceX = 195;
-  const sourceWidth = 22;
-  const targetX = 635;
-  const targetWidth = 22;
-  const topMargin = 18;
-  const bottomMargin = 18;
-  const gapPx = 10;
+  let viewBoxWidth: number;
+  let viewBoxHeight: number;
+  let sourceX: number;
+  let sourceWidth: number;
+  let targetX: number;
+  let targetWidth: number;
+  let topMargin: number;
+  let bottomMargin: number;
+  let gapPx: number;
+  let minRightBandH: number;
+  let showSideFeed: boolean;
+
+  if (typeof variantOrWidth === 'number') {
+    const w = Math.round(Math.max(300, Math.min(960, variantOrWidth)));
+    viewBoxWidth = w;
+    showSideFeed = w >= 620;
+
+    if (showSideFeed) {
+      viewBoxHeight = 270;
+      sourceX = Math.round(Math.min(195, Math.max(150, w * 0.21)));
+      sourceWidth = 22;
+      targetWidth = 22;
+      const rightLabelReserve = Math.round(Math.min(283, Math.max(210, w * 0.29)));
+      targetX = w - rightLabelReserve - targetWidth;
+      topMargin = 18;
+      bottomMargin = 18;
+      gapPx = 10;
+      minRightBandH = 6;
+    } else {
+      viewBoxHeight = 264;
+      sourceX = 4;
+      sourceWidth = w >= 460 ? 18 : 14;
+      targetWidth = w >= 460 ? 18 : 14;
+      const rightLabelReserve = Math.round(Math.min(240, Math.max(182, w * 0.43)));
+      targetX = w - rightLabelReserve - targetWidth;
+      topMargin = 14;
+      bottomMargin = 14;
+      gapPx = 16;
+      minRightBandH = 8;
+    }
+  } else {
+    const isCompact = variantOrWidth === 'compact';
+    viewBoxWidth = isCompact ? 360 : 940;
+    viewBoxHeight = isCompact ? 264 : 270;
+    sourceX = isCompact ? 4 : 195;
+    sourceWidth = isCompact ? 16 : 22;
+    targetX = isCompact ? 136 : 635;
+    targetWidth = isCompact ? 14 : 22;
+    topMargin = isCompact ? 14 : 18;
+    bottomMargin = isCompact ? 14 : 18;
+    gapPx = isCompact ? 16 : 10;
+    minRightBandH = isCompact ? 8 : 6;
+    showSideFeed = !isCompact;
+  }
 
   const clampedKeroEnd = Math.round(
     Math.max(knob.range.min, Math.min(knob.range.max, keroEndPointC))
@@ -188,8 +237,7 @@ export function buildYieldSankeyLayout(
   for (const entry of rawEntries) {
     const shareRatio = Math.max(0, entry.weightWt) / safeTotal;
     const leftBandH = shareRatio * sourceHeight;
-    // Keep thin streams visible while strictly preserving proportional allocation
-    const rightBandH = Math.max(6, shareRatio * targetTotalBandHeight);
+    const rightBandH = Math.max(minRightBandH, shareRatio * targetTotalBandHeight);
 
     const leftY0 = leftCursor;
     const leftY1 = leftCursor + leftBandH;
@@ -242,6 +290,7 @@ export function buildYieldSankeyLayout(
     targetX,
     targetWidth,
     totalWt: Math.round(sumWt * 10) / 10,
+    showSideFeed,
     bands,
   };
 }

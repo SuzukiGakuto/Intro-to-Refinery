@@ -48,8 +48,10 @@ test('rendered page crawl scans every route and finds zero relative or duplicate
     { url: '/map/' },
     { url: '/chain/' },
     { url: '/crude/' },
+    { url: '/scenarios/' },
     { url: '/articles/' },
     { url: '/glossary/' },
+    { url: '/about/' },
     ...dataset.nodes
       .filter((n) => n.layer === 'L0' && n.id !== 'down-refinery')
       .map((n) => ({ url: '/chain/', search: `?node=${n.id}` })),
@@ -149,7 +151,6 @@ test('rendered page crawl scans every route and finds zero relative or duplicate
             onSelectMapUnitId: () => {},
             selectedChainNodeId,
             onOpenInspector: () => {},
-            reduceMotion: false,
             showQcBranch: true,
             onToggleQcBranch: () => {},
             onNavigate: () => {},
@@ -163,6 +164,7 @@ test('rendered page crawl scans every route and finds zero relative or duplicate
           React.createElement(MobileBottomSheet, {
             route,
             ctx,
+            onOpenSettings: () => {},
           }),
           React.createElement(Footer, {
             lang: 'ja',

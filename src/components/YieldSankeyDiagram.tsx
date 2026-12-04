@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { m } from 'motion/react';
 import { ArrowRight } from 'lucide-react';
 import { useContent } from '../context/ContentContext';
@@ -13,31 +13,68 @@ interface YieldSankeyDiagramProps {
   selectedCrude: CrudeItem;
   keroEndPoint: number;
   yields: FractionYieldResult;
-  reduceMotion: boolean;
   onNavigate: (path: string) => void;
 }
+
+const useIsomorphicLayoutEffect = typeof window !== 'undefined' ? useLayoutEffect : useEffect;
 
 export function YieldSankeyDiagram({
   lang,
   selectedCrude,
   keroEndPoint,
   yields,
-  reduceMotion,
   onNavigate,
 }: YieldSankeyDiagramProps) {
   const { getNodeById } = useContent();
+  const containerRef = useRef<HTMLDivElement>(null);
+  const [measuredWidth, setMeasuredWidth] = useState<number | null>(null);
   const [hoveredBandId, setHoveredBandId] = useState<SankeyFractionId | null>(null);
+
+  useIsomorphicLayoutEffect(() => {
+    const el = containerRef.current;
+    if (!el) return;
+
+    const updateWidth = () => {
+      const w = Math.round(el.getBoundingClientRect().width);
+      if (w > 0) {
+        setMeasuredWidth((prev) => (prev === w ? prev : w));
+      }
+    };
+
+    updateWidth();
+
+    if (typeof ResizeObserver !== 'undefined') {
+      const observer = new ResizeObserver(updateWidth);
+      observer.observe(el);
+      return () => observer.disconnect();
+    }
+
+    window.addEventListener('resize', updateWidth);
+    return () => window.removeEventListener('resize', updateWidth);
+  }, []);
+
+  const effectiveWidth = measuredWidth ?? 760;
+  const prevWidthRef = useRef(effectiveWidth);
+  const isResizing = prevWidthRef.current !== effectiveWidth;
+
+  useIsomorphicLayoutEffect(() => {
+    prevWidthRef.current = effectiveWidth;
+  }, [effectiveWidth]);
+
   const ja = lang === 'ja';
   const knob = knobs[0];
   const cduNode = getNodeById('cdu');
-  const layout = buildYieldSankeyLayout(selectedCrude, yields, keroEndPoint, knob);
+  const layout = buildYieldSankeyLayout(selectedCrude, yields, keroEndPoint, knob, effectiveWidth);
   const hoveredBand = hoveredBandId
     ? layout.bands.find((b) => b.id === hoveredBandId)
     : undefined;
 
-  const ribbonTransition = reduceMotion
+  const ribbonTransition = isResizing
     ? { duration: 0 }
     : { duration: 0.36, ease: [0.16, 1, 0.3, 1] as const };
+  const residueCut = selectedCrude.provenance?.residue_cut_c ?? knob.atm_end_c;
+  const labelOffset = layout.showSideFeed ? 10 : 8;
+  const minTargetHeight = layout.showSideFeed ? 6 : 8;
 
   return (
     <section
@@ -66,7 +103,25 @@ export function YieldSankeyDiagram({
         </div>
       </div>
 
-      <div className="overflow-x-auto">
+      <div ref={containerRef} className="w-full">
+        {!layout.showSideFeed && (
+          <div className="mb-2 flex flex-wrap items-baseline justify-between gap-x-3 gap-y-0.5 text-xs">
+            <div className="flex flex-wrap items-baseline gap-2">
+              <span className="font-bold text-slate-900 dark:text-slate-100">
+                {selectedCrude.name}
+              </span>
+              <span className="font-mono font-bold text-sky-700 dark:text-sky-400">
+                {`100.0 wt% (${ja ? '原油投入' : 'Feed'})`}
+              </span>
+            </div>
+            <span className="text-[11px] text-slate-600 dark:text-slate-400">
+              {`API ${selectedCrude.api} · S ${selectedCrude.sulfur_wt} wt% · ${
+                ja ? `残油 >${residueCut}℃` : `Residue >${residueCut}°C`
+              }`}
+            </span>
+          </div>
+        )}
+
         <svg
           viewBox={`0 0 ${layout.viewBoxWidth} ${layout.viewBoxHeight}`}
           role="img"
@@ -75,9 +130,9 @@ export function YieldSankeyDiagram({
               ? `${selectedCrude.name} の留分別歩留まりサンキー図（灯油終点 ${keroEndPoint}℃）`
               : `Yield Sankey diagram for ${selectedCrude.name} at ${keroEndPoint}°C kerosene cut`
           }
-          className="mx-auto h-auto w-full min-w-[660px] max-w-[980px]"
+          data-testid="yield-sankey-svg"
+          className="mx-auto block h-auto w-full max-w-[960px]"
         >
-          {/* Left Source Trunk (Crude Feed -> CDU) */}
           <rect
             x={layout.sourceX}
             y={layout.sourceTopY}
@@ -86,51 +141,57 @@ export function YieldSankeyDiagram({
             rx={4}
             fill="#0f172a"
           />
-          <text
-            x={layout.sourceX - 10}
-            y={layout.viewBoxHeight / 2 - 18}
-            textAnchor="end"
-            fontSize="12"
-            fontWeight="700"
-            fill="#0f172a"
-          >
-            {selectedCrude.name}
-          </text>
-          <text
-            x={layout.sourceX - 10}
-            y={layout.viewBoxHeight / 2 - 2}
-            textAnchor="end"
-            fontSize="10"
-            fill="#475569"
-          >
-            {`API ${selectedCrude.api} · S ${selectedCrude.sulfur_wt} wt%`}
-          </text>
-          <text
-            x={layout.sourceX - 10}
-            y={layout.viewBoxHeight / 2 + 15}
-            textAnchor="end"
-            fontSize="11"
-            fontWeight="700"
-            fill="#0369a1"
-          >
-            {`100.0 wt% (${ja ? '原油投入' : 'Feed'})`}
-          </text>
-          <text
-            x={layout.sourceX - 12}
-            y={layout.viewBoxHeight / 2 + 31}
-            textAnchor="end"
-            fontSize="10"
-            fill="#64748b"
-          >
-            {ja
-              ? `残油基準: >${selectedCrude.provenance?.residue_cut_c ?? knob.atm_end_c}℃ (wt%)`
-              : `Residue >${selectedCrude.provenance?.residue_cut_c ?? knob.atm_end_c}°C (wt%)`}
-          </text>
 
-          {/* Source segments stacked cleanly inside trunk */}
+          {layout.showSideFeed && (
+            <>
+              <text
+                x={layout.sourceX - 10}
+                y={layout.viewBoxHeight / 2 - 18}
+                textAnchor="end"
+                fontSize="12"
+                fontWeight="700"
+                className="fill-slate-900 dark:fill-slate-100"
+              >
+                {selectedCrude.name}
+              </text>
+              <text
+                x={layout.sourceX - 10}
+                y={layout.viewBoxHeight / 2 - 2}
+                textAnchor="end"
+                fontSize="10"
+                className="fill-slate-600 dark:fill-slate-400"
+              >
+                {`API ${selectedCrude.api} · S ${selectedCrude.sulfur_wt} wt%`}
+              </text>
+              <text
+                x={layout.sourceX - 10}
+                y={layout.viewBoxHeight / 2 + 15}
+                textAnchor="end"
+                fontSize="11"
+                fontWeight="700"
+                fill="#0369a1"
+              >
+                {`100.0 wt% (${ja ? '原油投入' : 'Feed'})`}
+              </text>
+              <text
+                x={layout.sourceX - 12}
+                y={layout.viewBoxHeight / 2 + 31}
+                textAnchor="end"
+                fontSize="10"
+                className="fill-slate-500 dark:fill-slate-400"
+              >
+                {ja
+                  ? `残油基準: >${residueCut}℃ (wt%)`
+                  : `Residue >${residueCut}°C (wt%)`}
+              </text>
+            </>
+          )}
+
           {layout.bands.map((band) => {
             const isHovered = hoveredBandId === band.id;
             const dimmed = hoveredBandId !== null && !isHovered;
+            const labelX = layout.targetX + layout.targetWidth + labelOffset;
+
             return (
               <g key={band.id}>
                 <m.rect
@@ -172,7 +233,7 @@ export function YieldSankeyDiagram({
                   initial={false}
                   animate={{
                     y: band.rightY0,
-                    height: Math.max(6, band.rightY1 - band.rightY0),
+                    height: Math.max(minTargetHeight, band.rightY1 - band.rightY0),
                     opacity: dimmed ? 0.4 : 1,
                   }}
                   transition={ribbonTransition}
@@ -180,7 +241,6 @@ export function YieldSankeyDiagram({
                   onMouseLeave={() => setHoveredBandId(null)}
                 />
 
-                {/* Clickable Downstream Label + Exact wt% */}
                 <a
                   href={band.href}
                   onClick={(e) => {
@@ -195,11 +255,11 @@ export function YieldSankeyDiagram({
                   className="cursor-pointer focus:outline-none"
                 >
                   <text
-                    x={layout.targetX + layout.targetWidth + 10}
+                    x={labelX}
                     y={band.midYRight - 2}
                     fontSize="11.5"
                     fontWeight="700"
-                    fill="#0f172a"
+                    className="fill-slate-900 dark:fill-slate-100"
                   >
                     {`${pickText(band.label, lang)} `}
                     <tspan fill={band.textColor} fontFamily="monospace">
@@ -207,10 +267,10 @@ export function YieldSankeyDiagram({
                     </tspan>
                   </text>
                   <text
-                    x={layout.targetX + layout.targetWidth + 10}
+                    x={labelX}
                     y={band.midYRight + 11}
                     fontSize="9.5"
-                    fill="#475569"
+                    className="fill-slate-600 dark:fill-slate-400"
                   >
                     {`${band.cutRangeLabel} → ${pickText(band.downstreamLabel, lang)}`}
                   </text>

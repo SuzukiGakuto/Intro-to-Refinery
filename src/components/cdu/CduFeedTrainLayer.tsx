@@ -71,7 +71,7 @@ export function CduFeedTrainLayer({ lang, crudeName, residueWt }: CduFeedTrainLa
       <text x="646" y="272" textAnchor="middle" fontSize="8" fill="#b45309">
         {c.fired_duty}
       </text>
-      <line x1="686" y1="255" x2="714" y2="255" stroke="#b45309" strokeWidth="2.8" markerEnd="url(#cdu-arrow-amber)" />
+      <line x1="686" y1="255" x2="714" y2="255" stroke="#b45309" strokeWidth="2" markerEnd="url(#cdu-arrow-amber)" />
 
       {/* Stripping Steam at Bottom (NO bottom reboiler) */}
       <line
@@ -93,7 +93,7 @@ export function CduFeedTrainLayer({ lang, crudeName, residueWt }: CduFeedTrainLa
       </text>
 
       {/* Bottoms -> Residue -> VDU */}
-      <line x1="780" y1="344" x2="780" y2="384" stroke="#475569" strokeWidth="2.6" markerEnd="url(#cdu-arrow)" />
+      <line x1="780" y1="344" x2="780" y2="384" stroke="#475569" strokeWidth="2" markerEnd="url(#cdu-arrow)" />
       <text x="780" y="403" textAnchor="middle" fontSize="10" fontWeight="700" fill="#0f172a">
         {formatText(c.atm_residue_tpl, { wt: residueWt })}
       </text>

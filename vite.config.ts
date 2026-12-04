@@ -4,6 +4,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { defineConfig, type Plugin } from 'vite';
 import { parse as parseYaml } from 'yaml';
+import { generateStaticSite } from './scripts/staticSiteGenerator';
 
 function yamlLoaderPlugin(): Plugin {
   return {
@@ -50,35 +51,15 @@ function stripDevEditorModules(): Plugin {
   };
 }
 
-function indexingProtectionPlugin(): Plugin {
+function staticSitePlugin(): Plugin {
   return {
-    name: 'indexing-protection',
+    name: 'static-site-generator',
     apply: 'build',
     closeBundle() {
       const distDir = path.resolve(import.meta.dirname, 'dist');
+      const dataDir = path.resolve(import.meta.dirname, 'data');
       if (!fs.existsSync(distDir)) return;
-
-      const allowIndexing = process.env.ALLOW_INDEXING === 'true';
-      const robotsContent = allowIndexing
-        ? 'User-agent: *\nAllow: /\n'
-        : 'User-agent: *\nDisallow: /\n';
-      fs.writeFileSync(path.join(distDir, 'robots.txt'), robotsContent, 'utf8');
-
-      const headersPath = path.join(distDir, '_headers');
-      if (fs.existsSync(headersPath)) {
-        const raw = fs.readFileSync(headersPath, 'utf8');
-        const cleanedLines = raw
-          .split(/\r?\n/)
-          .filter((line) => !/^\s*X-Robots-Tag:/i.test(line));
-        if (!allowIndexing) {
-          // Trim trailing blank lines before appending X-Robots-Tag under /*
-          while (cleanedLines.length > 0 && cleanedLines[cleanedLines.length - 1].trim() === '') {
-            cleanedLines.pop();
-          }
-          cleanedLines.push('  X-Robots-Tag: noindex, nofollow');
-        }
-        fs.writeFileSync(headersPath, `${cleanedLines.join('\n')}\n`, 'utf8');
-      }
+      generateStaticSite(distDir, dataDir);
     },
   };
 }
@@ -93,7 +74,7 @@ export default defineConfig(() => {
       yamlLoaderPlugin(),
       react(),
       tailwindcss(),
-      indexingProtectionPlugin(),
+      staticSitePlugin(),
     ],
     resolve: {
       alias: {

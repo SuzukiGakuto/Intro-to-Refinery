@@ -20,7 +20,6 @@ interface ProductRouteViewProps {
   activeScenario?: ScenarioItem;
   yields: FractionYieldResult;
   keroEndPoint: number;
-  reduceMotion: boolean;
   showQcBranch: boolean;
   onToggleQcBranch: () => void;
   onOpenInspector: () => void;
@@ -37,7 +36,6 @@ export function ProductRouteView({
   activeScenario,
   yields,
   keroEndPoint,
-  reduceMotion,
   showQcBranch,
   onToggleQcBranch,
   onOpenInspector,
@@ -167,7 +165,6 @@ export function ProductRouteView({
             affectedNodes={affectedNodes}
             yields={yields}
             keroEndPoint={keroEndPoint}
-            reduceMotion={reduceMotion}
             showQcBranch={showQcBranch}
             onToggleQcBranch={onToggleQcBranch}
             onSelectUnit={(unitId) => {

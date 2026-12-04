@@ -1,17 +1,24 @@
-# Static hosting 301 redirect rules (Cloudflare Pages / Netlify)
-# Explicit top-level duplicate path segment redirects (A1 / F1-4: no /:id/:id wildcards)
+# Static hosting 301 redirect rules (Cloudflare Pages)
+# All valid routes are pre-generated as static .../index.html files;
+# unknown paths fall through to dist/404.html with HTTP 404 (no /* /index.html 200 catch-all).
+
+# Explicit top-level duplicate path segment redirects
 /map/map /map/ 301
 /map/map/ /map/ 301
 /chain/chain /chain/ 301
 /chain/chain/ /chain/ 301
 /crude/crude /crude/ 301
 /crude/crude/ /crude/ 301
+/scenarios/scenarios /scenarios/ 301
+/scenarios/scenarios/ /scenarios/ 301
 /articles/articles /articles/ 301
 /articles/articles/ /articles/ 301
 /glossary/glossary /glossary/ 301
 /glossary/glossary/ /glossary/ 301
+/about/about /about/ 301
+/about/about/ /about/ 301
 
-# Explicit L0 hierarchy canonicalization: /unit/{L0-id}/ -> /chain/?node={L0-id} (A6)
+# Explicit L0 hierarchy canonicalization: /unit/{L0-id}/ -> /chain/?node={L0-id}
 /unit/down-refinery /map/ 301
 /unit/down-refinery/ /map/ 301
 /unit/up-explore /chain/?node=up-explore 301
@@ -31,5 +38,76 @@
 /unit/down-demand /chain/?node=down-demand 301
 /unit/down-demand/ /chain/?node=down-demand 301
 
-# SPA fallback (nested duplicate paths such as /route/lube/lube/ are canonicalized client-side)
-/* /index.html 200
+# Explicit product route duplicate path redirects
+/route/jet/jet /route/jet/ 301
+/route/jet/jet/ /route/jet/ 301
+/route/kero/kero /route/kero/ 301
+/route/kero/kero/ /route/kero/ 301
+/route/gasoline/gasoline /route/gasoline/ 301
+/route/gasoline/gasoline/ /route/gasoline/ 301
+/route/diesel/diesel /route/diesel/ 301
+/route/diesel/diesel/ /route/diesel/ 301
+/route/asphalt/asphalt /route/asphalt/ 301
+/route/asphalt/asphalt/ /route/asphalt/ 301
+/route/lube/lube /route/lube/ 301
+/route/lube/lube/ /route/lube/ 301
+/route/naphtha-petchem/naphtha-petchem /route/naphtha-petchem/ 301
+/route/naphtha-petchem/naphtha-petchem/ /route/naphtha-petchem/ 301
+
+# Explicit L1 unit duplicate path redirects
+/unit/crude-tank/crude-tank /unit/crude-tank/ 301
+/unit/crude-tank/crude-tank/ /unit/crude-tank/ 301
+/unit/desalter/desalter /unit/desalter/ 301
+/unit/desalter/desalter/ /unit/desalter/ 301
+/unit/cdu/cdu /unit/cdu/ 301
+/unit/cdu/cdu/ /unit/cdu/ 301
+/unit/cdu/cdu/inside /unit/cdu/inside/ 301
+/unit/cdu/cdu/inside/ /unit/cdu/inside/ 301
+/unit/vdu/vdu /unit/vdu/ 301
+/unit/vdu/vdu/ /unit/vdu/ 301
+/unit/naphtha-hdt/naphtha-hdt /unit/naphtha-hdt/ 301
+/unit/naphtha-hdt/naphtha-hdt/ /unit/naphtha-hdt/ 301
+/unit/kero-hdt/kero-hdt /unit/kero-hdt/ 301
+/unit/kero-hdt/kero-hdt/ /unit/kero-hdt/ 301
+/unit/diesel-hdt/diesel-hdt /unit/diesel-hdt/ 301
+/unit/diesel-hdt/diesel-hdt/ /unit/diesel-hdt/ 301
+/unit/reformer/reformer /unit/reformer/ 301
+/unit/reformer/reformer/ /unit/reformer/ 301
+/unit/fcc/fcc /unit/fcc/ 301
+/unit/fcc/fcc/ /unit/fcc/ 301
+/unit/hydrocracker/hydrocracker /unit/hydrocracker/ 301
+/unit/hydrocracker/hydrocracker/ /unit/hydrocracker/ 301
+/unit/residue-conv/residue-conv /unit/residue-conv/ 301
+/unit/residue-conv/residue-conv/ /unit/residue-conv/ 301
+/unit/asphalt-unit/asphalt-unit /unit/asphalt-unit/ 301
+/unit/asphalt-unit/asphalt-unit/ /unit/asphalt-unit/ 301
+/unit/lube-base/lube-base /unit/lube-base/ 301
+/unit/lube-base/lube-base/ /unit/lube-base/ 301
+/unit/dryer/dryer /unit/dryer/ 301
+/unit/dryer/dryer/ /unit/dryer/ 301
+/unit/additive/additive /unit/additive/ 301
+/unit/additive/additive/ /unit/additive/ 301
+/unit/gas-plant/gas-plant /unit/gas-plant/ 301
+/unit/gas-plant/gas-plant/ /unit/gas-plant/ 301
+/unit/sru/sru /unit/sru/ 301
+/unit/sru/sru/ /unit/sru/ 301
+/unit/h2-plant/h2-plant /unit/h2-plant/ 301
+/unit/h2-plant/h2-plant/ /unit/h2-plant/ 301
+/unit/blender/blender /unit/blender/ 301
+/unit/blender/blender/ /unit/blender/ 301
+/unit/qc-release/qc-release /unit/qc-release/ 301
+/unit/qc-release/qc-release/ /unit/qc-release/ 301
+/unit/product-tank/product-tank /unit/product-tank/ 301
+/unit/product-tank/product-tank/ /unit/product-tank/ 301
+/unit/loading/loading /unit/loading/ 301
+/unit/loading/loading/ /unit/loading/ 301
+/unit/utilities/utilities /unit/utilities/ 301
+/unit/utilities/utilities/ /unit/utilities/ 301
+
+# Explicit concept duplicate path redirects
+/concept/flashing/flashing /concept/flashing/ 301
+/concept/flashing/flashing/ /concept/flashing/ 301
+/concept/distillation/distillation /concept/distillation/ 301
+/concept/distillation/distillation/ /concept/distillation/ 301
+/concept/hydrotreating/hydrotreating /concept/hydrotreating/ 301
+/concept/hydrotreating/hydrotreating/ /concept/hydrotreating/ 301

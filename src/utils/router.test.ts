@@ -85,8 +85,10 @@ test('parses all specification URL paths accurately', () => {
     conceptId: 'distillation',
   });
   assert.deepEqual(parseRoute('/crude/'), { kind: 'crude', path: '/crude/' });
+  assert.deepEqual(parseRoute('/scenarios/'), { kind: 'scenarios', path: '/scenarios/' });
   assert.deepEqual(parseRoute('/articles/'), { kind: 'articles', path: '/articles/' });
   assert.deepEqual(parseRoute('/glossary/'), { kind: 'glossary', path: '/glossary/' });
+  assert.deepEqual(parseRoute('/about/'), { kind: 'about', path: '/about/' });
   assert.deepEqual(parseRoute('/unknown/path'), { kind: 'not-found', path: '/unknown/path/' });
 });
 
@@ -96,8 +98,10 @@ test('builds hierarchical breadcrumbs matching 全体 > 製品/装置 > 内部 a
     map: '製油所全体図',
     chain: 'バリューチェン',
     crude: '原油比較',
+    scenarios: '制約・経済・シナリオ',
     articles: '記事・出典',
     glossary: '用語集',
+    about: '使い方と限界',
     inside: '内部',
   };
 
