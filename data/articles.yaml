@@ -12,27 +12,27 @@ articles:
     nodes: [crude-tank, mid-tanker]
 
   - id: a-day4
-    title: 減圧蒸留装置（VDU）
+    title: 真空にすると、なぜ「低い温度」で分けられる？ 減圧蒸留装置（VDU）が重い残油に向き合う理由
     url: https://note.com/oil_kun_eng/n/n3e4692623843
     status: published
     nodes: [vdu]
 
   - id: a-day5
-    title: 水素化精製
+    title: なぜ水素と触媒で「磨く」のか？水素化精製（Hydrotreater）が製品と後段設備を守る理由を解説
     url: https://note.com/oil_kun_eng/n/nf0376ba475b0
     status: published
     nodes: [naphtha-hdt, kero-hdt, diesel-hdt]
 
   - id: a-day6
-    title: 重油・アスファルト・コークス
-    status: planned
-    planned_day: 6
+    title: 道路と船を支える「一番重い油」は「残りもの」？ アスファルトと重油がどう生まれるのか
+    url: https://note.com/oil_kun_eng/n/nc1c37832e9d5
+    status: published
     nodes: [asphalt-unit, residue-conv]
 
   - id: a-day7
-    title: 潤滑油（Group 1〜4）
-    status: planned
-    planned_day: 7
+    title: 燃やさずに「機械の命」を守る油—潤滑油（Lubricant）と基油（Base Oil）の世界を石油エンジニアが解説
+    url: https://note.com/oil_kun_eng/n/ned4b1686b8a6
+    status: published
     nodes: [lube-base]
 
   - id: a-day8

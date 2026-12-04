@@ -192,7 +192,17 @@ test('characterization: key routes render expected headings, badges, links, and 
     assert.ok(articlesJa.includes('noteで読む'));
     assert.ok(!articlesJa.includes('準備中（Day 4）'));
     assert.ok(!articlesJa.includes('準備中（Day 5）'));
-    assert.ok(articlesJa.includes('準備中（Day 6）'));
+    assert.ok(!articlesJa.includes('準備中（Day 6）'));
+    assert.ok(!articlesJa.includes('準備中（Day 7）'));
+    assert.ok(articlesJa.includes('準備中（Day 8）'));
+    assert.ok(articlesJa.includes('真空にすると、なぜ「低い温度」で分けられる？'));
+    assert.ok(articlesJa.includes('なぜ水素と触媒で「磨く」のか？'));
+    assert.ok(articlesJa.includes('アスファルトと重油がどう生まれるのか'));
+    assert.ok(articlesJa.includes('潤滑油（Lubricant）と基油（Base Oil）'));
+    const day6Article = dataMod.articles.find((a: { id: string }) => a.id === 'a-day6');
+    const day7Article = dataMod.articles.find((a: { id: string }) => a.id === 'a-day7');
+    assert.ok(day6Article?.url && articlesJa.includes(day6Article.url));
+    assert.ok(day7Article?.url && articlesJa.includes(day7Article.url));
     assert.ok(articlesJa.includes('references.yaml'));
 
     const glossaryJa = renderPage('/glossary/', 'ja');
