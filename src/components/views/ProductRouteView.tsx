@@ -3,6 +3,7 @@ import { useContent } from '../../context/ContentContext';
 import { formatText, i18nByLang, pickText } from '../../data';
 import type { Lang, ScenarioItem } from '../../types/data';
 import type { FractionYieldResult } from '../../utils/model';
+import { analyzeProductPathway } from '../../utils/refineryGraph';
 import { StatusBadge } from '../MetaBadges';
 import { RefineryMapSvg } from '../RefineryMapSvg';
 import { UnitIcon } from '../UnitSymbolSvg';
@@ -60,6 +61,12 @@ export function ProductRouteView({
   const activeStepUnitId = product.route[safeIdx];
   const activeStepUnit = getNodeById(activeStepUnitId);
   const scenarioAffectsProduct = activeScenario?.affected_products.includes(product.id);
+  const pathwayAnalysis = analyzeProductPathway(
+    product,
+    catalog.nodes,
+    catalog.edges,
+    showQcBranch
+  );
 
   return (
     <div className="space-y-4">
@@ -160,6 +167,7 @@ export function ProductRouteView({
           <RefineryMapSvg
             lang={lang}
             highlightRoute={product.route}
+            pathwayAnalysis={pathwayAnalysis}
             routeColorToken={product.color_token}
             activeStepUnitId={activeStepUnitId}
             affectedNodes={affectedNodes}

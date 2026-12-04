@@ -72,6 +72,43 @@ export function extractQueryParam(search: string, key: string): string | null {
   return val && val.trim().length > 0 ? val.trim() : null;
 }
 
+export interface MapQueryState {
+  productId: string | null;
+  unitId: string | null;
+  hadInvalidProduct: boolean;
+  hadInvalidUnit: boolean;
+}
+
+export function parseMapQueryState(
+  search: string,
+  validProductIds: ReadonlySet<string>,
+  validUnitIds: ReadonlySet<string>
+): MapQueryState {
+  const rawProduct = extractQueryParam(search, 'product');
+  const rawUnit = extractQueryParam(search, 'unit');
+
+  const productValid = rawProduct !== null && validProductIds.has(rawProduct);
+  const unitValid = rawUnit !== null && validUnitIds.has(rawUnit);
+
+  return {
+    productId: productValid ? rawProduct : null,
+    unitId: unitValid ? rawUnit : null,
+    hadInvalidProduct: rawProduct !== null && !productValid,
+    hadInvalidUnit: rawUnit !== null && !unitValid,
+  };
+}
+
+export function buildMapUrl(params: {
+  productId?: string | null;
+  unitId?: string | null;
+}): string {
+  const search = new URLSearchParams();
+  if (params.productId) search.set('product', params.productId);
+  if (params.unitId) search.set('unit', params.unitId);
+  const query = search.toString();
+  return query ? `/map/?${query}` : '/map/';
+}
+
 /**
  * Resolves duplicated URL paths (e.g. /route/lube/lube/, /unit/sru/sru/, /map/map/)
  * and L0 unit URLs (/unit/{L0-id}/) to their canonical destination paths.

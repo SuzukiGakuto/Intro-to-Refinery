@@ -1,7 +1,8 @@
 import type { RoleId } from './data';
 import type { HomeI18nStrings } from './homeI18n';
+import type { MapExplorerI18nStrings } from './mapI18n';
 
-export type { HomeI18nStrings };
+export type { HomeI18nStrings, MapExplorerI18nStrings };
 
 export interface I18nUiStrings {
   toolbar: {
@@ -253,6 +254,7 @@ export interface I18nUiStrings {
     h2s_sub: string;
   };
   home: HomeI18nStrings;
+  map_explorer: MapExplorerI18nStrings;
 }
 
 export interface I18nStrings {

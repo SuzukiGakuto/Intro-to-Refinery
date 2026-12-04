@@ -333,6 +333,7 @@ export function GuidedTourWorkspace({
                 keroEndPoint={keroEndPoint}
                 showQcBranch={showQcBranch}
                 showTypicalBadge={false}
+                showViewportTools={false}
                 onToggleQcBranch={onToggleQcBranch}
                 onSelectUnit={onSelectMapUnitId}
               />

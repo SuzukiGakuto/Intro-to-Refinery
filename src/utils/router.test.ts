@@ -2,10 +2,12 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
   buildBreadcrumbs,
+  buildMapUrl,
   canonicalizeRedirectPath,
   DEFAULT_L0_NODE_IDS,
   getChainNodeHref,
   normalizePathname,
+  parseMapQueryState,
   parseRoute,
 } from './router';
 
@@ -90,6 +92,29 @@ test('parses all specification URL paths accurately', () => {
   assert.deepEqual(parseRoute('/glossary/'), { kind: 'glossary', path: '/glossary/' });
   assert.deepEqual(parseRoute('/about/'), { kind: 'about', path: '/about/' });
   assert.deepEqual(parseRoute('/unknown/path'), { kind: 'not-found', path: '/unknown/path/' });
+});
+
+test('parses and builds /map/ query state safely with graceful fallback on invalid parameters', () => {
+  const products = new Set(['gasoline', 'jet', 'diesel']);
+  const units = new Set(['cdu', 'fcc', 'blender']);
+
+  assert.deepEqual(parseMapQueryState('?product=gasoline&unit=blender', products, units), {
+    productId: 'gasoline',
+    unitId: 'blender',
+    hadInvalidProduct: false,
+    hadInvalidUnit: false,
+  });
+
+  assert.deepEqual(parseMapQueryState('?product=unknown&unit=bad', products, units), {
+    productId: null,
+    unitId: null,
+    hadInvalidProduct: true,
+    hadInvalidUnit: true,
+  });
+
+  assert.equal(buildMapUrl({ productId: 'gasoline', unitId: 'blender' }), '/map/?product=gasoline&unit=blender');
+  assert.equal(buildMapUrl({ productId: 'jet', unitId: null }), '/map/?product=jet');
+  assert.equal(buildMapUrl({}), '/map/');
 });
 
 test('builds hierarchical breadcrumbs matching 全体 > 製品/装置 > 内部 and 全体 > バリューチェン > {要素}', () => {

@@ -15,7 +15,7 @@
     "ingest:crude": "tsx scripts/ingest-crude-assay.ts",
     "scan:secrets": "tsx scripts/scan-secrets.ts",
     "sync:articles": "tsx scripts/noteTitleSync.ts",
-    "test": "tsx --test scripts/validate-data.test.ts scripts/phaseBScripts.test.ts scripts/phaseF0Scripts.test.ts scripts/phaseF1Security.test.ts scripts/phaseF2Quality.test.ts scripts/phaseESite.test.ts scripts/noteTitleSync.test.ts src/utils/router.test.ts src/utils/linkAudit.test.ts src/utils/appCharacterization.test.ts src/utils/model.test.ts src/utils/sankeyModel.test.ts src/utils/guidedTour.test.ts src/dev/editorContent.test.ts src/utils/mapRouting.test.ts",
+    "test": "tsx --test scripts/validate-data.test.ts scripts/phaseBScripts.test.ts scripts/phaseF0Scripts.test.ts scripts/phaseF1Security.test.ts scripts/phaseF2Quality.test.ts scripts/phaseESite.test.ts scripts/noteTitleSync.test.ts src/utils/router.test.ts src/utils/refineryGraph.test.ts src/utils/linkAudit.test.ts src/utils/appCharacterization.test.ts src/utils/model.test.ts src/utils/sankeyModel.test.ts src/utils/guidedTour.test.ts src/dev/editorContent.test.ts src/utils/mapRouting.test.ts",
     "audit:links": "tsx scripts/audit-live-links.ts",
     "verify:dist": "tsx scripts/verify-dist.ts",
     "preview": "vite preview",

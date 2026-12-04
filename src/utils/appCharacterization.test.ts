@@ -24,6 +24,7 @@ test('characterization: key routes render expected headings, badges, links, and 
       { MobileBottomSheet },
       { SettingsModal },
       { GuidedTourWorkspace },
+      { MobileUnitInspectorCard },
       { calculateFractionYields },
       dataMod,
     ] = await Promise.all([
@@ -36,6 +37,7 @@ test('characterization: key routes render expected headings, badges, links, and 
       vite.ssrLoadModule('/src/components/MobileBottomSheet.tsx'),
       vite.ssrLoadModule('/src/components/SettingsModal.tsx'),
       vite.ssrLoadModule('/src/components/home/GuidedTourWorkspace.tsx'),
+      vite.ssrLoadModule('/src/components/views/MobileUnitInspectorCard.tsx'),
       vite.ssrLoadModule('/src/utils/model.ts'),
       vite.ssrLoadModule('/src/data/index.ts'),
     ]);
@@ -47,7 +49,12 @@ test('characterization: key routes render expected headings, badges, links, and 
     const renderPage = (
       url: string,
       lang: 'ja' | 'en',
-      opts: { search?: string; selectedMapUnitId?: string | null } = {}
+      opts: {
+        search?: string;
+        selectedMapUnitId?: string | null;
+        activeMapProductId?: string | null;
+        hadInvalidMapQuery?: boolean;
+      } = {}
     ): string => {
       const route = parseRoute(url);
       const selectedChainNodeId =
@@ -61,6 +68,8 @@ test('characterization: key routes render expected headings, badges, links, and 
         selectedCrude: defaultCrude,
         keroEndPoint: defaultKnob.range.default,
         selectedMapUnitId: opts.selectedMapUnitId ?? null,
+        activeMapProductId: opts.activeMapProductId ?? null,
+        showQcBranch: true,
         routeStepIndex: 0,
         onChangeRouteStep: () => {},
         onNavigate: () => {},
@@ -100,6 +109,11 @@ test('characterization: key routes render expected headings, badges, links, and 
             onChangeRouteStep: () => {},
             selectedMapUnitId: opts.selectedMapUnitId ?? null,
             onSelectMapUnitId: () => {},
+            activeMapProductId: opts.activeMapProductId ?? null,
+            hadInvalidMapQuery: opts.hadInvalidMapQuery ?? false,
+            onSelectMapProduct: () => {},
+            onClearMapUnit: () => {},
+            onResetMapSelection: () => {},
             selectedChainNodeId,
             onOpenInspector: () => {},
             showQcBranch: true,
@@ -215,10 +229,55 @@ test('characterization: key routes render expected headings, badges, links, and 
     assert.ok(tourStep6Html.includes('href="/map/"'));
     assert.ok(tourStep6Html.includes('最初からやり直す'));
 
-    // 1b. Refinery Map (/map/)
+    // 1b. Refinery Map (/map/) — product explorer, process zones, zoom controls & connectivity
     const mapJa = renderPage('/map/', 'ja', { selectedMapUnitId: 'cdu' });
     assert.ok(mapJa.includes('製油所全体図'));
     assert.ok(mapJa.includes('/route/jet/'));
+    assert.ok(mapJa.includes('data-testid="map-product-explorer-bar"'));
+    assert.ok(mapJa.includes('data-testid="map-viewport-controls"'));
+    assert.ok(mapJa.includes('data-testid="map-section-zones"'));
+    assert.ok(mapJa.includes('上流の装置を見る'));
+    assert.ok(mapJa.includes('下流の装置を見る'));
+    assert.ok(mapJa.includes('この装置を通る製品（関連経路）'));
+
+    const mapGasolineBlenderJa = renderPage('/map/', 'ja', {
+      activeMapProductId: 'gasoline',
+      selectedMapUnitId: 'blender',
+    });
+    assert.ok(mapGasolineBlenderJa.includes('data-testid="map-product-journey"'));
+    assert.ok(mapGasolineBlenderJa.includes('data-testid="map-converging-branches"'));
+    assert.ok(mapGasolineBlenderJa.includes('選択中の製品における役割'));
+    assert.ok(mapGasolineBlenderJa.includes('data-nav-upstream="fcc"'));
+    assert.ok(mapGasolineBlenderJa.includes('data-nav-upstream="reformer"'));
+
+    const mapInvalidQueryEn = renderPage('/map/', 'en', {
+      hadInvalidMapQuery: true,
+    });
+    assert.ok(mapInvalidQueryEn.includes('data-testid="map-product-explorer-bar"'));
+    assert.ok(
+      mapInvalidQueryEn.includes(dataMod.i18nByLang.en.ui.map_explorer.invalid_query_notice)
+    );
+
+    const mobileInspectorJa = renderToStaticMarkup(
+      React.createElement(
+        ContentProvider,
+        null,
+        React.createElement(MobileUnitInspectorCard, {
+          lang: 'ja',
+          unitId: 'blender',
+          activePathway: null,
+          showQcBranch: true,
+          onSelectUnit: () => {},
+          onSelectProduct: () => {},
+          onBackToJourney: () => {},
+          onNavigate: () => {},
+        })
+      )
+    );
+    assert.ok(mobileInspectorJa.includes('data-testid="mobile-unit-inspector"'));
+    assert.ok(mobileInspectorJa.includes('製品経路一覧に戻る'));
+    assert.ok(mobileInspectorJa.includes('上流の装置を見る'));
+    assert.ok(mobileInspectorJa.includes('下流の装置を見る'));
 
     // 2. Route (/route/jet/)
     const jetJa = renderPage('/route/jet/', 'ja');

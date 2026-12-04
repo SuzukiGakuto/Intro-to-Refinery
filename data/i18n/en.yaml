@@ -445,3 +445,57 @@ ui:
     step_6_p2: Product Routes—follow gasoline, jet fuel, kerosene, or diesel step by step across the schematic.
     step_6_p3: Crude Compare & CDU Inside—adjust crude types and cut points to see how yields shift.
     step_6_takeaway: Select the button below to open the full interactive Refinery Map and start exploring.
+  map_explorer:
+    zoom_controls_aria: Diagram zoom and reset controls
+    zoom_in: Zoom in (+)
+    zoom_out: Zoom out (-)
+    zoom_fit: Fit View
+    zoom_reset: Reset View
+    pan_hint: Drag diagram background to pan when zoomed
+    toggle_legend: Legend
+    legend_heading: Diagram Legend
+    legend_primary_flow: Primary product pathway
+    legend_branch_flow: Converging / blending branch
+    legend_optional_flow: Optional / site-dependent step or stream (dashed)
+    legend_utility_flow: Supporting utility feed (H2 / recovery)
+    legend_affected_unit: Active constraint or scenario impact
+    legend_recycle_note: Note—intra-tower reflux & heat integration are shown inside CDU L2 rather than L1 overview arrows.
+    section_banner_label: Refinery Process Sections (Flow progresses left to right)
+    selected_section_prefix: 'Active section:'
+    stage_col_1: I. Receipt & Desalt
+    stage_col_2: II. CDU & Utilities
+    stage_col_3: III. Treating & Vacuum
+    stage_col_4: IV. Conversion
+    stage_col_5: V. Blending & Finish
+    stage_col_6: VI. Storage, QC & Load
+    explore_product_heading: Highlight a Product Pathway on the Refinery Map
+    explore_all_units: All Units (Overview)
+    explore_reset: Reset Selection
+    announced_product_tpl: 'Highlighted manufacturing pathway for {product} ({steps} main steps).'
+    announced_all_units: Reset refinery map to full plant overview.
+    invalid_query_notice: Some URL parameters were unrecognized, so the default refinery overview is shown.
+    journey_heading: Manufacturing Stages & Intermediate Streams
+    journey_branches_heading: Converging / Branch Pathways
+    journey_optional_heading: Optional / Configuration-Dependent Steps
+    open_step_route_view: Open Step-by-Step Spec Route →
+    converge_badge: Converges
+    branch_badge: Blend branch
+    utility_badge: Utility feed
+    optional_badge: Optional
+    section_label_prefix: 'Process section:'
+    role_in_product_heading: Role in Selected Product
+    role_trunk_tpl: 'Step {step} of {total}: Core unit along primary pathway'
+    role_branch_tpl: Converging branch unit feeding intermediate blendstock
+    role_utility_tpl: Supporting utility providing hydrogen / service
+    role_outside_tpl: This unit is outside the standard pathway for {product} (active on other product lines).
+    upstream_heading: View Upstream Units (Inputs)
+    downstream_heading: View Downstream Units (Outputs)
+    related_products_heading: Products Using This Unit
+    no_upstream: Refinery entry point (no further upstream unit).
+    no_downstream: Refinery endpoint (dispatch / sulfur recovery).
+    converges_note_tpl: 'Streams combining at this unit: {streams}'
+    mobile_back_to_route: ← Back to Product Journey
+    mobile_inspect_unit: Details & Links
+    mobile_select_unit_hint: Tap any unit to inspect its role and navigate upstream or downstream.
+    mobile_view_full_unit_page: Open Full Unit Page (L1) →
+    hover_select_hint: Click to inspect details & upstream/downstream links

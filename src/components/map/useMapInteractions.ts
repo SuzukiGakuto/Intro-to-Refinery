@@ -43,7 +43,7 @@ export function useMapInteractions({
     if (!rect.width || !rect.height) return null;
     return {
       x: ((clientX - rect.left) / rect.width) * MAP_VIEW_W,
-      y: ((clientY - rect.top) / rect.height) * MAP_VIEW_H,
+      y: ((clientY - rect.top) / rect.height) * (MAP_VIEW_H + 36) - 34,
     };
   };
 

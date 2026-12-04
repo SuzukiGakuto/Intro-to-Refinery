@@ -445,3 +445,57 @@ ui:
     step_6_p2: 製品ルート：ジェット燃料・ガソリン・軽油などがどの順番で装置を通るか、ステップごとに辿れます。
     step_6_p3: 原油比較やCDU内部図解：原油の種類や切り分け温度を変えると、製品の取れ方がどう変わるかも実験できます。
     step_6_takeaway: 次のボタンから「製油所の全体図」へ移動して、実際の装置シンボルをクリックしてみてください。
+  map_explorer:
+    zoom_controls_aria: プロセス図の拡大・縮小・移動
+    zoom_in: 拡大 (+)
+    zoom_out: 縮小 (-)
+    zoom_fit: 画面に合わせる
+    zoom_reset: 表示をリセット
+    pan_hint: 拡大時は図をドラッグして移動できます
+    toggle_legend: 凡例を表示
+    legend_heading: 図の見方（凡例）
+    legend_primary_flow: 主経路（選択製品の標準ルート）
+    legend_branch_flow: 分岐・合流ルート（複数基材の調合等）
+    legend_optional_flow: 任意構成・条件付き工程/流れ（点線）
+    legend_utility_flow: 水素・用役支援ライン（主油流とは別系統）
+    legend_affected_unit: 制約・シナリオ影響（赤破線）
+    legend_recycle_note: ※塔内の還流・リサイクル詳細はCDU内部図（L2）で解説しています
+    section_banner_label: 製油所のプロセス区分（左から右へ処理が進行）
+    selected_section_prefix: '選択中の区分:'
+    stage_col_1: I. 受入・脱塩
+    stage_col_2: II. 常圧蒸留・用役
+    stage_col_3: III. 精製・減圧
+    stage_col_4: IV. 改質・分解
+    stage_col_5: V. 調合・添加
+    stage_col_6: VI. 貯蔵・QC・出荷
+    explore_product_heading: 製品を選んで製油所の経路をハイライト表示
+    explore_all_units: 全体表示（全装置）
+    explore_reset: 選択をリセット
+    announced_product_tpl: '{product}の製造経路を強調表示しました（{steps}工程）。'
+    announced_all_units: 製油所全体図の全装置表示に切り替えました。
+    invalid_query_notice: 指定されたURLパラメータの一部が無効だったため、標準の全体図を表示しています。
+    journey_heading: 製造ステップと中間ストリームの流れ
+    journey_branches_heading: 分岐・合流する別ルート
+    journey_optional_heading: 任意・条件付きの工程
+    open_step_route_view: 規格チェック付きステップ画面へ →
+    converge_badge: 合流点
+    branch_badge: 合流ルート
+    utility_badge: 用役支援
+    optional_badge: 任意工程
+    section_label_prefix: 'プロセス区分:'
+    role_in_product_heading: 選択中の製品における役割
+    role_trunk_tpl: '工程 {step} / {total}：主経路の中核装置'
+    role_branch_tpl: 合流・分岐ルート：別系統から調合基材を供給
+    role_utility_tpl: 支援ユーティリティ：工程装置へ水素等を供給
+    role_outside_tpl: この装置は「{product}」の標準経路外です（他製品ラインで稼働）。
+    upstream_heading: 上流の装置を見る（入力元）
+    downstream_heading: 下流の装置を見る（出力先）
+    related_products_heading: この装置を通る製品（関連経路）
+    no_upstream: 製油所の最上流（原油受入側）です。
+    no_downstream: 製油所の最下流（出荷・環境処理端）です。
+    converges_note_tpl: 'この装置で合流する流れ: {streams}'
+    mobile_back_to_route: ← 製品経路一覧に戻る
+    mobile_inspect_unit: 詳細・接続を見る
+    mobile_select_unit_hint: 装置をタップすると役割と上流・下流の接続先を確認できます。
+    mobile_view_full_unit_page: 装置の完全ページ（L1）を開く →
+    hover_select_hint: クリックで詳細と上流・下流ナビゲーションを表示

@@ -21,6 +21,7 @@ import {
 import { calculateFractionYields, trackEvent } from './utils/model';
 import { syncClientHeadMetadata } from './utils/pageMeta';
 import { extractQueryParam, parseRoute } from './utils/router';
+import { useMapExplorerState } from './utils/useMapExplorerState';
 
 const loadMotionFeatures = () => import('./utils/motionFeatures').then((mod) => mod.default);
 
@@ -61,7 +62,6 @@ function AppInner() {
   const [econSpread, setEconSpread] = useState<number>(economics.slider.default);
   const [activeScenarioId, setActiveScenarioId] = useState<string | null>(null);
   const [routeStepIndex, setRouteStepIndex] = useState<number>(0);
-  const [selectedMapUnitId, setSelectedMapUnitId] = useState<string | null>(null);
   const [showQcBranch, setShowQcBranch] = useState<boolean>(true);
   const [isOnline, setIsOnline] = useState<boolean>(() =>
     typeof navigator !== 'undefined' ? navigator.onLine : true
@@ -125,6 +125,15 @@ function AppInner() {
     () => (route.kind === 'chain' ? extractQueryParam(locationState.search, 'node') : null),
     [route.kind, locationState.search]
   );
+  const mapState = useMapExplorerState({
+    catalog,
+    route,
+    search: locationState.search,
+    panelDockedRef,
+    setLocationState,
+    setInspectorOpen,
+  });
+  const { mapQuery, activeMapUnitId, resetHomeUnitSelection } = mapState;
 
   useEffect(() => {
     syncClientHeadMetadata(route.path, lang, catalog, i18nByLang);
@@ -145,7 +154,7 @@ function AppInner() {
         return { pathname: resolved.pathname, search: resolved.search };
       });
       setRouteStepIndex(0);
-      setSelectedMapUnitId(null);
+      resetHomeUnitSelection();
       if (!panelDockedRef.current) {
         setInspectorOpen(false);
       }
@@ -154,7 +163,7 @@ function AppInner() {
         trackEvent('route_selected', { product: nextParsed.productId });
       }
     },
-    [l0NodeIds]
+    [l0NodeIds, resetHomeUnitSelection]
   );
 
   // Keyboard navigation (ArrowLeft / ArrowRight) on /route/{product}/
@@ -208,10 +217,12 @@ function AppInner() {
     );
   }, []);
 
-  const handleSelectMapUnit = useCallback((unitId: string) => {
-    setSelectedMapUnitId(unitId);
-    setInspectorOpen(true);
-  }, []);
+  const {
+    handleSelectMapUnit,
+    handleSelectMapProduct,
+    handleClearMapUnit,
+    handleResetMapSelection,
+  } = mapState;
 
   const breadcrumbs = useMemo(
     () =>
@@ -231,9 +242,13 @@ function AppInner() {
     engineerMode,
     selectedCrude,
     keroEndPoint,
-    selectedMapUnitId,
+    selectedMapUnitId: activeMapUnitId,
+    activeMapProductId: route.kind === 'map' ? mapQuery.productId : null,
+    showQcBranch,
     routeStepIndex,
     onChangeRouteStep: setRouteStepIndex,
+    onSelectUnitOnMap: route.kind === 'map' ? handleSelectMapUnit : undefined,
+    onSelectProductOnMap: route.kind === 'map' ? handleSelectMapProduct : undefined,
     onNavigate: navigate,
   };
 
@@ -321,8 +336,13 @@ function AppInner() {
                   onSelectScenario={setActiveScenarioId}
                   routeStepIndex={routeStepIndex}
                   onChangeRouteStep={setRouteStepIndex}
-                  selectedMapUnitId={selectedMapUnitId}
+                  selectedMapUnitId={activeMapUnitId}
                   onSelectMapUnitId={handleSelectMapUnit}
+                  activeMapProductId={mapQuery.productId}
+                  hadInvalidMapQuery={mapQuery.hadInvalidProduct || mapQuery.hadInvalidUnit}
+                  onSelectMapProduct={handleSelectMapProduct}
+                  onClearMapUnit={handleClearMapUnit}
+                  onResetMapSelection={handleResetMapSelection}
                   selectedChainNodeId={selectedChainNodeId}
                   onOpenInspector={() => setInspectorOpen(true)}
                   showQcBranch={showQcBranch}

@@ -16,6 +16,9 @@ interface MapUnitNodeProps {
   resolvedSymbolId?: string;
   routeIdx: number;
   inRoute: boolean;
+  pathwayRole?: 'trunk' | 'branch' | 'utility-support' | 'outside' | 'overview';
+  isNeighbor?: boolean;
+  isConverging?: boolean;
   roleMatched: boolean;
   isActiveStep: boolean;
   isAffected: boolean;
@@ -37,6 +40,9 @@ export function MapUnitNode({
   resolvedSymbolId,
   routeIdx,
   inRoute,
+  pathwayRole = 'overview',
+  isNeighbor = false,
+  isConverging = false,
   roleMatched,
   isActiveStep,
   isAffected,
@@ -52,8 +58,14 @@ export function MapUnitNode({
 }: MapUnitNodeProps) {
   const m = i18nByLang[lang].ui.map;
   const pos = cell ? cellToPosition(cell) : { x: 748, y: 198 };
-  const isHighlighted = inRoute && roleMatched;
-  const frameOpacity = isBeingDragged ? 0.35 : isHighlighted ? 1 : 0.45;
+  const isHighlighted = (inRoute || isNeighbor) && roleMatched;
+  const frameOpacity = isBeingDragged
+    ? 0.35
+    : isActiveStep || isHighlighted
+      ? 1
+      : isNeighbor
+        ? 0.92
+        : 0.45;
   const labelOpacity = isBeingDragged ? 0.45 : isHighlighted ? 1 : 0.92;
   const roleStyle = ROLE_COLORS[node.role];
   const label = pickText(node.name, lang);
@@ -67,6 +79,7 @@ export function MapUnitNode({
       data-node-id={node.id}
       data-box-col={cell?.col}
       data-box-row={cell?.row}
+      data-pathway-role={pathwayRole}
       href={`/unit/${node.id}/`}
       draggable={false}
       onDragStart={(e) => {
@@ -98,7 +111,7 @@ export function MapUnitNode({
             fill="none"
             stroke={activeStreamColor}
             strokeWidth={2.5}
-            opacity={0.45}
+            opacity={0.55}
           />
         )}
 
@@ -124,8 +137,16 @@ export function MapUnitNode({
           height={MAP_NODE_H}
           rx={8}
           fill={isActiveStep ? '#e0f2fe' : isHovered ? '#f8fafc' : '#ffffff'}
-          stroke={isActiveStep ? activeStreamColor : roleStyle.stroke}
-          strokeWidth={isActiveStep ? 2.4 : 1.5}
+          stroke={
+            isActiveStep
+              ? activeStreamColor
+              : isNeighbor
+                ? '#0284c7'
+                : pathwayRole === 'utility-support'
+                  ? '#0e7490'
+                  : roleStyle.stroke
+          }
+          strokeWidth={isActiveStep ? 2.4 : isNeighbor ? 2 : 1.5}
           strokeDasharray={node.optional ? '5 3.5' : undefined}
         />
 
@@ -173,6 +194,55 @@ export function MapUnitNode({
               fill="#ffffff"
             >
               {routeIdx + 1}
+            </text>
+          </g>
+        )}
+
+        {/* Branch / Utility Support Badge */}
+        {routeIdx === -1 && (pathwayRole === 'branch' || pathwayRole === 'utility-support') && (
+          <g>
+            <rect
+              x={pos.x + 4}
+              y={pos.y + 4}
+              width={pathwayRole === 'utility-support' ? 22 : 18}
+              height={15}
+              rx={4}
+              fill={pathwayRole === 'utility-support' ? '#0e7490' : activeStreamColor}
+            />
+            <text
+              x={pos.x + (pathwayRole === 'utility-support' ? 15 : 13)}
+              y={pos.y + 14.5}
+              textAnchor="middle"
+              fontSize={8.5}
+              fontWeight={700}
+              fill="#ffffff"
+            >
+              {pathwayRole === 'utility-support' ? 'H2' : '+'}
+            </text>
+          </g>
+        )}
+
+        {/* Converging node indicator (e.g. Blender receiving multiple streams) */}
+        {isConverging && !isAffected && (
+          <g>
+            <rect
+              x={pos.x + MAP_NODE_W - 22}
+              y={pos.y + 4}
+              width={18}
+              height={15}
+              rx={4}
+              fill="#0f172a"
+              opacity={0.85}
+            />
+            <text
+              x={pos.x + MAP_NODE_W - 13}
+              y={pos.y + 14.5}
+              textAnchor="middle"
+              fontSize={9}
+              fontWeight={700}
+              fill="#ffffff"
+            >
+              ⇄
             </text>
           </g>
         )}

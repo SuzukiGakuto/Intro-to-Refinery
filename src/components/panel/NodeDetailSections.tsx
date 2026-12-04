@@ -8,7 +8,8 @@ import { StatusBadge } from '../MetaBadges';
 import { NodeQuizBlock } from '../NodeQuizBlock';
 import { UnitIcon } from '../UnitSymbolSvg';
 import type { ExplanationContext } from './panelTypes';
-import { formatStreamList } from './streamLabels';
+import { formatStreamList } from '../../utils/streamLabels';
+import { UnitConnectivitySection } from './UnitConnectivitySection';
 
 export function DHookCallout({
   hook,
@@ -49,10 +50,12 @@ export function NodeDetailSections({
   unit,
   ctx,
   hideInsideLink = false,
+  contextProductId,
 }: {
   unit: NodeItem;
   ctx: ExplanationContext;
   hideInsideLink?: boolean;
+  contextProductId?: string | null;
 }) {
   const {
     catalog,
@@ -177,6 +180,14 @@ export function NodeDetailSections({
             <span>{p.edit_sections}</span>
           </button>
         </div>
+      )}
+
+      {unit.layer === 'L1' && (
+        <UnitConnectivitySection
+          unit={unit}
+          ctx={ctx}
+          contextProductId={contextProductId}
+        />
       )}
 
       {(unit.inputs?.length || unit.outputs?.length) ? (

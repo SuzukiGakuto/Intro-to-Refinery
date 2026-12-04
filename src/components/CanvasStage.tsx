@@ -37,6 +37,11 @@ interface CanvasStageProps {
   onChangeRouteStep: (idx: number) => void;
   selectedMapUnitId: string | null;
   onSelectMapUnitId: (unitId: string) => void;
+  activeMapProductId?: string | null;
+  hadInvalidMapQuery?: boolean;
+  onSelectMapProduct?: (productId: string | null) => void;
+  onClearMapUnit?: () => void;
+  onResetMapSelection?: () => void;
   selectedChainNodeId?: string | null;
   onOpenInspector: () => void;
   showQcBranch: boolean;
@@ -65,6 +70,11 @@ export function CanvasStage({
   onChangeRouteStep,
   selectedMapUnitId,
   onSelectMapUnitId,
+  activeMapProductId = null,
+  hadInvalidMapQuery = false,
+  onSelectMapProduct,
+  onClearMapUnit,
+  onResetMapSelection,
   selectedChainNodeId,
   onOpenInspector,
   showQcBranch,
@@ -97,8 +107,6 @@ export function CanvasStage({
       <HomeView
         lang={lang}
         isWideScreen={isWideScreen}
-        mobileProductId={mobileProductId}
-        onSelectMobileProduct={setMobileProductId}
         selectedMapUnitId={selectedMapUnitId}
         affectedNodes={affectedNodes}
         yields={yields}
@@ -106,7 +114,6 @@ export function CanvasStage({
         showQcBranch={showQcBranch}
         onToggleQcBranch={onToggleQcBranch}
         onSelectMapUnitId={onSelectMapUnitId}
-        onOpenInspector={onOpenInspector}
         onNavigate={onNavigate}
       />
     );
@@ -117,6 +124,8 @@ export function CanvasStage({
       <MapView
         lang={lang}
         isWideScreen={isWideScreen}
+        activeMapProductId={activeMapProductId}
+        hadInvalidMapQuery={hadInvalidMapQuery}
         mobileProductId={mobileProductId}
         onSelectMobileProduct={setMobileProductId}
         selectedMapUnitId={selectedMapUnitId}
@@ -125,7 +134,10 @@ export function CanvasStage({
         keroEndPoint={keroEndPoint}
         showQcBranch={showQcBranch}
         onToggleQcBranch={onToggleQcBranch}
+        onSelectMapProduct={onSelectMapProduct}
         onSelectMapUnitId={onSelectMapUnitId}
+        onClearMapUnit={onClearMapUnit}
+        onResetMapSelection={onResetMapSelection}
         onOpenInspector={onOpenInspector}
         onNavigate={onNavigate}
       />

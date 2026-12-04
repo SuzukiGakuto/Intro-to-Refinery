@@ -146,12 +146,19 @@ export function ExplanationPanel({
 }) {
   const dialogRef = useRef<HTMLElement>(null);
   const closeBtnRef = useRef<HTMLButtonElement>(null);
+  const scrollAreaRef = useRef<HTMLDivElement>(null);
   const dragCleanupRef = useRef<(() => void) | null>(null);
   const [isDragging, setIsDragging] = useState(false);
   const { lang } = ctx;
   const t = i18nByLang[lang];
 
   useDialogFocusTrap(open && !docked, dialogRef, closeBtnRef, onClose);
+
+  useEffect(() => {
+    if (scrollAreaRef.current) {
+      scrollAreaRef.current.scrollTop = 0;
+    }
+  }, [ctx.selectedMapUnitId, route.path]);
 
   useEffect(() => {
     return () => {
@@ -278,7 +285,7 @@ export function ExplanationPanel({
         </div>
       </div>
 
-      <div className="flex-1 overflow-y-auto p-5">
+      <div ref={scrollAreaRef} className="flex-1 overflow-y-auto p-5">
         <ExplanationPanelContent route={route} ctx={ctx} />
       </div>
     </>
