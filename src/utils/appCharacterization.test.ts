@@ -515,6 +515,69 @@ test('characterization: key routes render expected headings, badges, links, and 
     assert.ok(aboutEn.includes('5-Tier Evidence Classification'));
     assert.ok(articlesJa.includes('JIS K 2207'));
     assert.ok(articlesJa.includes('API 1509 Annex E'));
+
+    // 12. Phase 3B: Crude Assay Explorer, Distillation Curve, Cut Controls, Guided CDU Learning, & Limitations
+    assert.ok(crudeJa.includes('data-testid="model-assumptions-block"'));
+    assert.ok(crudeJa.includes('蒸留曲線・カット調整'));
+    assert.ok(crudeJa.includes('CDUカット点の学び方ガイドを開く'));
+    assert.ok(crudeEn.includes('Distillation &amp; Cuts'));
+
+    const [
+      { CrudeCompareView },
+      { CrudeComparisonPanel },
+    ] = await Promise.all([
+      vite.ssrLoadModule('/src/components/CrudeCompareView.tsx'),
+      vite.ssrLoadModule('/src/components/crude/CrudeComparisonPanel.tsx'),
+    ]);
+    const distExplorerJa = renderToStaticMarkup(
+      React.createElement(
+        ContentProvider,
+        null,
+        React.createElement(CrudeCompareView, {
+          lang: 'ja',
+          selectedCrude: defaultCrude,
+          keroEndPoint: defaultKnob.range.default,
+          onSelectCrude: () => {},
+          onNavigate: () => {},
+          crudeExplorer: {
+            compareCrudeId: 'arab-heavy',
+            crudeMode: 'distillation',
+            cutBoundaries: { gasEndC: 20, naphthaEndC: 175, keroEndC: 240, dieselEndC: 370 },
+            learnOpen: true,
+            hadInvalidCrudeQuery: false,
+            handleSelectCompareCrude: () => {},
+            handleChangeCrudeMode: () => {},
+            handleChangeCutBoundaries: () => {},
+            handleToggleLearn: () => {},
+            handleResetCuts: () => {},
+          },
+        })
+      )
+    );
+    assert.ok(distExplorerJa.includes('data-testid="distillation-curve-svg"'));
+    assert.ok(distExplorerJa.includes('data-testid="fraction-distribution-bar"'));
+    assert.ok(distExplorerJa.includes('data-testid="cdu-learning-guide"'));
+    assert.ok(distExplorerJa.includes('累積歩留まり (wt%)'));
+
+    const volCrude = structuredClone(dataMod.crudes.find((c: { id: string }) => c.id === 'arab-heavy'));
+    volCrude.provenance.basis = 'vol%';
+    const blockedCompareHtml = renderToStaticMarkup(
+      React.createElement(
+        ContentProvider,
+        null,
+        React.createElement(CrudeComparisonPanel, {
+          lang: 'en',
+          primaryCrude: defaultCrude,
+          compareCrude: volCrude,
+          knob: defaultKnob,
+          boundaries: { gasEndC: 20, naphthaEndC: 175, keroEndC: 240, dieselEndC: 370 },
+          onSelectPrimary: () => {},
+          onSelectCompare: () => {},
+        })
+      )
+    );
+    assert.ok(blockedCompareHtml.includes('data-testid="compare-incompatible-banner"'));
+    assert.equal(blockedCompareHtml.includes('data-testid="distillation-curve-svg"'), false);
   } finally {
     await vite.close();
   }

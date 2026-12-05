@@ -4,14 +4,22 @@ import path from 'node:path';
 import { loadDatasetFromDir } from '../../../scripts/validate-data';
 import {
   assessCrudeAssayReadiness,
+  assessCrudeCharacteristics,
+  assessCrudeComparisonCompatibility,
+  classifyCrudeGravity,
+  classifyCrudeSulfur,
+  evaluateCurvePointAtTemp,
   evaluateDistillationModel,
   evaluateEconomicsSpreadModel,
   evaluateHydrotreatingDutyModel,
+  evaluateInteractiveDistillation,
   evaluateLinearBlendFoundation,
   evaluateSpecTrendModel,
+  getDefaultCutBoundaries,
   interpolateBoilingTempFromYield,
   resolveCrudeEvidenceClassification,
   resolveSpecEvidenceClassification,
+  validateCutBoundaries,
 } from './index';
 
 const dataDir = path.resolve(process.cwd(), 'data');
@@ -128,3 +136,110 @@ test('linear blending foundation permits mass sulfur and matched-ref vol density
   assert.equal(nonlinear.ok, false);
   if (!nonlinear.ok) assert.equal(nonlinear.reason, 'nonlinear_property_requires_index');
 });
+
+test('Phase 3B: curve point interpolation and out-of-range guards reject extrapolation', () => {
+  const dataset = loadDatasetFromDir(dataDir);
+  const wti = dataset.crudes.find((c) => c.id === 'wti-light')!;
+
+  const atKnot = evaluateCurvePointAtTemp(wti.cuts, 175);
+  assert.equal(atKnot.inRange, true);
+  assert.equal(atKnot.cumYield, 37.5);
+
+  const mid = evaluateCurvePointAtTemp(wti.cuts, 260);
+  assert.equal(mid.inRange, true);
+  assert.equal(mid.cumYield, 55.5);
+
+  const below = evaluateCurvePointAtTemp(wti.cuts, 5);
+  assert.equal(below.inRange, false);
+  assert.equal(below.clampedTo, 'low');
+
+  const above = evaluateCurvePointAtTemp(wti.cuts, 410);
+  assert.equal(above.inRange, false);
+  assert.equal(above.clampedTo, 'high');
+});
+
+test('Phase 3B: cut boundary validation enforces ordering, gap, range limits, and invalid cut tables', () => {
+  const dataset = loadDatasetFromDir(dataDir);
+  const wti = dataset.crudes.find((c) => c.id === 'wti-light')!;
+  const knob = dataset.knobs[0];
+  const defaults = getDefaultCutBoundaries(knob);
+
+  assert.equal(validateCutBoundaries(defaults, wti.cuts, knob).valid, true);
+
+  const crossed = { ...defaults, naphthaEndC: 240, keroEndC: 240 };
+  const crossedRes = validateCutBoundaries(crossed, wti.cuts, knob);
+  assert.equal(crossedRes.valid, false);
+  assert.ok(crossedRes.errors.some((e) => e.field === 'naphthaEndC'));
+
+  const extrapolated = { ...defaults, dieselEndC: 390 };
+  const extrapRes = validateCutBoundaries(extrapolated, wti.cuts, knob);
+  assert.equal(extrapRes.valid, false);
+  assert.ok(extrapRes.errors.some((e) => e.field === 'dieselEndC'));
+
+  const badCrude = structuredClone(wti);
+  badCrude.cuts = [{ end_c: 20, cum_wt: 5 }];
+  const invalidTableRes = evaluateInteractiveDistillation(badCrude, defaults, knob);
+  assert.equal(invalidTableRes.ok, false);
+});
+
+test('Phase 3B: interactive distillation sums to 100 wt% across all crudes and tracks adjacent deltas', () => {
+  const dataset = loadDatasetFromDir(dataDir);
+  const knob = dataset.knobs[0];
+  const defaults = getDefaultCutBoundaries(knob);
+
+  for (const crude of dataset.crudes) {
+    const res = evaluateInteractiveDistillation(crude, defaults, knob);
+    assert.equal(res.ok, true, `Expected ${crude.id} to evaluate cleanly`);
+    if (res.ok) {
+      assert.equal(res.totalWt, 100);
+      assert.equal(res.basis, 'wt%');
+    }
+  }
+
+  const arabHeavy = dataset.crudes.find((c) => c.id === 'arab-heavy')!;
+  const shifted = evaluateInteractiveDistillation(
+    arabHeavy,
+    { ...defaults, keroEndC: 260 },
+    knob
+  );
+  assert.equal(shifted.ok, true);
+  if (shifted.ok) {
+    const kero = shifted.fractions.find((f) => f.id === 'kero-jet')!;
+    const diesel = shifted.fractions.find((f) => f.id === 'diesel')!;
+    assert.ok(kero.deltaFromDefaultWt > 0);
+    assert.ok(diesel.deltaFromDefaultWt < 0);
+    assert.ok(Math.abs(kero.deltaFromDefaultWt + diesel.deltaFromDefaultWt) <= 0.11);
+  }
+});
+
+test('Phase 3B: gravity/sulfur bands and crude comparison block incompatible basis or method overlays', () => {
+  const dataset = loadDatasetFromDir(dataDir);
+  const wti = dataset.crudes.find((c) => c.id === 'wti-light')!;
+  const arabHeavy = dataset.crudes.find((c) => c.id === 'arab-heavy')!;
+
+  assert.equal(classifyCrudeGravity(wti.api), 'light');
+  assert.equal(classifyCrudeGravity(arabHeavy.api), 'heavy');
+  assert.equal(classifyCrudeGravity(null), 'unknown');
+  assert.equal(classifyCrudeSulfur(wti.sulfur_wt), 'sweet');
+  assert.equal(classifyCrudeSulfur(arabHeavy.sulfur_wt), 'sour');
+
+  const charHeavy = assessCrudeCharacteristics(arabHeavy, dataset.rules);
+  assert.equal(charHeavy.hdtLoad, 'high');
+  assert.ok((charHeavy.residueWtAt370 ?? 0) > 50);
+
+  const validComp = assessCrudeComparisonCompatibility(wti, arabHeavy, dataset.rules);
+  assert.equal(validComp.canCompareCurves, true);
+  assert.equal(validComp.sharedBasis, 'wt%');
+  assert.ok(validComp.implications.length >= 3);
+
+  const volCrude = structuredClone(arabHeavy);
+  volCrude.provenance!.basis = 'vol%';
+  const basisBlocked = assessCrudeComparisonCompatibility(wti, volCrude, dataset.rules);
+  assert.equal(basisBlocked.canCompareCurves, false);
+
+  const d86Crude = structuredClone(arabHeavy);
+  d86Crude.provenance!.distillation_method = 'ASTM D86';
+  const methodBlocked = assessCrudeComparisonCompatibility(wti, d86Crude, dataset.rules);
+  assert.equal(methodBlocked.canCompareCurves, false);
+});
+

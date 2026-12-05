@@ -516,3 +516,63 @@ ui:
     mobile_select_unit_hint: 装置をタップすると役割と上流・下流の接続先を確認できます。
     mobile_view_full_unit_page: 装置の完全ページ（L1）を開く →
     hover_select_hint: クリックで詳細と上流・下流ナビゲーションを表示
+  crude_explorer:
+    mode_tabs_aria: 原油アッセイ・蒸留エクスプローラーの表示切替
+    tab_overview: 全体・サンキー図
+    tab_assay: アッセイ性状
+    tab_distillation: 蒸留曲線・カット調整
+    tab_compare: 2油種比較
+    invalid_query_notice: 指定されたURLパラメータの一部が無効または範囲外だったため、標準設定で表示しています。
+    reset_all_btn: 選択とカット温度を初期化
+    share_hint: 選択中の油種・タブ・カット温度はURLに自動反映されます。
+    assay_heading: 原油アッセイ・基本性状エクスプローラー
+    assay_lead: 原油ごとのバルク性状、データの出典・検証状態、未取得項目を明示した上で「重さ」「硫黄分」「個体差」の考え方を整理します。
+    bulk_props_heading: 代表バルク性状と取得ステータス
+    prop_api: API比重 (60°F/60°F)
+    prop_density: 密度 (15°C)
+    prop_sulfur: 硫黄分
+    prop_viscosity: 動粘度
+    prop_tan: 全酸価 (TAN)
+    prop_method: 蒸留基準・手法
+    light_vs_heavy_title: 軽質 vs 重質（API比重と留分バランス）
+    light_vs_heavy_body: API比重が大きいほど軽く（ナフサ・灯軽油側が多くなりやすい）、小さいほど重い常圧残油（>370℃）の比率が高まります。ただし、同じAPIでも産地により中間の分布形状（TBP曲線の傾き）は異なります。
+    sweet_vs_sour_title: スイート vs サワー（硫黄分と精製負荷）
+    sweet_vs_sour_body: 硫黄分が低い原油は「スイート」、高い原油は「サワー」と呼ばれます。硫黄が多いほど各留分の水素化精製（HDT）、水素製造装置、硫黄回収装置（SRU）への負荷と腐食対策が重要になります。
+    variability_title: なぜAPIや硫黄分だけでは収率や採算が決まらないのか
+    variability_body: 原油は数百種類の炭化水素の集合であり、実際の収率・採算は蒸留曲線の形状、残油中の重金属・アスファルテン分、製油所の二次装置構成（VDU・FCC・水素化分解等）、製品価格差の組み合わせで決まります。
+    distillation_heading: インタラクティブ蒸留曲線・カット点エクスプローラー
+    distillation_lead: 累積蒸留曲線（TBP換算・質量％基準）上でカット温度境界を動かし、隣接留分間の歩留まり配分とトレードオフを確認します。
+    chart_aria_tpl: '{crude}の概念TBP累積蒸留曲線（温度 °C 対 累積歩留まり {basis}）'
+    chart_x_label: 沸点（カット温度・°C）
+    chart_y_label_tpl: '累積歩留まり ({basis})'
+    chart_knots_legend: 定義カット点（データノード）
+    chart_overlay_legend: 比較対象B（同一基準時のみ重ね合わせ）
+    controls_heading: カット温度境界の調整（昇順・データ範囲内制約）
+    cut_naphtha_label: ナフサ / 灯油・ジェット境界
+    cut_kero_label: 灯油・ジェット / 軽油境界（全体と連動）
+    cut_diesel_label: 軽油 / 常圧残油境界（データ上限 370°C）
+    reset_cuts_btn: カット温度を標準（175 / 240 / 370°C）に戻す
+    bar_heading: 選択中の留分配分バー（合計 100.0 wt%）
+    table_fraction_col: 留分
+    table_range_col: カット範囲 (°C)
+    table_yield_col: 推計歩留まり
+    table_delta_col: 標準カット比
+    table_basis_col: 基準・単位
+    table_classification_col: 計算区分
+    table_downstream_col: 主な後段装置
+    compare_heading: 2油種比較モード（性状・蒸留曲線・留分バランス）
+    compare_lead: 計測基準（wt%/vol%）と蒸留定義が一致する場合のみ蒸留曲線を重ね合わせ表示し、基準が異なる比較は誤解防止のため自動でブロックします。
+    compare_primary_label: 主油種 A
+    compare_secondary_label: 比較対象 B
+    compare_overlay_heading: 累積蒸留曲線の重ね合わせ比較
+    compare_blocked_heading: 曲線重ね合わせは基準不一致のため無効化中
+    compare_implications_heading: 実測・推計値から読み取れる製油所への影響と注意点
+    learn_toggle_open: CDUカット点の学び方ガイドを開く（6ステップ）
+    learn_toggle_close: CDUカット点ガイドを閉じる
+    learn_heading: ガイド付き学習：CDUの蒸留とカット点とは何か
+    learn_lead: 「なぜ加熱して分けるのか」「カット点を動かすと隣の留分に何が起きるか」を6つの観点で整理します。
+    learn_related_links: 関連する装置・原理・note解説記事へ
+    assumptions_heading: 蒸留モデルの前提条件と限界（教育用簡略モデル）
+    assumptions_lead: 本画面は公開代表値に基づく概念TBP（真沸点）カット点の区間線形補間であり、厳密なプロセスシミュレーターや実装置運転モデルではありません。
+    unmodeled_heading: 本モデルに含まれていない主な運転・設計因子
+    readiness_incomplete_heading: アッセイデータの取得・検証ステータスに関する注記

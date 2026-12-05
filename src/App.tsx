@@ -7,7 +7,7 @@ import { Header } from './components/Header';
 import { MobileBottomSheet } from './components/MobileBottomSheet';
 import { type AccessibilityPrefs, SettingsModal } from './components/SettingsModal';
 import { ContentProvider, useContent } from './context/ContentContext';
-import { crudes, economics, getCrudeById, i18nByLang, knobs } from './data';
+import { economics, i18nByLang, knobs } from './data';
 import type { Lang } from './types/data';
 import {
   computeAppBreadcrumbs,
@@ -21,6 +21,7 @@ import {
 import { calculateFractionYields, trackEvent } from './utils/model';
 import { syncClientHeadMetadata } from './utils/pageMeta';
 import { extractQueryParam, parseRoute } from './utils/router';
+import { useCrudeExplorerState } from './utils/useCrudeExplorerState';
 import { useMapExplorerState } from './utils/useMapExplorerState';
 
 const loadMotionFeatures = () => import('./utils/motionFeatures').then((mod) => mod.default);
@@ -56,8 +57,6 @@ function AppInner() {
   const [prefs, setPrefs] = useState<AccessibilityPrefs>(initial.prefs);
   const [lang, setLang] = useState<Lang>(initial.lang);
   const [engineerMode, setEngineerMode] = useState<boolean>(initial.engineerMode);
-  const [selectedCrudeId, setSelectedCrudeId] = useState<string>('wti-light');
-  const [keroEndPoint, setKeroEndPoint] = useState<number>(defaultKnob.range.default);
   const [activeConstraints, setActiveConstraints] = useState<string[]>([]);
   const [econSpread, setEconSpread] = useState<number>(economics.slider.default);
   const [activeScenarioId, setActiveScenarioId] = useState<string | null>(null);
@@ -133,7 +132,14 @@ function AppInner() {
     setLocationState,
     setInspectorOpen,
   });
+  const crudeState = useCrudeExplorerState({
+    route,
+    search: locationState.search,
+    knob: defaultKnob,
+    setLocationState,
+  });
   const { mapQuery, activeMapUnitId, resetHomeUnitSelection } = mapState;
+  const { selectedCrude, keroEndPoint, handleSelectCrude, handleChangeKeroEndPoint } = crudeState;
 
   useEffect(() => {
     syncClientHeadMetadata(route.path, lang, catalog, i18nByLang);
@@ -191,25 +197,10 @@ function AppInner() {
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, [route, settingsOpen, getProductById]);
 
-  const selectedCrude = useMemo(
-    () => getCrudeById(selectedCrudeId) ?? crudes[0],
-    [selectedCrudeId]
-  );
-
   const yields = useMemo(
     () => calculateFractionYields(selectedCrude, keroEndPoint, defaultKnob),
     [selectedCrude, keroEndPoint, defaultKnob]
   );
-
-  const handleSelectCrude = useCallback((id: string) => {
-    setSelectedCrudeId(id);
-    trackEvent('crude_changed', { crude: id });
-  }, []);
-
-  const handleChangeKeroEndPoint = useCallback((val: number) => {
-    setKeroEndPoint(val);
-    trackEvent('slider_changed', { knob: 'kero_end_point', value: val });
-  }, []);
 
   const handleToggleConstraint = useCallback((id: string) => {
     setActiveConstraints((prev) =>
@@ -327,6 +318,7 @@ function AppInner() {
                   onSelectCrude={handleSelectCrude}
                   keroEndPoint={keroEndPoint}
                   onChangeKeroEndPoint={handleChangeKeroEndPoint}
+                  crudeExplorer={crudeState}
                   yields={yields}
                   activeConstraints={activeConstraints}
                   onToggleConstraint={handleToggleConstraint}

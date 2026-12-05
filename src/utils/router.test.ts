@@ -2,11 +2,13 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
   buildBreadcrumbs,
+  buildCrudeUrl,
   buildMapUrl,
   canonicalizeRedirectPath,
   DEFAULT_L0_NODE_IDS,
   getChainNodeHref,
   normalizePathname,
+  parseCrudeQueryState,
   parseMapQueryState,
   parseRoute,
 } from './router';
@@ -152,3 +154,48 @@ test('builds hierarchical breadcrumbs matching 全体 > 製品/装置 > 内部 a
   assert.equal(chainCrumbs[1].href, '/chain/');
   assert.equal(chainCrumbs[2].current, true);
 });
+
+test('parses and builds /crude/ query state safely with invalid-parameter and ordering guards', () => {
+  const crudes = new Set(['wti-light', 'tapis', 'arab-light', 'arab-heavy']);
+  const bounds = {
+    gasEndC: 20,
+    keroMin: 205,
+    keroMax: 275,
+    maxDieselC: 370,
+    defaults: { naphthaEndC: 175, keroEndC: 240, dieselEndC: 370 },
+  };
+
+  assert.deepEqual(
+    parseCrudeQueryState('?crude=arab-heavy&mode=distillation&naphtha=165&kero=250&diesel=355&learn=1', crudes, bounds),
+    {
+      crudeId: 'arab-heavy',
+      compareCrudeId: null,
+      mode: 'distillation',
+      naphthaEndC: 165,
+      keroEndC: 250,
+      dieselEndC: 355,
+      learn: true,
+      hadInvalidParam: false,
+    }
+  );
+
+  const invalid = parseCrudeQueryState('?crude=unknown&mode=bad&naphtha=250&kero=240', crudes, bounds);
+  assert.equal(invalid.crudeId, null);
+  assert.equal(invalid.mode, null);
+  assert.equal(invalid.naphthaEndC, null);
+  assert.equal(invalid.hadInvalidParam, true);
+
+  assert.equal(
+    buildCrudeUrl({
+      crudeId: 'arab-heavy',
+      mode: 'distillation',
+      naphthaEndC: 175,
+      keroEndC: 240,
+      dieselEndC: 370,
+      defaults: bounds.defaults,
+    }),
+    '/crude/?crude=arab-heavy&mode=distillation'
+  );
+  assert.equal(buildCrudeUrl({ defaults: bounds.defaults }), '/crude/');
+});
+

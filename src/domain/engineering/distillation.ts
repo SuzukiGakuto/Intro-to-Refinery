@@ -37,7 +37,7 @@ export type DistillationModelResult =
       evidenceClassification: EvidenceClassification;
     };
 
-function round1(val: number): number {
+export function roundYield1(val: number): number {
   return Math.round(val * 10) / 10;
 }
 
@@ -65,10 +65,6 @@ export function validateCrudeCutTable(cuts: CrudeCut[]): string | null {
   return null;
 }
 
-/**
- * Piecewise linear interpolation of cumulative distillation yield (wt% vs TBP temperature °C).
- * Clamps out-of-range temperatures to endpoint cut yields.
- */
 export function cumulativeYieldAtTemp(cuts: CrudeCut[], tempC: number): number {
   if (!Array.isArray(cuts) || cuts.length === 0) return 0;
   if (!Number.isFinite(tempC)) {
@@ -88,10 +84,6 @@ export function cumulativeYieldAtTemp(cuts: CrudeCut[], tempC: number): number {
   return cuts[cuts.length - 1].cum_wt;
 }
 
-/**
- * Inverse piecewise linear interpolation: finds boiling temperature (°C) for a target cumulative yield (wt%).
- * Returns null if targetCumWt falls outside the measured cut-table range (no blind extrapolation).
- */
 export function interpolateBoilingTempFromYield(
   cuts: CrudeCut[],
   targetCumWt: number
@@ -111,7 +103,7 @@ export function interpolateBoilingTempFromYield(
       const spanWt = b.cum_wt - a.cum_wt;
       if (spanWt <= 0) return a.end_c;
       const ratio = (targetCumWt - a.cum_wt) / spanWt;
-      return round1(a.end_c + ratio * (b.end_c - a.end_c));
+      return roundYield1(a.end_c + ratio * (b.end_c - a.end_c));
     }
   }
   return null;
@@ -164,45 +156,14 @@ export function evaluateDistillationModel(
   const cumKero = cumulativeYieldAtTemp(crude.cuts, clampedT);
   const cumAtm = cumulativeYieldAtTemp(crude.cuts, knob.atm_end_c);
 
-  const gasLpgWt = round1(cumGas);
-  const naphthaWt = round1(Math.max(0, cumNaphtha - cumGas));
-  const keroJetWt = round1(Math.max(0, cumKero - cumNaphtha));
-  const dieselWt = round1(Math.max(0, cumAtm - cumKero));
-  const residueWt = round1(Math.max(0, 100 - cumAtm));
-
-  const assumptions: LocalizedText[] = [
-    {
-      ja: 'TBP換算カット点に基づく区間線形補間（質量％・wt%基準）であり、製品のASTM D86蒸留性状（95％留出温度等）とは一致しません。',
-      en: 'Piecewise linear interpolation across TBP-basis cut points (mass% / wt%); not equivalent to ASTM D86 product distillation.',
-    },
-    {
-      ja: `常圧残油は >${crude.provenance?.residue_cut_c ?? knob.atm_end_c}°C 基準（100 - 累積wt%）です。気液平衡・段効率・リフラックス比は計算していません。`,
-      en: `Atmospheric residue defined as >${crude.provenance?.residue_cut_c ?? knob.atm_end_c}°C (100 - cumulative wt%). Does not simulate VLE trays or flash thermodynamics.`,
-    },
-  ];
-
-  const warnings: LocalizedText[] = [];
-  if (!crude.provenance?.source_verified) {
-    warnings.push({
-      ja: '原典アッセイ未照合のTier 2概念ベンチマーク値を使用しています。',
-      en: 'Uses Tier 2 conceptual benchmark cuts pending primary assay verification.',
-    });
-  }
-  if (edgeWarningSide !== null) {
-    warnings.push({
-      ja: 'モデル表示範囲の端に到達しています（範囲外入力は端点値を使用）。',
-      en: 'Model boundary reached (out-of-range inputs are clamped to endpoint).',
-    });
-  }
-
   return {
     ok: true,
     yields: {
-      gasLpgWt,
-      naphthaWt,
-      keroJetWt,
-      dieselWt,
-      residueWt,
+      gasLpgWt: roundYield1(cumGas),
+      naphthaWt: roundYield1(Math.max(0, cumNaphtha - cumGas)),
+      keroJetWt: roundYield1(Math.max(0, cumKero - cumNaphtha)),
+      dieselWt: roundYield1(Math.max(0, cumAtm - cumKero)),
+      residueWt: roundYield1(Math.max(0, 100 - cumAtm)),
       isAtRangeEdge: edgeWarningSide !== null,
       edgeWarningSide,
     },
@@ -211,7 +172,33 @@ export function evaluateDistillationModel(
     modelClassification,
     basis: 'wt%',
     distillationMethod: crude.provenance?.distillation_method ?? 'Conceptual TBP',
-    assumptions,
-    warnings,
+    assumptions: [
+      {
+        ja: 'TBP換算カット点に基づく区間線形補間（質量％・wt%基準）であり、製品のASTM D86蒸留性状（95％留出温度等）とは一致しません。',
+        en: 'Piecewise linear interpolation across TBP-basis cut points (mass% / wt%); not equivalent to ASTM D86 product distillation.',
+      },
+      {
+        ja: `常圧残油は >${crude.provenance?.residue_cut_c ?? knob.atm_end_c}°C 基準（100 - 累積wt%）です。気液平衡・段効率・リフラックス比は計算していません。`,
+        en: `Atmospheric residue defined as >${crude.provenance?.residue_cut_c ?? knob.atm_end_c}°C (100 - cumulative wt%). Does not simulate VLE trays or flash thermodynamics.`,
+      },
+    ],
+    warnings: [
+      ...(!crude.provenance?.source_verified
+        ? [
+            {
+              ja: '原典アッセイ未照合のTier 2概念ベンチマーク値を使用しています。',
+              en: 'Uses Tier 2 conceptual benchmark cuts pending primary assay verification.',
+            },
+          ]
+        : []),
+      ...(edgeWarningSide !== null
+        ? [
+            {
+              ja: 'モデル表示範囲の端に到達しています（範囲外入力は端点値を使用）。',
+              en: 'Model boundary reached (out-of-range inputs are clamped to endpoint).',
+            },
+          ]
+        : []),
+    ],
   };
 }

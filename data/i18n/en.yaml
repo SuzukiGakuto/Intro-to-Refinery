@@ -516,3 +516,63 @@ ui:
     mobile_select_unit_hint: Tap any unit to inspect its role and navigate upstream or downstream.
     mobile_view_full_unit_page: Open Full Unit Page (L1) →
     hover_select_hint: Click to inspect details & upstream/downstream links
+  crude_explorer:
+    mode_tabs_aria: Crude Assay and Distillation Explorer Views
+    tab_overview: Overview & Sankey
+    tab_assay: Assay Properties
+    tab_distillation: Distillation & Cuts
+    tab_compare: Two-Crude Compare
+    invalid_query_notice: One or more URL parameters were invalid or out of range, so default explorer settings are displayed.
+    reset_all_btn: Reset Crude & Cuts
+    share_hint: Selected crude, mode tab, and cut points stay synced in the shareable URL.
+    assay_heading: Crude Assay & Bulk Property Explorer
+    assay_lead: Inspect bulk crude properties alongside explicit provenance, verification tier, and missing values—then connect light/heavy and sweet/sour concepts to downstream units.
+    bulk_props_heading: Bulk Properties & Data Readiness
+    prop_api: API Gravity (60°F/60°F)
+    prop_density: Density (15°C)
+    prop_sulfur: Sulfur Content
+    prop_viscosity: Viscosity
+    prop_tan: Total Acid Number (TAN)
+    prop_method: Distillation Basis & Method
+    light_vs_heavy_title: Light vs Heavy (API Gravity & Boiling Distribution)
+    light_vs_heavy_body: Higher API gravity means a lighter crude generally richer in naphtha and middle distillates, while lower API gravity indicates heavier crude leaving more >370°C atmospheric residue. Yet two crudes with the same API can still have distinct mid-curve shapes.
+    sweet_vs_sour_title: Sweet vs Sour (Sulfur & Treating Duty)
+    sweet_vs_sour_body: Low-sulfur crudes are called sweet; higher-sulfur crudes are sour. Higher sulfur increases hydrogen consumption and operating importance across hydrotreating (HDT), hydrogen generation, and sulfur recovery (SRU) units.
+    variability_title: Why API & Sulfur Alone Do Not Determine Yields or Margin
+    variability_body: Crude oil contains hundreds of hydrocarbon species. Actual unit yields and economics depend on the full boiling-curve shape, residue metals/asphaltenes, downstream conversion capacity (VDU, FCC, Hydrocracker), and product crack spreads.
+    distillation_heading: Interactive Distillation Curve & Cut-Point Explorer
+    distillation_lead: Adjust conceptual TBP cut boundaries on a mass% (wt%) basis to observe how boiling-range shifts redistribute yields across adjacent fractions.
+    chart_aria_tpl: 'Conceptual TBP cumulative distillation curve for {crude} (Temperature °C vs Cumulative Yield {basis})'
+    chart_x_label: Boiling Cut Temperature (°C)
+    chart_y_label_tpl: 'Cumulative Yield ({basis})'
+    chart_knots_legend: Defined cut knots
+    chart_overlay_legend: Compare B overlay (shown only when basis matches)
+    controls_heading: Adjustable Cut Boundaries (Ordered & Non-Extrapolated)
+    cut_naphtha_label: Naphtha / Kero Boundary
+    cut_kero_label: Kero / Diesel Boundary (Global Sync)
+    cut_diesel_label: Diesel / Residue Boundary (Max 370°C)
+    reset_cuts_btn: Reset Cuts to Standard (175 / 240 / 370°C)
+    bar_heading: Active Fraction Allocation Bar (Sums to 100.0 wt%)
+    table_fraction_col: Fraction
+    table_range_col: Boiling Cut (°C)
+    table_yield_col: Yield
+    table_delta_col: vs Standard
+    table_basis_col: Basis / Unit
+    table_classification_col: Classification
+    table_downstream_col: Primary Downstream Unit
+    compare_heading: Crude Comparison Mode (Bulk Properties & Curve Overlay)
+    compare_lead: Cumulative curves overlay only when measurement basis (wt% vs vol%) and distillation method family match; incompatible overlays are blocked with an explanation.
+    compare_primary_label: Primary Crude A
+    compare_secondary_label: Comparison Crude B
+    compare_overlay_heading: Cumulative Distillation Curve Overlay
+    compare_blocked_heading: Curve Overlay Disabled Due to Incompatible Basis or Method
+    compare_implications_heading: Quantitative Insights & Refinery Implications
+    learn_toggle_open: Open Guided CDU Cut-Point Learning (6 Steps)
+    learn_toggle_close: Close Guided CDU Learning
+    learn_heading: Guided Learning—CDU Separation & Boiling Cut Points
+    learn_lead: Build intuition on boiling ranges, crude preheat, fractionation inside the CDU, cut-point adjustments, and adjacent trade-offs.
+    learn_related_links: Explore Related Units, Principles & note Articles
+    assumptions_heading: Model Assumptions & Engineering Limitations
+    assumptions_lead: This explorer performs piecewise-linear interpolation over conceptual TBP cut points; it is an educational visualization rather than a thermodynamic or commercial simulator.
+    unmodeled_heading: Operational & Physical Factors Not Modeled Here
+    readiness_incomplete_heading: Assay Data Coverage & Verification Notice

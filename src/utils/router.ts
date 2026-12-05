@@ -109,6 +109,8 @@ export function buildMapUrl(params: {
   return query ? `/map/?${query}` : '/map/';
 }
 
+export * from './crudeRouter';
+
 /**
  * Resolves duplicated URL paths (e.g. /route/lube/lube/, /unit/sru/sru/, /map/map/)
  * and L0 unit URLs (/unit/{L0-id}/) to their canonical destination paths.

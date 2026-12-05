@@ -3,7 +3,7 @@ import { constraints, scenarios } from '../data';
 import type { CrudeItem, Lang } from '../types/data';
 import type { FractionYieldResult } from '../utils/model';
 import type { RouteMatch } from '../utils/router';
-import { CrudeCompareView } from './CrudeCompareView';
+import { CrudeCompareView, type CrudeExplorerProps } from './CrudeCompareView';
 import { SimulationToolbar } from './SimulationToolbar';
 import { ValueChainView } from './ValueChainView';
 import { AboutView } from './views/AboutView';
@@ -26,6 +26,7 @@ interface CanvasStageProps {
   onSelectCrude: (id: string) => void;
   keroEndPoint: number;
   onChangeKeroEndPoint: (val: number) => void;
+  crudeExplorer?: CrudeExplorerProps;
   yields: FractionYieldResult;
   activeConstraints: string[];
   onToggleConstraint: (id: string) => void;
@@ -59,6 +60,7 @@ export function CanvasStage({
   onSelectCrude,
   keroEndPoint,
   onChangeKeroEndPoint,
+  crudeExplorer,
   yields,
   activeConstraints,
   onToggleConstraint,
@@ -227,7 +229,9 @@ export function CanvasStage({
         selectedCrude={selectedCrude}
         keroEndPoint={keroEndPoint}
         onSelectCrude={onSelectCrude}
+        onChangeKeroEndPoint={onChangeKeroEndPoint}
         onNavigate={onNavigate}
+        crudeExplorer={crudeExplorer}
         simulationToolbar={
           <SimulationToolbar
             lang={lang}
