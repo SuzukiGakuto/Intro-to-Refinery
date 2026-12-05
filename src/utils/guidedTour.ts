@@ -6,7 +6,7 @@ export interface GuidedTourStepConfig {
   id: TourStepKey;
   stepNumber: number;
   highlightUnits: string[];
-  focusUnitId: string;
+  focusUnitId?: string;
   colorToken: ProductColorToken;
   relatedConcepts?: string[];
   relatedUnitIds: string[];
@@ -17,17 +17,15 @@ export const GUIDED_TOUR_STEPS: GuidedTourStepConfig[] = [
     id: 'step_1',
     stepNumber: 1,
     highlightUnits: ['crude-tank', 'desalter', 'cdu', 'kero-hdt', 'fcc', 'blender', 'product-tank'],
-    focusUnitId: 'cdu',
     colorToken: 'teal',
     relatedUnitIds: ['crude-tank', 'cdu', 'kero-hdt', 'blender'],
   },
   {
     id: 'step_2',
     stepNumber: 2,
-    highlightUnits: ['crude-tank', 'desalter'],
-    focusUnitId: 'desalter',
+    highlightUnits: ['crude-tank'],
     colorToken: 'slate',
-    relatedUnitIds: ['crude-tank', 'desalter'],
+    relatedUnitIds: ['crude-tank'],
   },
   {
     id: 'step_3',
@@ -36,13 +34,12 @@ export const GUIDED_TOUR_STEPS: GuidedTourStepConfig[] = [
     focusUnitId: 'cdu',
     colorToken: 'sky',
     relatedConcepts: ['distillation', 'flashing'],
-    relatedUnitIds: ['cdu'],
+    relatedUnitIds: ['desalter', 'cdu'],
   },
   {
     id: 'step_4',
     stepNumber: 4,
     highlightUnits: ['vdu', 'naphtha-hdt', 'kero-hdt', 'diesel-hdt', 'reformer', 'fcc'],
-    focusUnitId: 'kero-hdt',
     colorToken: 'teal',
     relatedConcepts: ['hydrotreating'],
     relatedUnitIds: ['vdu', 'kero-hdt', 'fcc', 'reformer'],
@@ -51,7 +48,6 @@ export const GUIDED_TOUR_STEPS: GuidedTourStepConfig[] = [
     id: 'step_5',
     stepNumber: 5,
     highlightUnits: ['blender', 'additive', 'product-tank', 'qc-release', 'loading'],
-    focusUnitId: 'blender',
     colorToken: 'amber',
     relatedUnitIds: ['blender', 'additive', 'product-tank', 'loading'],
   },
@@ -59,7 +55,6 @@ export const GUIDED_TOUR_STEPS: GuidedTourStepConfig[] = [
     id: 'step_6',
     stepNumber: 6,
     highlightUnits: ['crude-tank', 'desalter', 'cdu', 'vdu', 'kero-hdt', 'reformer', 'blender', 'product-tank', 'loading'],
-    focusUnitId: 'cdu',
     colorToken: 'teal',
     relatedUnitIds: ['cdu', 'vdu', 'kero-hdt', 'blender'],
   },

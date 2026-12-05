@@ -116,6 +116,7 @@ export function CanvasStage({
         showQcBranch={showQcBranch}
         onToggleQcBranch={onToggleQcBranch}
         onSelectMapUnitId={onSelectMapUnitId}
+        onClearMapUnit={onClearMapUnit}
         onNavigate={onNavigate}
       />
     );

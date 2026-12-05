@@ -21,7 +21,9 @@ test('guidedTour has 6 steps matching existing refinery node and concept IDs', (
   for (let i = 0; i < GUIDED_TOUR_STEPS.length; i++) {
     const step = GUIDED_TOUR_STEPS[i];
     assert.equal(step.stepNumber, i + 1);
-    assert.ok(nodeIds.has(step.focusUnitId), `Missing focus unit ${step.focusUnitId}`);
+    if (step.focusUnitId !== undefined) {
+      assert.ok(nodeIds.has(step.focusUnitId), `Missing focus unit ${step.focusUnitId}`);
+    }
     for (const id of step.highlightUnits) {
       assert.ok(nodeIds.has(id), `Missing highlight unit ${id}`);
     }
@@ -53,4 +55,13 @@ test('clampTourIndex, progress percentage, and parseInitialTourState behave dete
   assert.deepEqual(parseInitialTourState('?tour=1'), { active: true, stepIndex: 0 });
   assert.deepEqual(parseInitialTourState('?tour=step-4'), { active: true, stepIndex: 3 });
   assert.deepEqual(parseInitialTourState('?tour=6'), { active: true, stepIndex: 5 });
+
+  // Steps 1, 2, 4, 5, and 6 should not single out an arbitrary unit in an active focus box.
+  for (const idx of [0, 1, 3, 4, 5]) {
+    assert.equal(GUIDED_TOUR_STEPS[idx].focusUnitId, undefined);
+  }
+  // Step 2 (Crude Arrival) highlights only crude-tank; Desalter belongs to Step 3 (Separation).
+  assert.deepEqual(GUIDED_TOUR_STEPS[1].highlightUnits, ['crude-tank']);
+  assert.deepEqual(GUIDED_TOUR_STEPS[2].highlightUnits, ['desalter', 'cdu']);
+  assert.equal(GUIDED_TOUR_STEPS[2].focusUnitId, 'cdu');
 });

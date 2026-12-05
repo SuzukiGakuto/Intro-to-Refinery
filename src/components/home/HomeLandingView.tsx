@@ -21,6 +21,7 @@ export interface HomeLandingViewProps {
   showQcBranch: boolean;
   onToggleQcBranch: () => void;
   onSelectMapUnitId: (unitId: string) => void;
+  onClearMapUnit?: () => void;
   onNavigate: (path: string) => void;
 }
 
@@ -34,6 +35,7 @@ export function HomeLandingView({
   showQcBranch,
   onToggleQcBranch,
   onSelectMapUnitId,
+  onClearMapUnit,
   onNavigate,
 }: HomeLandingViewProps) {
   const { canUseDevEditor, isEditorUnlocked, openSectionEditor } = useContent();
@@ -55,6 +57,7 @@ export function HomeLandingView({
   const editorActive = import.meta.env.DEV && canUseDevEditor && isEditorUnlocked;
 
   const handleStartTour = () => {
+    onClearMapUnit?.();
     setTourOpen(true);
     setHasVisitedTour(true);
     setStatusAnnouncement('');
@@ -62,6 +65,7 @@ export function HomeLandingView({
   };
 
   const handleRestartTour = () => {
+    onClearMapUnit?.();
     setStepIndex(0);
     setTourCompleted(false);
     setTourOpen(true);
@@ -71,6 +75,7 @@ export function HomeLandingView({
   };
 
   const handleSelectStep = (idx: number) => {
+    onClearMapUnit?.();
     setStepIndex(idx);
     if (idx === TOTAL_TOUR_STEPS - 1) {
       setTourCompleted(true);
@@ -78,6 +83,7 @@ export function HomeLandingView({
   };
 
   const handleSkipTour = () => {
+    onClearMapUnit?.();
     setTourOpen(false);
     setStatusAnnouncement(h.tour_announced_skipped);
     trackEvent('tour_skipped', { step: stepIndex + 1 });

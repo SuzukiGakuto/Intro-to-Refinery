@@ -82,9 +82,13 @@ export function useMapExplorerState({
   );
 
   const handleClearMapUnit = useCallback(() => {
-    pushMapUrl(mapQuery.productId, null);
+    if (route.kind === 'map') {
+      pushMapUrl(mapQuery.productId, null);
+    } else {
+      setSelectedHomeUnitId(null);
+    }
     if (!panelDockedRef.current) setInspectorOpen(false);
-  }, [mapQuery.productId, pushMapUrl, panelDockedRef, setInspectorOpen]);
+  }, [route.kind, mapQuery.productId, pushMapUrl, panelDockedRef, setInspectorOpen]);
 
   const handleResetMapSelection = useCallback(() => {
     pushMapUrl(null, null);

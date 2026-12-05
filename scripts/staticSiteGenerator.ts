@@ -263,6 +263,12 @@ export function generateStaticSite(
     fs.writeFileSync(headersPath, `${cleanedLines.join('\n')}\n`, 'utf8');
   }
 
+  // 5. Prune any AI Studio chat attachment remnants copied from public/assets/aistudio
+  const aistudioAssetsDir = path.join(distDir, 'assets', 'aistudio');
+  if (fs.existsSync(aistudioAssetsDir)) {
+    fs.rmSync(aistudioAssetsDir, { recursive: true, force: true });
+  }
+
   for (const w of warnings) {
     (options.warn ?? console.warn)(w);
   }

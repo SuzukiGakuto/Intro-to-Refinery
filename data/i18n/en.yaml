@@ -428,19 +428,19 @@ ui:
     step_1_p3: In this 6-step tour, you will follow crude oil from arrival all the way to finished fuels.
     step_1_takeaway: A refinery turns one complex dark feed into dozens of tightly specified fuels and feedstocks.
     step_2_nav: 2. Crude Arrival
-    step_2_headline: Crude oil arrives at the refinery and is washed before heating
-    step_2_body: Crude delivered by tanker or pipeline does not enter the distillation column immediately. It first passes through storage and preparation so water, sediment, and corrosive salts do not damage downstream equipment.
-    step_2_p1: Crude Tank—buffers incoming shipments and lets settled water and solids separate out.
-    step_2_p2: Desalter—uses wash water and an electrostatic field to strip out salts that would form corrosive acids when heated.
-    step_2_p3: Preheat Exchangers—warm the cleaned crude using heat recovered from hot unit streams before distillation.
-    step_2_takeaway: Washing out water and salts upfront protects the entire refinery from corrosion and fouling.
+    step_2_headline: Crude oil arrives at the refinery and settles in storage tanks
+    step_2_body: Crude delivered by tanker or pipeline does not enter processing units immediately. It first enters large crude oil tanks to buffer shipment timing, equalize crude blend quality, and allow free water and heavy sediment to settle out.
+    step_2_p1: Marine / Pipeline Receipt—accepts discrete tanker cargoes or continuous pipeline feeds into refinery tankage.
+    step_2_p2: Crude Tank—buffers incoming shipments, lets settled water and sludge separate by gravity, and supplies steady flow.
+    step_2_p3: Crude Blend Management—switches or mixes tank draws so downstream separation receives a consistent feed rate and slate.
+    step_2_takeaway: Steady tank buffering and water settling at arrival keep downstream distillation stable before heating begins.
     step_3_nav: 3. Separation (CDU)
-    step_3_headline: Heating and boiling-point separation inside the Crude Distillation Unit
-    step_3_body: Heated near 350°C in a fired heater, crude enters the Crude Distillation Unit (CDU). Because the tower is cooler toward the top and hotter at the bottom, lighter fractions rise higher while heavier oils condense lower—splitting crude by boiling range.
-    step_3_p1: Overhead gas & naphtha leave near the top for LPG, gasoline, or petrochemical use.
-    step_3_p2: Middle cuts (kerosene/jet and diesel fractions) are drawn from the middle sections of the tower.
-    step_3_p3: Unvaporized heavy bottoms leave as atmospheric residue for further processing.
-    step_3_takeaway: Straight-run fractions leaving the CDU still contain sulfur or lack final performance—they are not finished fuels yet.
+    step_3_headline: Desalting and boiling-point separation inside the CDU
+    step_3_body: Before reaching full furnace heat, crude passes through the Desalter to strip out salts and water, then enters the Crude Distillation Unit (CDU) near 350°C. Lighter fractions rise toward the cooler top while heavier oils condense lower—splitting crude by boiling range.
+    step_3_p1: Desalter—uses wash water and an electrostatic field to separate dissolved salts and water before heating, preventing corrosion.
+    step_3_p2: CDU Overhead & Middle Cuts—gas/naphtha leave near the top while kerosene/jet and diesel are drawn from middle trays.
+    step_3_p3: Atmospheric Residue—unvaporized heavy bottoms leave the tower base for vacuum distillation or further conversion.
+    step_3_takeaway: Desalting protects the furnace and tower while CDU distillation separates crude by boiling point—though straight-run cuts still need treating.
     step_4_nav: 4. Treating & Conversion
     step_4_headline: Treating impurities and converting heavy streams into lighter fuels
     step_4_body: Intermediate streams from the CDU go to downstream units tailored to each boiling range. Rather than memorizing chemistry, remember two goals—polishing away impurities and transforming heavy low-value oil into lighter fuels.

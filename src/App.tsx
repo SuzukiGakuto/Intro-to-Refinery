@@ -347,7 +347,12 @@ function AppInner() {
 
           <ExplanationPanel
             open={inspectorOpen}
-            onClose={() => setInspectorOpen(false)}
+            onClose={() => {
+              setInspectorOpen(false);
+              if (route.kind === 'home') {
+                resetHomeUnitSelection();
+              }
+            }}
             route={route}
             ctx={explanationContext}
             docked={panelDocked}

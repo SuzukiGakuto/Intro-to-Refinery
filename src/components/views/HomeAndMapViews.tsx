@@ -21,6 +21,7 @@ interface HomeViewProps {
   showQcBranch: boolean;
   onToggleQcBranch: () => void;
   onSelectMapUnitId: (unitId: string) => void;
+  onClearMapUnit?: () => void;
   onNavigate: (path: string) => void;
 }
 
@@ -34,6 +35,7 @@ export function HomeView({
   showQcBranch,
   onToggleQcBranch,
   onSelectMapUnitId,
+  onClearMapUnit,
   onNavigate,
 }: HomeViewProps) {
   return (
@@ -47,6 +49,7 @@ export function HomeView({
       showQcBranch={showQcBranch}
       onToggleQcBranch={onToggleQcBranch}
       onSelectMapUnitId={onSelectMapUnitId}
+      onClearMapUnit={onClearMapUnit}
       onNavigate={onNavigate}
     />
   );
