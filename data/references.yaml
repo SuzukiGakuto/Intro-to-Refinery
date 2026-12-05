@@ -1,21 +1,23 @@
 references:
   - id: ref-assay-wti-light
     type: data
-    title: WTI Light Crude Assay / Public Typical Ranges
+    title: WTI Light Crude Assay / Public Typical Ranges (ExxonMobil Crude Trading Portal)
     lang: en
     publisher: ExxonMobil / Public Industry Literature
-    url: https://corporate.exxonmobil.com/
-    license: 派生教育値（原典PDF転記前はTier2概念モデル扱い）
-    checked: "2026-11-28"
+    url: https://corporate.exxonmobil.com/crude-trading
+    license: 派生教育値（原典PDF/Excel未照合のためTier2未検証モデル扱い）
+    checked: "2026-12-05"
+    notes: Public ExxonMobil crude assay portal lists WTI Light Export (~47.4 °API, ~0.07 mass% S); primary Excel/PDF file ingestion into data/sources/ is pending.
 
   - id: ref-assay-tapis
     type: data
     title: Tapis Crude Oil Public Benchmark Properties
     lang: en
     publisher: Public Industry Literature / ExxonMobil
-    url: https://corporate.exxonmobil.com/
-    license: 派生教育値（Tier2概念モデル扱い）
-    checked: "2026-11-28"
+    url: https://corporate.exxonmobil.com/crude-trading
+    license: 派生教育値（原典PDF/Excel未照合のためTier2未検証モデル扱い）
+    checked: "2026-12-05"
+    notes: Representative Asia-Pacific extra-light sweet crude; primary assay PDF/Excel ingestion pending.
 
   - id: ref-assay-arab-light
     type: data
@@ -23,8 +25,9 @@ references:
     lang: en
     publisher: Public Industry Literature
     url: https://www.ieaghg.org/
-    license: 派生教育値（Tier2概念モデル扱い）
+    license: 派生教育値（Tier2未検証モデル扱い）
     checked: "2026-11-28"
+    notes: Educational representative benchmark for Middle East medium sour crude pending primary assay verification.
 
   - id: ref-assay-arab-heavy
     type: data
@@ -32,17 +35,20 @@ references:
     lang: en
     publisher: Public Industry Literature
     url: https://www.ieaghg.org/
-    license: 派生教育値（Tier2概念モデル扱い）
+    license: 派生教育値（Tier2未検証モデル扱い）
     checked: "2026-11-28"
+    notes: Educational representative benchmark for Middle East heavy sour crude pending primary assay verification.
 
   - id: ref-jet-a1-spec
     type: standard
-    title: ASTM D1655 / Def Stan 91-091 / JIS K 2209 (Aviation Turbine Fuels)
+    title: ASTM D1655 / Def Stan 91-091 / JIS K 2209 (Aviation Turbine Fuels — Jet A-1)
     lang: en
     publisher: ASTM International / UK MoD / JSA
     url: https://www.astm.org/d1655-22.html
     license: 規格値は最新版を確認し、確認日を記録
-    checked: "2026-11-28"
+    checked: "2026-12-05"
+    standard_code: ASTM D1655 / Def Stan 91-091 / JIS K 2209
+    standard_version: ASTM D1655-22 reference
 
   - id: ref-jis-fuel
     type: gov
@@ -51,7 +57,28 @@ references:
     publisher: 経済産業省・資源エネルギー庁 / 日本規格協会
     url: https://www.enecho.meti.go.jp/
     license: 公的公開資料へのリンク（最新は出典で確認）
-    checked: "2026-11-28"
+    checked: "2026-12-05"
+    standard_code: 品確法 / JIS K 2202 / JIS K 2203 / JIS K 2204
+
+  - id: ref-jis-asphalt
+    type: standard
+    title: JIS K 2207 石油アスファルト（ストレートアスファルト針入度区分）
+    lang: ja
+    publisher: 日本規格協会（JSA）/ 日本産業標準調査会
+    url: https://www.jisc.go.jp/
+    license: 公的規格参照（最新版は規格本文で確認）
+    checked: "2026-12-05"
+    standard_code: JIS K 2207
+
+  - id: ref-api-base-oil
+    type: standard
+    title: API 1509 Annex E — API Base Oil Interchangeability Guidelines (Group I / II / III)
+    lang: en
+    publisher: American Petroleum Institute (API)
+    url: https://www.api.org/
+    license: Public standard classification reference (verify latest edition on API)
+    checked: "2026-12-05"
+    standard_code: API 1509 Annex E / ASTM D2270
 
   - id: ref-textbook
     type: book
@@ -60,4 +87,4 @@ references:
     publisher: 公開文献・オープンコース教材（Penn State FSC 432等）
     url: https://www.e-education.psu.edu/fsc432/
     license: リンクと帰属表示（原典書名・版は確認後に追記）
-    checked: "2026-11-28"
+    checked: "2026-12-05"

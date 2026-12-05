@@ -77,6 +77,19 @@ export interface ProductItem {
 
 export type NumericOrTodo = number | string;
 
+export type EvidenceClassification =
+  | 'source_backed'
+  | 'literature_relationship'
+  | 'educational_estimate'
+  | 'qualitative_trend'
+  | 'unverified';
+
+export type ModelClassification =
+  | 'source_backed_calculation'
+  | 'simplified_engineering_calculation'
+  | 'qualitative_relationship'
+  | 'illustrative_conceptual_model';
+
 export interface SpecLimit {
   type: 'max' | 'min' | 'range' | 'grade_dependent';
   value: NumericOrTodo;
@@ -93,8 +106,14 @@ export interface SpecItem {
   product: string;
   property: string;
   label?: LocalizedText;
+  grade?: string;
   limit: SpecLimit;
   reference_standard?: SpecReferenceStandard;
+  test_method?: string;
+  measurement_basis?: string;
+  reference_condition?: string;
+  evidence_classification?: EvidenceClassification;
+  educational_note?: LocalizedText;
   source: string;
   checked: string;
 }
@@ -102,6 +121,26 @@ export interface SpecItem {
 export interface CrudeCut {
   end_c: number;
   cum_wt: number;
+}
+
+export interface CrudeDensityProperty {
+  value: number | null;
+  unit: 'kg/m³';
+  temperature_c: number;
+  method?: string;
+}
+
+export interface CrudeViscosityProperty {
+  value: number | null;
+  unit: 'mm²/s' | 'cSt';
+  temperature_c: number;
+  method?: string;
+}
+
+export interface CrudeTanProperty {
+  value: number | null;
+  unit: 'mg KOH/g';
+  method?: string;
 }
 
 export interface CrudeProvenance {
@@ -112,6 +151,9 @@ export interface CrudeProvenance {
   residue_cut_c: number;
   cut_definition: string;
   basis: 'wt%' | 'vol%';
+  distillation_method?: string;
+  pressure_basis?: string;
+  educational_assumptions?: LocalizedText;
   source_url: string;
 }
 
@@ -119,10 +161,17 @@ export interface CrudeItem {
   id: string;
   name: string;
   name_ja?: string;
+  origin?: LocalizedText;
   category?: LocalizedText;
-  api: number;
-  sulfur_wt: number;
+  api: number | null;
+  api_basis?: string;
+  sulfur_wt: number | null;
+  sulfur_basis?: string;
+  density_kg_m3?: CrudeDensityProperty | null;
+  viscosity?: CrudeViscosityProperty | null;
+  tan_mg_koh_g?: CrudeTanProperty | null;
   tier: 1 | 2 | 3;
+  evidence_classification?: EvidenceClassification;
   source: string;
   checked: string;
   provenance?: CrudeProvenance;
@@ -147,6 +196,9 @@ export interface KnobItem {
   range: KnobRange;
   rationale_type?: 'ui_display_range' | 'literature';
   range_rationale?: string | LocalizedText;
+  measurement_basis?: string;
+  evidence_classification?: EvidenceClassification;
+  model_classification?: ModelClassification;
   naphtha_end_c: number;
   atm_end_c: number;
   gas_end_c: number;
@@ -177,6 +229,8 @@ export interface RuleItem {
   };
   message: LocalizedText;
   rule_basis?: 'educational_rule' | 'actual_spec';
+  evidence_classification?: EvidenceClassification;
+  model_classification?: ModelClassification;
   tier: 1 | 2 | 3;
   source: string;
   checked: string;
@@ -218,6 +272,10 @@ export interface ReferenceItem {
   url: string;
   license: string;
   checked: string;
+  publication_date?: string;
+  standard_code?: string;
+  standard_version?: string;
+  notes?: string;
 }
 
 export interface GlossaryItem {
@@ -254,6 +312,8 @@ export interface EconomicsConfig {
     diesel_bias_below: number;
   };
   tier: 1 | 2 | 3;
+  evidence_classification?: EvidenceClassification;
+  model_classification?: ModelClassification;
   source: string;
   checked: string;
 }

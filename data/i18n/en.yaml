@@ -300,6 +300,23 @@ ui:
     sources_body: Public government publications, open courses, standard summaries, and reference books are recorded with publisher, verification date, and license notes in the Articles & Sources registry. External materials remain subject to their respective publishers' terms.
     open_articles_btn: View Articles & Sources
     back_home_btn: Back to Home
+    evidence_taxonomy_title: 5-Tier Evidence Classification
+    model_taxonomy_title: 4-Tier Model Calculation Classification
+  provenance:
+    heading: Data Provenance & Model Assumptions
+    evidence_label: Evidence Class
+    model_label: Model Type
+    source_label: Source
+    checked_label: Checked
+    grade_label: Grade / Scope
+    method_label: Method / Standard
+    basis_label: Measurement Basis
+    condition_label: Reference Condition
+    assumptions_label: Educational Assumptions
+    unknown_value: — (Unknown / Not Acquired)
+    distillation_curve_note: Distillation yields use piecewise linear interpolation over conceptual TBP cut points (wt%) and are not equivalent to ASTM D86 product distillation curves.
+    assay_readiness_heading: Assay Readiness (Phase 3B Foundation)
+    properties_missing_note: Missing density (kg/m³ at 15°C), viscosity, and TAN are explicitly marked Unknown rather than substituted with 0.
   concept_svg:
     flashing_aria: Flashing separation schematic
     hot_feed_title: Hot Pressurized Feed

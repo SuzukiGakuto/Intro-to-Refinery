@@ -84,7 +84,7 @@ export function SimulationToolbar({
             </span>
             <span className="flex items-center gap-1.5 text-xs text-slate-500 dark:text-slate-400">
               <span className="font-mono tabular-nums">
-                API {selectedCrude.api} · S {selectedCrude.sulfur_wt} wt%
+                API {selectedCrude.api ?? '—'} · S {selectedCrude.sulfur_wt ?? '—'} mass%
               </span>
               <SourceButton sourceId={selectedCrude.source} checked={selectedCrude.checked} lang={lang} />
             </span>

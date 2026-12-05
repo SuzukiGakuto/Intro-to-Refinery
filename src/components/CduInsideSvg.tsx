@@ -1,7 +1,9 @@
-import { i18nByLang, knobs } from '../data';
+import { getReferenceById, i18nByLang, knobs } from '../data';
+import { buildCrudeProvenanceDisplay } from '../domain/engineering/classification';
 import type { CrudeItem, Lang } from '../types/data';
 import type { FractionYieldResult } from '../utils/model';
 import { buildCduTowerCutGeometry } from '../utils/sankeyModel';
+import { DataProvenanceBlock } from './DataProvenanceBlock';
 import { CduControlsHeader } from './cdu/CduControlsHeader';
 import { CduFeedTrainLayer } from './cdu/CduFeedTrainLayer';
 import { CduTowerLayer } from './cdu/CduTowerLayer';
@@ -127,6 +129,30 @@ export function CduInsideSvg({
         </strong>{' '}
         {c.heat_source_body}
       </div>
+
+      {/* Phase 3A Model Provenance */}
+      {(() => {
+        const prov = buildCrudeProvenanceDisplay(
+          selectedCrude,
+          getReferenceById(selectedCrude.source)
+        );
+        return (
+          <DataProvenanceBlock
+            lang={lang}
+            tier={knob.tier}
+            evidenceClassification={knob.evidence_classification ?? prov.evidenceClassification}
+            modelClassification={knob.model_classification ?? prov.modelClassification}
+            sourceId={knob.source}
+            checkedDate={knob.checked}
+            sourceVerified={prov.sourceVerified}
+            measurementMethod={prov.measurementMethod}
+            measurementBasis={knob.measurement_basis ?? prov.measurementBasis}
+            referenceCondition={prov.referenceCondition}
+            assumptions={knob.cut_note}
+            compact
+          />
+        );
+      })()}
     </div>
   );
 }

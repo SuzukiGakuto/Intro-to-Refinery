@@ -113,3 +113,43 @@ test('fails when tier 1 crude lacks source_verified=true or has TODO provenance'
   assert.ok(result.errors.some((e) => e.includes('tier 1 crude requires provenance.source_verified=true')));
 });
 
+test('Phase 3A: fails on non-canonical spec unit, invalid ISO date, or inverted range bounds', () => {
+  const dataset = structuredClone(loadDatasetFromDir(dataDir));
+  dataset.specs[0].limit.unit = 'C';
+  dataset.specs[1].checked = '2026-99-99';
+  const condSpec = dataset.specs.find((s) => s.limit.type === 'range')!;
+  condSpec.limit.value = '600-50';
+
+  const result = validateDataset(dataset);
+  assert.equal(result.valid, false);
+  assert.ok(result.errors.some((e) => e.includes('non-canonical or missing unit')));
+  assert.ok(result.errors.some((e) => e.includes('invalid verification date')));
+  assert.ok(result.errors.some((e) => e.includes('lower bound >= upper bound')));
+});
+
+test('Phase 3A: fails when vol% basis conflicts with cum_wt cuts or unverified TODO spec claims source_backed', () => {
+  const dataset = structuredClone(loadDatasetFromDir(dataDir));
+  dataset.crudes[0].provenance!.basis = 'vol%';
+  const todoSpec = dataset.specs.find((s) => s.limit.value === 'TODO')!;
+  todoSpec.evidence_classification = 'source_backed';
+
+  const result = validateDataset(dataset);
+  assert.equal(result.valid, false);
+  assert.ok(result.errors.some((e) => e.includes('conflicts with mass-basis "cum_wt"')));
+  assert.ok(result.errors.some((e) => e.includes('cannot mark a spec containing TODO as "source_backed"')));
+});
+
+test('Phase 3A: fails on inverted rule thresholds, overlapping knob cut boundaries, or missing en translation', () => {
+  const dataset = structuredClone(loadDatasetFromDir(dataDir));
+  dataset.rules[0].thresholds = { warn_above_c: 270, fail_above_c: 260 };
+  dataset.knobs[0].naphtha_end_c = 220;
+  dataset.nodes[0].name.en = '';
+
+  const result = validateDataset(dataset);
+  assert.equal(result.valid, false);
+  assert.ok(result.errors.some((e) => e.includes('warn_above_c (270) >= fail_above_c (260)')));
+  assert.ok(result.errors.some((e) => e.includes('boiling cut boundaries overlap or invert')));
+  assert.ok(result.errors.some((e) => e.includes('missing English translation')));
+});
+
+

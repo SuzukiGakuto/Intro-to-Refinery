@@ -4,6 +4,7 @@ import { constraints, economics, formatText, i18nByLang, pickText, scenarios } f
 import type { Lang } from '../../types/data';
 import { evaluateEconomicsDirection } from '../../utils/model';
 import { DEFAULT_L0_NODE_IDS, getChainNodeHref } from '../../utils/router';
+import { DataProvenanceBlock } from '../DataProvenanceBlock';
 import { SourceButton, TierBadge } from '../MetaBadges';
 
 interface ScenariosViewProps {
@@ -285,6 +286,19 @@ export function ScenariosView({
             {pickText(economics.disclaimer, lang)}
           </p>
         </div>
+
+        <DataProvenanceBlock
+          lang={lang}
+          tier={economics.tier}
+          evidenceClassification={economics.evidence_classification ?? 'qualitative_trend'}
+          modelClassification={economics.model_classification ?? 'illustrative_conceptual_model'}
+          sourceId={economics.source}
+          checkedDate={economics.checked}
+          sourceVerified
+          measurementBasis={pickText(economics.slider.unit, lang)}
+          assumptions={economics.disclaimer}
+          compact
+        />
       </section>
 
       {/* F-13 Scenarios Section */}

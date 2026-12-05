@@ -2,14 +2,23 @@ crudes:
   - id: arab-light
     name: Arabian Light
     name_ja: アラビアン・ライト（中東・中質サワー）
+    origin:
+      ja: サウジアラビア（ペルシャ湾岸積出）
+      en: Saudi Arabia (Arabian Gulf Export)
     category:
       ja: 中東中質サワー
       en: Middle East Medium Sour
     api: 33.4
+    api_basis: "°API (60°F/60°F)"
     sulfur_wt: 1.75
+    sulfur_basis: mass%
+    density_kg_m3: null
+    viscosity: null
+    tan_mg_koh_g: null
     tier: 2
+    evidence_classification: unverified
     source: ref-assay-arab-light
-    checked: "2026-11-28"
+    checked: "2026-12-05"
     provenance:
       source_verified: false
       file_name: TODO
@@ -18,6 +27,11 @@ crudes:
       residue_cut_c: 370
       cut_definition: "Atmospheric residue >370°C (100 - cum_wt@370°C)"
       basis: wt%
+      distillation_method: Conceptual TBP
+      pressure_basis: "Atmospheric equivalent (101.325 kPa / 760 mmHg)"
+      educational_assumptions:
+        ja: "公開代表値に基づく概念TBPモデル（Tier 2・原典未照合）。原典アッセイ照合前のため、密度・粘度・TANは未取得（不明）としています。"
+        en: "Conceptual TBP-basis educational yield table (Tier 2, unverified). Density, viscosity, and TAN are explicitly unknown pending primary assay ingestion."
       source_url: TODO
     notes:
       ja: 日本を含むアジア製油所で標準的な指標油種。中間留分と残油のバランスが中庸で、脱硫負荷がある。

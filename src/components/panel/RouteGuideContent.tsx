@@ -1,8 +1,10 @@
 import { ArrowLeft, ArrowRight, ExternalLink } from 'lucide-react';
 import { useContent } from '../../context/ContentContext';
 import { formatText, getSpecsForProduct, i18nByLang, pickText, rules } from '../../data';
+import { resolveSpecEvidenceClassification } from '../../domain/engineering/classification';
 import { evaluateSpecFlags } from '../../utils/model';
 import { isSafeExternalUrl } from '../../utils/router';
+import { EvidenceClassificationBadge } from '../DataProvenanceBlock';
 import {
   SourceButton,
   SpecStatusBadge,
@@ -107,6 +109,7 @@ export function RouteGuideContent({
           <ul className="space-y-2">
             {productSpecs.map((spec) => {
               const evaluation = specFlags[spec.id];
+              const evidenceClass = resolveSpecEvidenceClassification(spec);
               const isGradeDependent =
                 spec.limit.type === 'grade_dependent' || spec.limit.value === 'TODO';
               const hasTodo =
@@ -123,6 +126,7 @@ export function RouteGuideContent({
                       {pickText(spec.label, lang) || spec.property}
                     </span>
                     <div className="flex flex-wrap items-center gap-1.5">
+                      <EvidenceClassificationBadge classification={evidenceClass} lang={lang} />
                       {hasTodo && <UnverifiedSourceBadge lang={lang} />}
                       {evaluation && (
                         <SpecStatusBadge status={evaluation.status} lang={lang} isHeuristicRule />
@@ -135,6 +139,28 @@ export function RouteGuideContent({
                       ? `${t.grade_dependent}${spec.limit.unit ? ` (${spec.limit.unit})` : ''}`
                       : `${spec.limit.type}: ${String(spec.limit.value)} ${spec.limit.unit}`}
                   </div>
+                  {(spec.grade || spec.test_method || spec.reference_condition) && (
+                    <div className="mt-1 space-y-0.5 text-[11px] text-slate-600 dark:text-slate-400">
+                      {spec.grade && (
+                        <div>
+                          <span className="font-semibold">{t.ui.provenance.grade_label}: </span>
+                          {spec.grade}
+                        </div>
+                      )}
+                      {spec.test_method && (
+                        <div>
+                          <span className="font-semibold">{t.ui.provenance.method_label}: </span>
+                          <span className="font-mono">{spec.test_method}</span>
+                        </div>
+                      )}
+                      {spec.reference_condition && (
+                        <div>
+                          <span className="font-semibold">{t.ui.provenance.condition_label}: </span>
+                          {spec.reference_condition}
+                        </div>
+                      )}
+                    </div>
+                  )}
                   {spec.reference_standard && (
                     <div className="mt-1 text-[11px] text-slate-600 dark:text-slate-400">
                       <span className="font-semibold">{t.reference_standard_label}: </span>
@@ -154,6 +180,11 @@ export function RouteGuideContent({
                         </span>
                       )}
                     </div>
+                  )}
+                  {spec.educational_note && (
+                    <p className="mt-1 text-[11px] text-slate-500 dark:text-slate-400">
+                      {pickText(spec.educational_note, lang)}
+                    </p>
                   )}
                   {evaluation?.ruleMessage && evaluation.status !== 'ok' && (
                     <p className="mt-1 text-[11px] text-amber-800 dark:text-amber-300">

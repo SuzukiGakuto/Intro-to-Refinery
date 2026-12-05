@@ -136,7 +136,7 @@ export function extractNodeClaims(node: NodeItem, dataset: Dataset): ClaimRow[] 
     rows.push({
       entityId: node.id,
       entityTitle: `${node.name.ja} (${node.id})`,
-      claim: `操作変数「${knob.label?.ja ?? knob.id}」の範囲: ${knob.range.min}〜${knob.range.max} °${knob.range.unit}（既定 ${knob.range.default} °${knob.range.unit}）`,
+      claim: `操作変数「${knob.label?.ja ?? knob.id}」の範囲: ${knob.range.min}〜${knob.range.max} ${knob.range.unit}（既定 ${knob.range.default} ${knob.range.unit}）`,
       kind: '数値',
       section: '操作ノブ（knobs.yaml）',
       source: isUiDisplay

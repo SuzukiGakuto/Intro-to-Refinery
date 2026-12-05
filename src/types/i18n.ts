@@ -222,6 +222,24 @@ export interface I18nUiStrings {
     sources_body: string;
     open_articles_btn: string;
     back_home_btn: string;
+    evidence_taxonomy_title: string;
+    model_taxonomy_title: string;
+  };
+  provenance: {
+    heading: string;
+    evidence_label: string;
+    model_label: string;
+    source_label: string;
+    checked_label: string;
+    grade_label: string;
+    method_label: string;
+    basis_label: string;
+    condition_label: string;
+    assumptions_label: string;
+    unknown_value: string;
+    distillation_curve_note: string;
+    assay_readiness_heading: string;
+    properties_missing_note: string;
   };
   concept_svg: {
     flashing_aria: string;

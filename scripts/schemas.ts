@@ -17,6 +17,19 @@ const RoleIdSchema = z.enum([
 
 const VerificationStatusSchema = z.enum(['verified', 'draft']);
 const TierSchema = z.union([z.literal(1), z.literal(2), z.literal(3)]);
+const EvidenceClassificationSchema = z.enum([
+  'source_backed',
+  'literature_relationship',
+  'educational_estimate',
+  'qualitative_trend',
+  'unverified',
+]);
+const ModelClassificationSchema = z.enum([
+  'source_backed_calculation',
+  'simplified_engineering_calculation',
+  'qualitative_relationship',
+  'illustrative_conceptual_model',
+]);
 
 export const NodeItemSchema = z.object({
   id: z.string().min(1),
@@ -72,6 +85,7 @@ export const SpecItemSchema = z.object({
   product: z.string().min(1),
   property: z.string().min(1),
   label: LocalizedTextSchema.optional(),
+  grade: z.string().optional(),
   limit: z.object({
     type: z.enum(['max', 'min', 'range', 'grade_dependent']),
     value: z.union([z.number(), z.string()]),
@@ -83,6 +97,11 @@ export const SpecItemSchema = z.object({
       url: z.string().optional(),
     })
     .optional(),
+  test_method: z.string().optional(),
+  measurement_basis: z.string().optional(),
+  reference_condition: z.string().optional(),
+  evidence_classification: EvidenceClassificationSchema.optional(),
+  educational_note: LocalizedTextSchema.optional(),
   source: z.string().min(1),
   checked: z.string().min(1),
 });
@@ -91,10 +110,40 @@ export const CrudeItemSchema = z.object({
   id: z.string().min(1),
   name: z.string().min(1),
   name_ja: z.string().optional(),
+  origin: LocalizedTextSchema.optional(),
   category: LocalizedTextSchema.optional(),
-  api: z.number(),
-  sulfur_wt: z.number().nonnegative(),
+  api: z.number().nullable(),
+  api_basis: z.string().optional(),
+  sulfur_wt: z.number().nonnegative().nullable(),
+  sulfur_basis: z.string().optional(),
+  density_kg_m3: z
+    .object({
+      value: z.number().nullable(),
+      unit: z.literal('kg/m³'),
+      temperature_c: z.number(),
+      method: z.string().optional(),
+    })
+    .nullable()
+    .optional(),
+  viscosity: z
+    .object({
+      value: z.number().nullable(),
+      unit: z.enum(['mm²/s', 'cSt']),
+      temperature_c: z.number(),
+      method: z.string().optional(),
+    })
+    .nullable()
+    .optional(),
+  tan_mg_koh_g: z
+    .object({
+      value: z.number().nullable(),
+      unit: z.literal('mg KOH/g'),
+      method: z.string().optional(),
+    })
+    .nullable()
+    .optional(),
   tier: TierSchema,
+  evidence_classification: EvidenceClassificationSchema.optional(),
   source: z.string().min(1),
   checked: z.string().min(1),
   provenance: z
@@ -106,6 +155,9 @@ export const CrudeItemSchema = z.object({
       residue_cut_c: z.number(),
       cut_definition: z.string().min(1),
       basis: z.enum(['wt%', 'vol%']),
+      distillation_method: z.string().optional(),
+      pressure_basis: z.string().optional(),
+      educational_assumptions: LocalizedTextSchema.optional(),
       source_url: z.string(),
     })
     .optional(),
@@ -135,6 +187,9 @@ export const KnobItemSchema = z.object({
   }),
   rationale_type: z.enum(['ui_display_range', 'literature']).optional(),
   range_rationale: z.union([z.string(), LocalizedTextSchema]).optional(),
+  measurement_basis: z.string().optional(),
+  evidence_classification: EvidenceClassificationSchema.optional(),
+  model_classification: ModelClassificationSchema.optional(),
   naphtha_end_c: z.number(),
   atm_end_c: z.number(),
   gas_end_c: z.number(),
@@ -169,6 +224,8 @@ export const RuleItemSchema = z.object({
     .optional(),
   message: LocalizedTextSchema,
   rule_basis: z.enum(['educational_rule', 'actual_spec']).optional(),
+  evidence_classification: EvidenceClassificationSchema.optional(),
+  model_classification: ModelClassificationSchema.optional(),
   tier: TierSchema,
   source: z.string().min(1),
   checked: z.string().min(1),
@@ -210,6 +267,10 @@ export const ReferenceItemSchema = z.object({
   url: z.string().min(1),
   license: z.string().min(1),
   checked: z.string().min(1),
+  publication_date: z.string().optional(),
+  standard_code: z.string().optional(),
+  standard_version: z.string().optional(),
+  notes: z.string().optional(),
 });
 
 export const GlossaryItemSchema = z.object({
@@ -246,6 +307,8 @@ export const EconomicsConfigSchema = z.object({
     diesel_bias_below: z.number(),
   }),
   tier: TierSchema,
+  evidence_classification: EvidenceClassificationSchema.optional(),
+  model_classification: ModelClassificationSchema.optional(),
   source: z.string().min(1),
   checked: z.string().min(1),
 });

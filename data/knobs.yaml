@@ -13,12 +13,17 @@ knobs:
       max: 275
       default: 240
       step: 5
-      unit: C
+      unit: °C
     rationale_type: ui_display_range
-    range_rationale: 教育用に選んだ表示範囲であり、規格値・運転範囲ではありません
+    range_rationale:
+      ja: 教育用に選んだ表示範囲であり、規格値・運転範囲ではありません
+      en: Educational display range chosen for UI exploration; not a specification or plant operating limit.
+    measurement_basis: Conceptual TBP atmospheric equivalent cut temperature (°C)
+    evidence_classification: educational_estimate
+    model_classification: simplified_engineering_calculation
     naphtha_end_c: 175
     atm_end_c: 370
     gas_end_c: 20
     tier: 2
     source: ref-textbook
-    checked: "2026-11-28"
+    checked: "2026-12-05"

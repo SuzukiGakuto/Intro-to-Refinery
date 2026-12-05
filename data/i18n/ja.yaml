@@ -300,6 +300,23 @@ ui:
     sources_body: 各数値・規格・背景解説は、公開されている行政資料・オープンコース・規格概要・書籍等を参照し、発行元・確認日・ライセンス区分を記事・出典一覧ページに記録しています。引用元・リンク先資料の著作権や利用条件は各発行元の規定に従います。
     open_articles_btn: 記事・出典一覧を見る
     back_home_btn: トップページへ戻る
+    evidence_taxonomy_title: 5段階の根拠分類（Evidence Classification）
+    model_taxonomy_title: 4段階のモデル計算区分（Model Classification）
+  provenance:
+    heading: データ根拠・計算モデルの前提（出典トレーサビリティ）
+    evidence_label: 根拠分類
+    model_label: モデル区分
+    source_label: 出典
+    checked_label: 確認日
+    grade_label: 対象グレード
+    method_label: 試験・蒸留法
+    basis_label: 計測基準
+    condition_label: 参照条件
+    assumptions_label: 教育上の仮定・範囲
+    unknown_value: —（未取得・不明）
+    distillation_curve_note: 蒸留カーブは限定されたTBP換算カット点（wt%）の区間線形補間であり、製品のASTM D86蒸留性状とは一致しません。
+    assay_readiness_heading: アッセイデータ充足状況（Phase 3B準備）
+    properties_missing_note: 密度（15°C kg/m³）・動粘度・全酸価（TAN）は原典未照合のため0埋めせず「未取得」として扱っています。
   concept_svg:
     flashing_aria: フラッシュ分離の概念図
     hot_feed_title: 加熱炉で昇温

@@ -18,5 +18,7 @@ economics:
     jet_bias_above: 2
     diesel_bias_below: -2
   tier: 3
+  evidence_classification: qualitative_trend
+  model_classification: illustrative_conceptual_model
   source: ref-textbook
-  checked: "2026-11-28"
+  checked: "2026-12-05"

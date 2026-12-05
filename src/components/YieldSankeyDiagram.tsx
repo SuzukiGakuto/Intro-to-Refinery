@@ -6,6 +6,7 @@ import { i18nByLang, knobs, pickText } from '../data';
 import type { CrudeItem, Lang } from '../types/data';
 import type { FractionYieldResult } from '../utils/model';
 import { buildYieldSankeyLayout, type SankeyFractionId } from '../utils/sankeyModel';
+import { ModelClassificationBadge } from './DataProvenanceBlock';
 import { SourceButton, StatusBadge, TierBadge, UnverifiedSourceBadge } from './MetaBadges';
 
 interface YieldSankeyDiagramProps {
@@ -90,6 +91,14 @@ export function YieldSankeyDiagram({
               : 'CDU Yield Allocation Sankey (wt%)'}
           </h2>
           <TierBadge tier={selectedCrude.tier} lang={lang} />
+          <ModelClassificationBadge
+            modelClassification={
+              selectedCrude.provenance?.source_verified && selectedCrude.tier === 1
+                ? 'simplified_engineering_calculation'
+                : 'illustrative_conceptual_model'
+            }
+            lang={lang}
+          />
           {!selectedCrude.provenance?.source_verified && <UnverifiedSourceBadge lang={lang} />}
           <StatusBadge status={cduNode?.status} verifiedOn={cduNode?.verified_on} lang={lang} />
         </div>
@@ -115,7 +124,7 @@ export function YieldSankeyDiagram({
               </span>
             </div>
             <span className="text-[11px] text-slate-600 dark:text-slate-400">
-              {`API ${selectedCrude.api} · S ${selectedCrude.sulfur_wt} wt% · ${
+              {`API ${selectedCrude.api ?? '—'} · S ${selectedCrude.sulfur_wt ?? '—'} mass% · ${
                 ja ? `残油 >${residueCut}℃` : `Residue >${residueCut}°C`
               }`}
             </span>
@@ -161,7 +170,7 @@ export function YieldSankeyDiagram({
                 fontSize="10"
                 className="fill-slate-600 dark:fill-slate-400"
               >
-                {`API ${selectedCrude.api} · S ${selectedCrude.sulfur_wt} wt%`}
+                {`API ${selectedCrude.api ?? '—'} · S ${selectedCrude.sulfur_wt ?? '—'} mass%`}
               </text>
               <text
                 x={layout.sourceX - 10}

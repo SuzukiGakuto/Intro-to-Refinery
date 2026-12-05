@@ -90,7 +90,7 @@ export function renderThresholdLedger(dataset: Dataset): string {
         : k.range_rationale?.ja ?? 'TODO';
     const typeLabel = k.rationale_type === 'ui_display_range' ? ' [ui_display_range]' : '';
     lines.push(
-      `| \`knobs.yaml / ${k.id}\` | 操作スライダー範囲 (Tier ${k.tier})${typeLabel} | min=${k.range.min}°${k.range.unit}, max=${k.range.max}°${k.range.unit}, default=${k.range.default}°${k.range.unit}, step=${k.range.step}°${k.range.unit} / gas=${k.gas_end_c}°C, naphtha=${k.naphtha_end_c}°C, atm=${k.atm_end_c}°C | TBP換算モデル（ASTM D86等との違いを注記・表示範囲: ${escapeMd(rationaleText)}） | ${escapeMd(k.source)} | ${k.checked} |`
+      `| \`knobs.yaml / ${k.id}\` | 操作スライダー範囲 (Tier ${k.tier})${typeLabel} | min=${k.range.min} ${k.range.unit}, max=${k.range.max} ${k.range.unit}, default=${k.range.default} ${k.range.unit}, step=${k.range.step} ${k.range.unit} / gas=${k.gas_end_c}°C, naphtha=${k.naphtha_end_c}°C, atm=${k.atm_end_c}°C | TBP換算モデル（ASTM D86等との違いを注記・表示範囲: ${escapeMd(rationaleText)}） | ${escapeMd(k.source)} | ${k.checked} |`
     );
   }
 

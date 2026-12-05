@@ -2,14 +2,23 @@ crudes:
   - id: tapis
     name: Tapis
     name_ja: タピス（マレーシア・アジア軽質）
+    origin:
+      ja: マレーシア（南シナ海マレー半島沖）
+      en: Malaysia (Offshore Peninsular Malaysia)
     category:
       ja: アジア軽質
       en: Asian Extra-Light Sweet
     api: 45.9
+    api_basis: "°API (60°F/60°F)"
     sulfur_wt: 0.03
+    sulfur_basis: mass%
+    density_kg_m3: null
+    viscosity: null
+    tan_mg_koh_g: null
     tier: 2
+    evidence_classification: unverified
     source: ref-assay-tapis
-    checked: "2026-11-28"
+    checked: "2026-12-05"
     provenance:
       source_verified: false
       file_name: TODO
@@ -18,6 +27,11 @@ crudes:
       residue_cut_c: 370
       cut_definition: "Atmospheric residue >370°C (100 - cum_wt@370°C)"
       basis: wt%
+      distillation_method: Conceptual TBP
+      pressure_basis: "Atmospheric equivalent (101.325 kPa / 760 mmHg)"
+      educational_assumptions:
+        ja: "公開代表値に基づく概念TBPモデル（Tier 2・原典未照合）。原典アッセイPDF/Excel照合前のため、密度・粘度・TANは未取得（不明）としています。"
+        en: "Conceptual TBP-basis educational yield table (Tier 2, unverified). Density, viscosity, and TAN are explicitly unknown pending primary assay file ingestion."
       source_url: TODO
     notes:
       ja: アジア地域の軽質指標原油。極めて低硫黄で中間留分・ナフサの収率が高く、残油が少ない。

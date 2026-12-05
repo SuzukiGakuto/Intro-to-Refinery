@@ -497,6 +497,24 @@ test('characterization: key routes render expected headings, badges, links, and 
     assert.ok(mobileDrawerJa.includes('/scenarios/'));
     assert.ok(mobileDrawerJa.includes('aria-current="page"'));
     assert.ok(mobileDrawerJa.includes('/route/jet/'));
+
+    // 11. Phase 3A: Provenance blocks, explicit unknown crude assay properties, test methods, and 5/4 classification taxonomy
+    assert.ok(crudeJa.includes('data-testid="data-provenance-block"'));
+    assert.ok(crudeJa.includes('概念説明用イラストモデル'));
+    assert.ok(crudeJa.includes('未取得・不明'));
+    assert.ok(crudeJa.includes('Conceptual TBP'));
+    assert.ok(crudeEn.includes('Unknown / Not Acquired'));
+
+    assert.ok(jetJa.includes('Jet A-1 (Civil Aviation)'));
+    assert.ok(jetJa.includes('ASTM D2386 / D5972 / D7153 / JIS K 2276'));
+    assert.ok(jetJa.includes('出典に基づく実測・規格値'));
+
+    assert.ok(scenariosJa.includes('data-testid="data-provenance-block"'));
+    assert.ok(aboutJa.includes('5段階の根拠分類'));
+    assert.ok(aboutJa.includes('4段階のモデル計算区分'));
+    assert.ok(aboutEn.includes('5-Tier Evidence Classification'));
+    assert.ok(articlesJa.includes('JIS K 2207'));
+    assert.ok(articlesJa.includes('API 1509 Annex E'));
   } finally {
     await vite.close();
   }

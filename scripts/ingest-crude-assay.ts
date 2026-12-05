@@ -118,20 +118,26 @@ export function ingestCrudeAssay(options: IngestAssayOptions): IngestAssayResult
   const basis = options.basis ?? crude.provenance?.basis ?? 'wt%';
   const sourceUrl = options.sourceUrl ?? crude.provenance?.source_url ?? 'TODO';
 
+  const verified = sourceUrl !== 'TODO';
   const updatedCrude: CrudeItem = {
     ...crude,
     api: options.api ?? crude.api,
     sulfur_wt: options.sulfurWt ?? crude.sulfur_wt,
-    tier: sourceUrl !== 'TODO' ? 1 : crude.tier,
+    tier: verified ? 1 : crude.tier,
+    evidence_classification: verified ? 'source_backed' : 'unverified',
     checked: acquiredDate,
     provenance: {
-      source_verified: sourceUrl !== 'TODO',
+      source_verified: verified,
       file_name: path.basename(options.sourceFilePath),
       sha256,
       acquired_date: acquiredDate,
       residue_cut_c: residueCutC,
       cut_definition: `Atmospheric residue >${residueCutC}°C (100 - cum_wt@${residueCutC}°C)`,
       basis,
+      distillation_method: crude.provenance?.distillation_method ?? 'TBP',
+      pressure_basis:
+        crude.provenance?.pressure_basis ?? 'Atmospheric equivalent (101.325 kPa / 760 mmHg)',
+      educational_assumptions: crude.provenance?.educational_assumptions,
       source_url: sourceUrl,
     },
     cuts,

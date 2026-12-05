@@ -36,7 +36,7 @@ export function YieldBreakdownPanel({
         </label>
         <span className="flex items-center gap-1.5">
           <span className="font-mono text-sm font-bold text-sky-700 tabular-nums dark:text-sky-400">
-            {keroEndPoint} °{knob.range.unit}
+            {keroEndPoint} {knob.range.unit}
           </span>
           <SourceButton sourceId={knob.source} checked={knob.checked} lang={lang} />
         </span>

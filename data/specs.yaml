@@ -5,12 +5,20 @@ specs:
     label:
       ja: 析出点（氷点）
       en: Freeze Point
+    grade: Jet A-1 (Civil Aviation)
     limit:
       type: max
       value: -47
-      unit: C
+      unit: °C
+    test_method: ASTM D2386 / D5972 / D7153 / JIS K 2276
+    measurement_basis: Thermodynamic wax crystallization appearance temperature
+    reference_condition: Standard atmospheric pressure
+    evidence_classification: source_backed
+    educational_note:
+      ja: Jet A-1規格の上限値（-47°C）。米国内主体のJet A規格（-40°C）とは異なります。
+      en: Jet A-1 specification limit (-47 °C max); differs from Jet A (-40 °C max).
     source: ref-jet-a1-spec
-    checked: "2026-11-28"
+    checked: "2026-12-05"
 
   - id: jet-flash
     product: jet
@@ -18,12 +26,20 @@ specs:
     label:
       ja: 引火点
       en: Flash Point
+    grade: Jet A-1 / Jet A
     limit:
       type: min
       value: 38
-      unit: C
+      unit: °C
+    test_method: ASTM D56 / D3828 / JIS K 2265
+    measurement_basis: Closed-cup ignition vapor threshold
+    reference_condition: Corrected to 101.3 kPa barometric pressure
+    evidence_classification: source_backed
+    educational_note:
+      ja: タグ密閉式等の公定法に基づく下限規格（38°C以上）。軽質分混入で低下します。
+      en: Minimum closed-cup flash point (38 °C min); drops if light ends slip into kerosene cut.
     source: ref-jet-a1-spec
-    checked: "2026-11-28"
+    checked: "2026-12-05"
 
   - id: jet-sulfur
     product: jet
@@ -31,12 +47,20 @@ specs:
     label:
       ja: 全硫黄分
       en: Total Sulfur
+    grade: Jet A-1
     limit:
       type: max
       value: 0.30
       unit: mass%
+    test_method: ASTM D4294 / D5453 / JIS K 2541
+    measurement_basis: Mass fraction of elemental sulfur (mass%)
+    reference_condition: Finished aviation turbine fuel
+    evidence_classification: source_backed
+    educational_note:
+      ja: ASTM D1655 / Def Stan 91-091の上限値（0.30 mass% = 3,000 mass ppm）。
+      en: Maximum sulfur under ASTM D1655 / Def Stan 91-091 (0.30 mass% = 3,000 mass ppm).
     source: ref-jet-a1-spec
-    checked: "2026-11-28"
+    checked: "2026-12-05"
 
   - id: jet-water
     product: jet
@@ -44,6 +68,7 @@ specs:
     label:
       ja: 水分・分離特性（視覚確認・清澄）
       en: Appearance & Water Separation
+    grade: Jet A-1 (Clean & Bright / Water Separation)
     limit:
       type: grade_dependent
       value: TODO
@@ -51,8 +76,15 @@ specs:
     reference_standard:
       name: ASTM D1655 / Def Stan 91-091 / JIS K 2209
       url: https://www.astm.org/d1655-22.html
+    test_method: ASTM D3948 (MSEP) / D4176 (Clear & Bright) / D3240
+    measurement_basis: Water coalescer separability rating (0–100) and visual free-water check
+    reference_condition: Depends on additive package (e.g., with vs without SDA)
+    evidence_classification: unverified
+    educational_note:
+      ja: 清澄・遊離水なしに加え、MSEP下限値は静電気防止剤(SDA)等の添加剤構成に依存するため単一数値に固定していません。
+      en: Clean-and-bright visual check is mandatory, while numeric MSEP minima depend on additive package (e.g., SDA).
     source: ref-jet-a1-spec
-    checked: "2026-11-28"
+    checked: "2026-12-05"
 
   - id: jet-conductivity
     product: jet
@@ -60,12 +92,20 @@ specs:
     label:
       ja: 電気伝導率（SDA添加時）
       en: Electrical Conductivity (with SDA)
+    grade: Jet A-1 (with Static Dissipator Additive)
     limit:
       type: range
       value: "50-600"
       unit: pS/m
+    test_method: ASTM D2624 / JIS K 2276
+    measurement_basis: Volumetric electrical conductivity in picosiemens per meter (pS/m)
+    reference_condition: At point, time, and temperature of fuel delivery when SDA is added
+    evidence_classification: source_backed
+    educational_note:
+      ja: 静電気防止剤(SDA)添加時の出荷・受渡温度における管理レンジ（50–600 pS/m）。
+      en: Required conductivity window (50–600 pS/m) at delivery temperature when SDA is dosed.
     source: ref-jet-a1-spec
-    checked: "2026-11-28"
+    checked: "2026-12-05"
 
   - id: kero-flash
     product: kero
@@ -73,12 +113,20 @@ specs:
     label:
       ja: 引火点（JIS 1号灯油）
       en: Flash Point (JIS K 2203 No.1)
+    grade: JIS K 2203 Grade 1 (1号灯油)
     limit:
       type: min
       value: 40
-      unit: C
+      unit: °C
+    test_method: JIS K 2265-1 (Tag Closed Cup)
+    measurement_basis: Closed-cup ignition vapor threshold
+    reference_condition: Corrected to 101.3 kPa atmospheric pressure
+    evidence_classification: source_backed
+    educational_note:
+      ja: 日本のJIS K 2203 1号灯油の下限値（40°C以上）。ジェット燃料より2°C高い水準です。
+      en: JIS K 2203 Grade 1 kerosene minimum flash point (40 °C), 2 °C higher than Jet A-1.
     source: ref-jis-fuel
-    checked: "2026-11-28"
+    checked: "2026-12-05"
 
   - id: kero-sulfur
     product: kero
@@ -86,25 +134,41 @@ specs:
     label:
       ja: 硫黄分（JIS 1号灯油）
       en: Sulfur Content (JIS K 2203 No.1)
+    grade: JIS K 2203 Grade 1 / 品確法法定上限
     limit:
       type: max
       value: 0.008
       unit: mass%
+    test_method: JIS K 2541 (Ultraviolet Fluorescence / XRF)
+    measurement_basis: Mass fraction of elemental sulfur (0.008 mass% = 80 mass ppm)
+    reference_condition: Finished retail kerosene
+    evidence_classification: source_backed
+    educational_note:
+      ja: 品確法・JIS K 2203 1号灯油の強制規格上限（0.008 mass% = 80 mass ppm）。
+      en: Statutory maximum sulfur under Japanese Fuel Quality Law & JIS K 2203 (0.008 mass% = 80 ppm).
     source: ref-jis-fuel
-    checked: "2026-11-28"
+    checked: "2026-12-05"
 
   - id: gasoline-octane
     product: gasoline
     property: octane_ron
     label:
-      ja: リサーチ法オクタン価（レギュラー/ハイオク指標）
-      en: Research Octane Number (RON)
+      ja: リサーチ法オクタン価（JIS 2号・レギュラー）
+      en: Research Octane Number (JIS Grade 2 Regular)
+    grade: JIS K 2202 Grade 2 (レギュラーガソリン)
     limit:
       type: min
       value: 89
       unit: RON
+    test_method: JIS K 2280-1 / ASTM D2699 (CFR Engine)
+    measurement_basis: Research Octane Number (anti-knock scale relative to iso-octane/n-heptane)
+    reference_condition: Standard CFR engine at 600 rpm, 52°C intake
+    evidence_classification: source_backed
+    educational_note:
+      ja: JIS K 2202 2号（レギュラー）の下限は89.0 RON以上、1号（プレミアム）は96.0 RON以上です。
+      en: JIS K 2202 Grade 2 (Regular) minimum is 89.0 RON; Grade 1 (Premium) is 96.0 RON min.
     source: ref-jis-fuel
-    checked: "2026-11-28"
+    checked: "2026-12-05"
 
   - id: diesel-sulfur
     product: diesel
@@ -112,12 +176,20 @@ specs:
     label:
       ja: 硫黄分（低硫黄軽油）
       en: Sulfur Content (Ultra-Low Sulfur Diesel)
+    grade: JIS K 2204 / 品確法 超低硫黄軽油
     limit:
       type: max
       value: 0.001
       unit: mass%
+    test_method: JIS K 2541 / ASTM D5453
+    measurement_basis: Mass fraction of elemental sulfur (0.001 mass% = 10 mass ppm)
+    reference_condition: Finished automotive diesel fuel
+    evidence_classification: source_backed
+    educational_note:
+      ja: 日本の品確法・JIS K 2204における軽油の硫黄分上限（0.001 mass% = 10 mass ppm）。
+      en: Statutory ULSD limit under JIS K 2204 & Japanese Fuel Quality Law (0.001 mass% = 10 ppm).
     source: ref-jis-fuel
-    checked: "2026-11-28"
+    checked: "2026-12-05"
 
   - id: asphalt-penetration
     product: asphalt
@@ -125,15 +197,23 @@ specs:
     label:
       ja: 針入度（舗装用規格区分）
       en: Penetration Grade
+    grade: JIS K 2207 Straight Asphalt (40–60 / 60–80 / 80–100 等)
     limit:
       type: grade_dependent
       value: TODO
-      unit: 1/10 mm
+      unit: 0.1 mm
     reference_standard:
-      name: TODO
-      url: TODO
-    source: ref-textbook
-    checked: "2026-11-28"
+      name: JIS K 2207
+      url: https://www.jisc.go.jp/
+    test_method: JIS K 2207 / ASTM D5 (Standard Needle Penetration)
+    measurement_basis: Needle penetration depth in tenths of a millimeter (0.1 mm = 1 dmm)
+    reference_condition: "25°C, 100 g load, 5 s penetration time"
+    evidence_classification: unverified
+    educational_note:
+      ja: 用途・気候により40–60、60–80、80–100等の等級に分かれるため単一上限値ではなく等級依存です。
+      en: Graded into bands (e.g., 40–60, 60–80, 80–100 at 25°C/100g/5s) by pavement climate; no single scalar limit.
+    source: ref-jis-asphalt
+    checked: "2026-12-05"
 
   - id: lube-vi
     product: lube
@@ -141,15 +221,23 @@ specs:
     label:
       ja: 粘度指数・基油グループ区分
       en: Viscosity Index / Base Oil Group
+    grade: API 1509 Group I / II (80–119) vs Group III (>=120)
     limit:
       type: grade_dependent
       value: TODO
       unit: VI
     reference_standard:
-      name: TODO
-      url: TODO
-    source: ref-textbook
-    checked: "2026-11-28"
+      name: API 1509 Annex E (ASTM D2270)
+      url: https://www.api.org/
+    test_method: ASTM D2270 (calculated from ASTM D445 @ 40°C & 100°C)
+    measurement_basis: Dimensionless Viscosity Index from kinematic viscosity at 40°C and 100°C
+    reference_condition: "API Base Oil Group boundaries (Group I/II: 80 <= VI < 120; Group III: VI >= 120)"
+    evidence_classification: unverified
+    educational_note:
+      ja: "API基油グループ（I/II: VI 80–119、III: VI >= 120）および飽和分・硫黄分により規格が分かれます。"
+      en: "Defined per API 1509 Base Oil Group (Group I/II: 80–119 VI; Group III: >=120 VI) alongside saturates and sulfur."
+    source: ref-api-base-oil
+    checked: "2026-12-05"
 
   - id: naphtha-distillation
     product: naphtha-petchem
@@ -157,12 +245,20 @@ specs:
     label:
       ja: ナフサ終点・芳香族/硫黄管理
       en: Naphtha End Point & Impurity Control
+    grade: Petrochemical Cracker Feedstock (Contract-Specific)
     limit:
       type: grade_dependent
       value: TODO
-      unit: C
+      unit: °C
     reference_standard:
       name: TODO
       url: TODO
+    test_method: ASTM D86 / JIS K 2254 (Distillation) & ICP / GC impurity specs
+    measurement_basis: Atmospheric distillation recovery curve & trace catalyst-poison limits
+    reference_condition: Buyer / steam-cracker contract specification
+    evidence_classification: unverified
+    educational_note:
+      ja: 石油化学用ナフサは公的燃料規格ではなく需給契約（エチレンクラッカー仕様等）ごとの個別管理項目です。
+      en: Petrochemical naphtha limits are buyer/cracker contract specifications rather than a single public fuel standard.
     source: ref-textbook
     checked: "2026-11-28"

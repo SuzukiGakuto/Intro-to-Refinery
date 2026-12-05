@@ -22,6 +22,13 @@ import type {
   SpecItem,
 } from '../src/types/data';
 import { isSafeExternalUrl } from '../src/utils/router';
+import {
+  validateCrudeIntegrity,
+  validateKnobAndRuleIntegrity,
+  validateLocalizedTranslations,
+  validateReferenceIntegrity,
+  validateSpecIntegrity,
+} from '../src/domain/engineering/validation';
 import { DatasetSchema } from './schemas';
 
 export interface Dataset {
@@ -223,16 +230,9 @@ export function validateDataset(dataset: Dataset): ValidationResult {
   const conceptById = new Map(dataset.concepts.map((c) => [c.id, c]));
   const refById = new Map(dataset.references.map((r) => [r.id, r]));
 
-  // 0. References sanity
+  // 0. References integrity (URL protocol + ISO checked date)
   for (const ref of dataset.references) {
-    if (!ref.url || typeof ref.url !== 'string') {
-      errors.push(`references.yaml (${ref.id}): requires "url" (or "TODO")`);
-    } else if (ref.url !== 'TODO' && !isSafeExternalUrl(ref.url)) {
-      errors.push(`references.yaml (${ref.id}): "url" must be an http/https URL or "TODO"`);
-    }
-    if (!ref.checked || typeof ref.checked !== 'string') {
-      errors.push(`references.yaml (${ref.id}): requires "checked" date`);
-    }
+    validateReferenceIntegrity(ref, errors);
   }
 
   // 1. Nodes cross-references & Phase B1/B5 verification status
@@ -347,114 +347,26 @@ export function validateDataset(dataset: Dataset): ValidationResult {
     }
   }
 
-  // 4. Specs numeric source/checked & B9 grade_dependent standard metadata
+  // 4. Specs numeric provenance, canonical units, range bounds & classification integrity
   for (const spec of dataset.specs) {
-    if (!productIds.has(spec.product)) {
-      errors.push(`specs.yaml (${spec.id}): product "${spec.product}" does not exist in products.yaml`);
-    }
-    if (!spec.source || typeof spec.source !== 'string') {
-      errors.push(`specs.yaml (${spec.id}): numeric data requires "source"`);
-    } else if (!referenceIds.has(spec.source)) {
-      errors.push(`specs.yaml (${spec.id}): source "${spec.source}" does not exist in references.yaml`);
-    }
-    if (!spec.checked || typeof spec.checked !== 'string') {
-      errors.push(`specs.yaml (${spec.id}): numeric data requires "checked" date`);
-    }
-    if (spec.limit?.type === 'grade_dependent') {
-      if (!spec.reference_standard || typeof spec.reference_standard.name !== 'string') {
-        errors.push(`specs.yaml (${spec.id}): grade_dependent spec requires "reference_standard.name" (or "TODO")`);
-      } else if (
-        spec.reference_standard.url &&
-        spec.reference_standard.url !== 'TODO' &&
-        !isSafeExternalUrl(spec.reference_standard.url)
-      ) {
-        errors.push(`specs.yaml (${spec.id}): reference_standard.url must be an http/https URL or "TODO"`);
-      }
-    }
+    validateSpecIntegrity(spec, referenceIds, productIds, errors);
   }
 
-  // 5. Crudes numeric source/checked, provenance (B7/B8) and monotonic cuts
+  // 5. Crudes physical bounds, basis consistency, provenance & monotonic TBP cuts
   for (const crude of dataset.crudes) {
-    if (!crude.source || typeof crude.source !== 'string') {
-      errors.push(`crudes (${crude.id}): numeric data requires "source"`);
-    } else if (!referenceIds.has(crude.source)) {
-      errors.push(`crudes (${crude.id}): source "${crude.source}" does not exist in references.yaml`);
-    }
-    if (!crude.checked || typeof crude.checked !== 'string') {
-      errors.push(`crudes (${crude.id}): numeric data requires "checked" date`);
-    }
-    if (!crude.provenance || typeof crude.provenance.source_verified !== 'boolean') {
-      errors.push(`crudes (${crude.id}): provenance block with boolean "source_verified" is required`);
-    } else {
-      if (crude.provenance.basis !== 'wt%' && crude.provenance.basis !== 'vol%') {
-        errors.push(`crudes (${crude.id}): provenance.basis must be "wt%" or "vol%"`);
-      }
-      if (typeof crude.provenance.residue_cut_c !== 'number' || Number.isNaN(crude.provenance.residue_cut_c)) {
-        errors.push(`crudes (${crude.id}): provenance.residue_cut_c must be a number`);
-      }
-      if (!crude.provenance.cut_definition || typeof crude.provenance.cut_definition !== 'string') {
-        errors.push(`crudes (${crude.id}): provenance.cut_definition is required`);
-      }
-      if (crude.tier === 1) {
-        const provTodos = collectTodoPaths(crude.provenance, `${crude.id}.provenance`);
-        if (!crude.provenance.source_verified || provTodos.length > 0) {
-          errors.push(
-            `crudes (${crude.id}): tier 1 crude requires provenance.source_verified=true with no unresolved TODOs`
-          );
-        }
-      }
-    }
-    for (let i = 1; i < crude.cuts.length; i++) {
-      if (crude.cuts[i].end_c <= crude.cuts[i - 1].end_c) {
-        errors.push(`crudes (${crude.id}): cuts.end_c must be strictly ascending`);
-      }
-      if (crude.cuts[i].cum_wt < crude.cuts[i - 1].cum_wt) {
-        errors.push(`crudes (${crude.id}): cuts.cum_wt must be non-decreasing`);
-      }
-    }
+    validateCrudeIntegrity(crude, referenceIds, errors);
   }
 
-  // 6. Knobs numeric source/checked & rationale_type
-  for (const knob of dataset.knobs) {
-    if (!nodeIds.has(knob.node)) {
-      errors.push(`knobs.yaml (${knob.id}): node "${knob.node}" does not exist in nodes.yaml`);
-    }
-    if (!knob.source || typeof knob.source !== 'string') {
-      errors.push(`knobs.yaml (${knob.id}): numeric data requires "source"`);
-    } else if (!referenceIds.has(knob.source)) {
-      errors.push(`knobs.yaml (${knob.id}): source "${knob.source}" does not exist in references.yaml`);
-    }
-    if (!knob.checked || typeof knob.checked !== 'string') {
-      errors.push(`knobs.yaml (${knob.id}): numeric data requires "checked" date`);
-    }
-    if (knob.rationale_type === 'ui_display_range') {
-      const rationaleText =
-        typeof knob.range_rationale === 'string'
-          ? knob.range_rationale
-          : knob.range_rationale?.ja;
-      if (!rationaleText || rationaleText.trim() === '' || rationaleText === 'TODO') {
-        errors.push(`knobs.yaml (${knob.id}): rationale_type "ui_display_range" requires non-TODO "range_rationale" text`);
-      }
-    }
-  }
-
-  // 7. Rules cross-references & rule_basis (B3)
-  for (const rule of dataset.rules) {
-    if (rule.when.knob !== 'crude_sulfur' && !knobIds.has(rule.when?.knob)) {
-      errors.push(`rules.yaml (${rule.id}): when.knob "${rule.when?.knob}" does not exist in knobs.yaml`);
-    }
-    if (rule.rule_basis !== 'educational_rule' && rule.rule_basis !== 'actual_spec') {
-      errors.push(`rules.yaml (${rule.id}): "rule_basis" must be "educational_rule" or "actual_spec"`);
-    }
-    if (!rule.source || typeof rule.source !== 'string') {
-      errors.push(`rules.yaml (${rule.id}): rule requires "source"`);
-    } else if (!referenceIds.has(rule.source)) {
-      errors.push(`rules.yaml (${rule.id}): source "${rule.source}" does not exist in references.yaml`);
-    }
-    if (!rule.checked || typeof rule.checked !== 'string') {
-      errors.push(`rules.yaml (${rule.id}): rule requires "checked" date`);
-    }
-  }
+  // 6 & 7. Knobs, rules & economics integrity
+  validateKnobAndRuleIntegrity(
+    dataset.knobs,
+    dataset.rules,
+    dataset.economics,
+    nodeIds,
+    knobIds,
+    referenceIds,
+    errors
+  );
 
   // 8. Concepts
   for (const concept of dataset.concepts) {
@@ -536,13 +448,35 @@ export function validateDataset(dataset: Dataset): ValidationResult {
     }
   }
 
-  // 11. i18n R1 & Phase B checks
+  // 11. i18n R1, Phase B & JP/EN localized text integrity across all datasets
   if (!dataset.i18nJa?.site?.footer_disclaimer || !dataset.i18nEn?.site?.footer_disclaimer) {
     errors.push('i18n: site.footer_disclaimer (R1) is required in both ja.yaml and en.yaml');
   }
   if (!dataset.i18nJa?.verification_status?.draft || !dataset.i18nEn?.verification_status?.draft) {
     errors.push('i18n: verification_status is required in both ja.yaml and en.yaml');
   }
+  for (const node of dataset.nodes) {
+    validateLocalizedTranslations(node, 'nodes.yaml', node.id, '', errors);
+  }
+  for (const product of dataset.products) {
+    validateLocalizedTranslations(product, 'products.yaml', product.id, '', errors);
+  }
+  for (const concept of dataset.concepts) {
+    validateLocalizedTranslations(concept, 'concepts.yaml', concept.id, '', errors);
+  }
+  for (const knob of dataset.knobs) {
+    validateLocalizedTranslations(knob, 'knobs.yaml', knob.id, '', errors);
+  }
+  for (const rule of dataset.rules) {
+    validateLocalizedTranslations(rule, 'rules.yaml', rule.id, '', errors);
+  }
+  for (const scenario of dataset.scenarios) {
+    validateLocalizedTranslations(scenario, 'scenarios.yaml', scenario.id, '', errors);
+  }
+  for (const quiz of dataset.quizzes) {
+    validateLocalizedTranslations(quiz, 'quizzes.yaml', quiz.id, '', errors);
+  }
+  validateLocalizedTranslations(dataset.economics, 'economics.yaml', dataset.economics?.id ?? 'economics', '', errors);
 
   scanTodos(dataset, 'data', todos);
 

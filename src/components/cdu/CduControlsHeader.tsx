@@ -50,7 +50,7 @@ export function CduControlsHeader({
             {selectedCrude.name} ({formatText(c.residue_wt_tpl, { temp: residueCutC })})
           </span>
           <span className="font-mono text-sm font-bold text-teal-700 tabular-nums dark:text-teal-400">
-            {keroEndPoint} °{knob.range.unit}
+            {keroEndPoint} {knob.range.unit}
           </span>
           <SourceButton sourceId={knob.source} checked={knob.checked} lang={lang} />
         </div>

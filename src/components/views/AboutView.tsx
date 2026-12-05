@@ -1,6 +1,14 @@
 import { BookOpen, Info, ShieldCheck, TriangleAlert } from 'lucide-react';
-import { i18nByLang } from '../../data';
+import { i18nByLang, pickText } from '../../data';
+import {
+  EVIDENCE_CLASSIFICATIONS,
+  MODEL_CLASSIFICATIONS,
+} from '../../domain/engineering/classification';
 import type { Lang } from '../../types/data';
+import {
+  EvidenceClassificationBadge,
+  ModelClassificationBadge,
+} from '../DataProvenanceBlock';
 import {
   StatusBadge,
   TierBadge,
@@ -115,6 +123,40 @@ export function AboutView({
             <p className="text-xs leading-relaxed text-slate-700 dark:text-slate-300">
               {a.heuristic_desc}
             </p>
+          </div>
+        </div>
+
+        <div className="grid gap-4 md:grid-cols-2">
+          <div className="space-y-2.5 rounded-lg border border-slate-200 bg-slate-50 p-4 dark:border-slate-800 dark:bg-slate-950">
+            <h3 className="text-sm font-bold text-slate-900 dark:text-slate-100">
+              {a.evidence_taxonomy_title}
+            </h3>
+            <ul className="space-y-2 text-xs">
+              {Object.values(EVIDENCE_CLASSIFICATIONS).map((meta) => (
+                <li key={meta.id} className="space-y-1">
+                  <EvidenceClassificationBadge classification={meta.id} lang={lang} />
+                  <p className="text-slate-700 dark:text-slate-300">
+                    {pickText(meta.description, lang)}
+                  </p>
+                </li>
+              ))}
+            </ul>
+          </div>
+
+          <div className="space-y-2.5 rounded-lg border border-slate-200 bg-slate-50 p-4 dark:border-slate-800 dark:bg-slate-950">
+            <h3 className="text-sm font-bold text-slate-900 dark:text-slate-100">
+              {a.model_taxonomy_title}
+            </h3>
+            <ul className="space-y-2 text-xs">
+              {Object.values(MODEL_CLASSIFICATIONS).map((meta) => (
+                <li key={meta.id} className="space-y-1">
+                  <ModelClassificationBadge modelClassification={meta.id} lang={lang} />
+                  <p className="text-slate-700 dark:text-slate-300">
+                    {pickText(meta.description, lang)}
+                  </p>
+                </li>
+              ))}
+            </ul>
           </div>
         </div>
       </section>

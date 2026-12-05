@@ -1,9 +1,10 @@
 import { BookOpen, PencilLine, ZoomIn } from 'lucide-react';
 import { useContent } from '../../context/ContentContext';
-import { i18nByLang, pickText } from '../../data';
+import { i18nByLang, knobs, pickText } from '../../data';
 import type { CrudeItem, Lang } from '../../types/data';
 import type { FractionYieldResult } from '../../utils/model';
 import { CduInsideSvg } from '../CduInsideSvg';
+import { DataProvenanceBlock } from '../DataProvenanceBlock';
 import { StatusBadge, TypicalBadge } from '../MetaBadges';
 import { NodeQuizBlock } from '../NodeQuizBlock';
 import { RefineryMapSvg } from '../RefineryMapSvg';
@@ -164,6 +165,24 @@ export function UnitDetailView({
             {v.back_to_map}
           </a>
         </div>
+
+        {unit.id === 'cdu' && knobs[0] && (
+          <div className="mt-4">
+            <DataProvenanceBlock
+              lang={lang}
+              tier={knobs[0].tier}
+              evidenceClassification={knobs[0].evidence_classification ?? 'educational_estimate'}
+              modelClassification={knobs[0].model_classification ?? 'simplified_engineering_calculation'}
+              sourceId={knobs[0].source}
+              checkedDate={knobs[0].checked}
+              sourceVerified={unit.status === 'verified'}
+              measurementMethod="Conceptual TBP cut interpolation"
+              measurementBasis={knobs[0].measurement_basis}
+              assumptions={knobs[0].cut_note}
+              compact
+            />
+          </div>
+        )}
       </div>
 
       {unit.layer === 'L1' && (
